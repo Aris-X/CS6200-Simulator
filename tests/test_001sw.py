@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Digital China (神州数码) CS6200 CLI Simulator — 001SW.md Topology Verification
-Entry Point: test_001sw.py
+Entry Point: tests/test_001sw.py
 
 Tests the simulator against the real-world campus switch configuration in 001SW.md:
   1. System hostname ('SW') + IPv4/IPv6 unicast routing enablement
@@ -28,19 +28,26 @@ import sys
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 
-try:
-    from engine import CS6200CLIEngine
-except ImportError:
-    from engine import CS6200Engine as CS6200CLIEngine
-from handlers import CS6200CommandHandlers
+# 测试位于 tests/ 子目录：先把项目根目录加入 sys.path，兼容
+# `python tests/test_xxx.py` 与 `python -m tests.test_xxx` 两种运行方式。
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
 
-BASE_DIR = Path(__file__).resolve().parent
+from cs6200.engine import CS6200CLIEngine
+
+from cs6200.handlers import CS6200CommandHandlers
+
+BASE_DIR = _PROJECT_ROOT  # 项目根目录（tests/ 的上一级）
+RULES_DIR = BASE_DIR / "rules"  # 11 份命令规则所在目录
 
 RULE_FILENAMES: List[str] = [
     "core_01_base.json",
     "core_02_l2.json",
     "core_03_l3.json",
     "core_04_security.json",
+    "core_05_qos.json",
+    "core_06_redirect.json",
     "03_system.json",
     "04_system.json",
     "05_system.json",
@@ -50,12 +57,10 @@ RULE_FILENAMES: List[str] = [
 
 
 def load_rule_files() -> List[str]:
-    """Resolve all 7 JSON rule files relative to BASE_DIR."""
+    """Resolve all 11 JSON rule files from RULES_DIR."""
     paths: List[str] = []
     for name in RULE_FILENAMES:
-        candidate = BASE_DIR / name
-        if not candidate.is_file():
-            candidate = BASE_DIR / "rules" / name
+        candidate = RULES_DIR / name
         assert candidate.is_file(), f"Required rule file not found: {name}"
         paths.append(str(candidate))
     return paths

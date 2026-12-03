@@ -5,7 +5,7 @@ Digital China (神州数码) CS6200 Switch Interactive CLI Terminal
 Entry Point: cli.py
 
 Features:
-1. Automatically discovers and loads all 9 JSON command rule files in the
+1. Automatically discovers and loads all 11 JSON command rule files in the
    project directory and attaches CS6200CommandHandlers to CS6200CLIEngine.
 2. Full prompt_toolkit TTY integration:
    - <Tab>   : Hardware-authentic keyword completion (auto-appends space on
@@ -26,7 +26,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
+import shutil
 import sys
 from pathlib import Path
 from typing import Any, List, Optional, Sequence, Tuple
@@ -45,22 +47,26 @@ except ImportError as exc:
     )
     raise SystemExit(1) from exc
 
-from engine import CS6200CLIEngine
-from handlers import CS6200CommandHandlers
+from .engine import CS6200CLIEngine
+from .handlers import CS6200CommandHandlers
 
 
-# Base directory containing cli.py, engine.py, handlers.py, and JSON rule files
-BASE_DIR = Path(__file__).resolve().parent
+# 项目根目录：cs6200/ 包的上一级，包含 rules/、config/、tests/ 等
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+RULE_DIR = PROJECT_ROOT / "rules"
 
 # Startup configuration persisted by 'write' and restored automatically on launch
-STARTUP_CONFIG_PATH = BASE_DIR / "startup-config.json"
+CONFIG_DIR = PROJECT_ROOT / "config"
+STARTUP_CONFIG_PATH = CONFIG_DIR / "startup-config.json"
 
-# Canonical 9 JSON rule files extracted from the CS6200 Command Reference
+# Canonical 11 JSON rule files extracted from the CS6200 Command Reference
 RULE_FILENAMES: List[str] = [
     "core_01_base.json",
     "core_02_l2.json",
     "core_03_l3.json",
     "core_04_security.json",
+    "core_05_qos.json",
+    "core_06_redirect.json",
     "03_system.json",
     "04_system.json",
     "05_system.json",
@@ -69,9 +75,9 @@ RULE_FILENAMES: List[str] = [
 ]
 
 
-def resolve_rule_paths(base_dir: Path = BASE_DIR) -> List[str]:
+def resolve_rule_paths(base_dir: Path = RULE_DIR) -> List[str]:
     """
-    Locate all 9 CS6200 JSON rule files relative to BASE_DIR (also checks
+    Locate all 11 CS6200 JSON rule files relative to base_dir (also checks
     optional ./rules or ./data subdirectories). Raises FileNotFoundError if
     none of the rule sets can be found.
     """
@@ -103,6 +109,12 @@ def resolve_rule_paths(base_dir: Path = BASE_DIR) -> List[str]:
     return resolved
 
 
+def natural_key(token: str):
+    """把 '1/0/10' 这类名字拆成 (数字段, 文本段)，实现真机式的数值序排列"""
+    parts = re.split(r"(\d+)", token.lower())
+    return [(0, int(p), "") if p.isdigit() else (1, 0, p) for p in parts if p != ""]
+
+
 def normalize_completions(raw_items: Sequence[Any]) -> List[Tuple[str, str]]:
     """
     Defensively normalize engine.get_completions() results into a sorted,
@@ -128,7 +140,7 @@ def normalize_completions(raw_items: Sequence[Any]) -> List[Tuple[str, str]]:
             seen.add(token)
             normalized.append((token, desc))
 
-    normalized.sort(key=lambda pair: pair[0].lower())
+    normalized.sort(key=lambda pair: natural_key(pair[0]))
     return normalized
 
 
@@ -157,8 +169,16 @@ def query_context_help(engine: CS6200CLIEngine, text_before_cursor: str) -> str:
     return str(engine.execute_command(f"{text_before_cursor}?") or "")
 
 
-def format_candidate_columns(candidates: List[Tuple[str, str]], cols: int = 4, col_width: int = 22) -> str:
+def format_candidate_columns(candidates: List[Tuple[str, str]], cols: Optional[int] = None,
+                             col_width: int = 0) -> str:
     """Render multiple Tab completion candidates in neat switch-style columns."""
+    if not candidates:
+        return ""
+    term_cols = shutil.get_terminal_size(fallback=(80, 24)).columns
+    # 真机行为：按终端宽度自适应列数与列宽（至少 2 列，列间留 2 空格）
+    longest = max(len(tok) for tok, _ in candidates)
+    col_width = max(col_width or 0, longest + 2, 10)
+    cols = cols or max(1, min(6, term_cols // col_width))
     lines: List[str] = []
     row: List[str] = []
     for idx, (token, _) in enumerate(candidates, start=1):
@@ -202,6 +222,13 @@ def build_key_bindings(engine: CS6200CLIEngine) -> KeyBindings:
                 buf.delete_before_cursor(count=len(current_token))
             buf.insert_text(f"{completed_word} ")
             return
+
+        # 当前词已是某个候选的完整写法（如 ACL 1 与 140 共存时输入 1）：补空格不报歧义
+        if not trailing_space and current_token:
+            exact = [c for c in candidates if c[0].lower() == current_token.lower()]
+            if len(exact) == 1:
+                buf.insert_text(" ")
+                return
 
         # Multiple matches: extend to longest common prefix if possible
         words = [c[0] for c in candidates]
@@ -268,6 +295,66 @@ def build_key_bindings(engine: CS6200CLIEngine) -> KeyBindings:
     return kb
 
 
+def _read_single_key() -> str:
+    """读取单个按键（无需回车），兼容 Linux/macOS 与 Windows。"""
+    if os.name == "nt":
+        import msvcrt
+        return msvcrt.getwch()
+    import termios
+    import tty
+    fd = sys.stdin.fileno()
+    old_settings = termios.tcgetattr(fd)
+    try:
+        tty.setraw(fd)
+        return sys.stdin.read(1)
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+
+
+def print_paged(text: str, page_size: Optional[int] = None) -> None:
+    """复原 CS6200 真机 --More-- 分屏输出（Space 翻页 / Enter 下一行 / q 或 Ctrl+C 退出）。"""
+    cleaned = text.rstrip()
+    if not cleaned:
+        return
+    if not (sys.stdout.isatty() and sys.stdin.isatty()):
+        print(cleaned)
+        return
+    lines = cleaned.splitlines()
+    term_rows = shutil.get_terminal_size(fallback=(80, 24)).lines
+    page_rows = max(5, (page_size if page_size is not None else term_rows) - 2)
+    if len(lines) <= page_rows:
+        print(cleaned)
+        return
+    idx = 0
+    chunk = page_rows
+    total = len(lines)
+    cr = chr(13)
+    lf = chr(10)
+    ctrl_c = chr(3)
+    esc = chr(27)
+    while idx < total:
+        for line in lines[idx : idx + chunk]:
+            print(line)
+        idx += chunk
+        if idx >= total:
+            break
+        sys.stdout.write(" --More-- ")
+        sys.stdout.flush()
+        while True:
+            key = _read_single_key()
+            if key in (cr, lf):
+                chunk = 1
+                break
+            if key == " ":
+                chunk = page_rows
+                break
+            if key in ("q", "Q", ctrl_c, esc):
+                sys.stdout.write(cr + "          " + cr)
+                sys.stdout.flush()
+                return
+        sys.stdout.write(cr + "          " + cr)
+        sys.stdout.flush()
+
 def handle_export_json(engine: CS6200CLIEngine, raw_line: str) -> None:
     """
     Built-in local debug command: `export-json [filename]`
@@ -308,7 +395,7 @@ def print_banner(rule_count: int) -> None:
   Loaded {rule_count} JSON rule modules | Interactive TTY Mode Ready
 ------------------------------------------------------------------------------
   Console Shortcuts & Local Debug Commands:
-    <Tab>                  Auto-complete command keyword or list candidates
+    <Tab>                  Complete keyword / interface / ACL / VLAN value, or list candidates
     <?>                    Instant context-sensitive help (no Enter needed)
     <Ctrl+Z>               Exit current config view directly to Switch#
     write / write memory   Save running-config to startup-config.json (auto-restored on next launch)
@@ -322,7 +409,7 @@ def print_banner(rule_count: int) -> None:
 def main() -> int:
     """Initialize CS6200CLIEngine + CS6200CommandHandlers and start TTY loop."""
     try:
-        rule_paths = resolve_rule_paths(BASE_DIR)
+        rule_paths = resolve_rule_paths(RULE_DIR)
     except FileNotFoundError as exc:
         sys.stderr.write(f"[FATAL] {exc}\n")
         return 1
@@ -376,7 +463,7 @@ def main() -> int:
         # Dispatch command into CS6200CLIEngine -> CS6200CommandHandlers
         output = engine.execute_command(raw_line)
         if output is not None and str(output).strip():
-            print(str(output).rstrip())
+            print_paged(str(output).rstrip())
 
     return 0
 

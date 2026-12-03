@@ -1,0 +1,88 @@
+[
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "access-group <aclname> redirect to interface {ethernet <IFNAME> | <IFNAME>}",
+    "params": {
+      "<aclname>": "ACL 编号或名称（数字/命名标准或扩展 IP 访问列表，规则必须为 permit）",
+      "<IFNAME>": "重定向目的端口，如 1/0/9"
+    },
+    "desc": "为端口指定基于流的重定向：把本端口收到的匹配 ACL 的帧改从指定目的端口转发（手册 6.13.2）",
+    "requires": "已配置 permit 类型的 IP 访问列表",
+    "state_key": "redirect.if.access_group",
+    "no_cmd": "no access-group <aclname> redirect",
+    "output_example": "Switch(Config-If-Ethernet1/0/8)#access-group 1 redirect to interface ethernet 1/0/9"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "match vlan <vlan-id> redirect interface {ethernet <IFNAME> | <IFNAME>}",
+    "params": {
+      "<vlan-id>": "VLAN 编号 <1-4094>",
+      "<IFNAME>": "重定向目的端口，如 1/0/9"
+    },
+    "desc": "配置端口的 VLAN 重定向：把该 VLAN 的帧重定向到指定目的端口（手册 6.13.2）",
+    "requires": "已创建 VLAN",
+    "state_key": "redirect.if.match_vlan",
+    "no_cmd": "no match vlan <vlan-id> redirect",
+    "output_example": "Switch(Config-If-Ethernet1/0/8)#match vlan 40 redirect interface ethernet 1/0/9"
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "port-redirect match vlan <vlan-id> source-port ethernet <source-ifname> destination-port ethernet <dest-ifname>",
+    "params": {
+      "<vlan-id>": "VLAN 编号 <1-4094>",
+      "<source-ifname>": "重定向源端口，如 1/0/8",
+      "<dest-ifname>": "重定向目的端口，如 1/0/9"
+    },
+    "desc": "全局配置端口 VLAN 重定向，指定源端口与目的端口（手册 6.13.2）",
+    "requires": "已创建 VLAN",
+    "state_key": "redirect.port_redirect",
+    "no_cmd": "no port-redirect match vlan <vlan-id> source-port ethernet <source-ifname> destination-port ethernet <dest-ifname>",
+    "output_example": "Switch(config)#port-redirect match vlan 40 source-port ethernet 1/0/8 destination-port ethernet 1/0/9"
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "vlan-port-redirect vlan maximum <1-1000>",
+    "params": {
+      "<1-1000>": "每个端口 redirect 的 VLAN 数最大值"
+    },
+    "desc": "设置每个端口 redirect 的 VLAN 数最大值（手册 6.13.2）",
+    "requires": "",
+    "state_key": "redirect.vlan_maximum",
+    "no_cmd": "no vlan-port-redirect vlan maximum",
+    "output_example": "Switch(config)#vlan-port-redirect vlan maximum 100"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show flow-based-redirect",
+    "params": {},
+    "desc": "显示当前系统中配置的基于流的重定向信息（手册 6.13.2）",
+    "requires": "",
+    "state_key": "show.flow_based_redirect",
+    "no_cmd": "",
+    "output_example": "Flow-Based Redirect Information:\n  Source Port      ACL Name/Number   Destination Port\n  ---------------  ----------------  ----------------\n  Ethernet1/0/8    1                 Ethernet1/0/9"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show flow-based-redirect interface {ethernet <interface-id> | <interface-id>}",
+    "params": {
+      "<interface-id>": "接口编号，如 1/0/8"
+    },
+    "desc": "显示指定端口上配置的基于流的重定向信息（手册 6.13.2）",
+    "requires": "",
+    "state_key": "show.flow_based_redirect",
+    "no_cmd": "",
+    "output_example": "interface name:Ethernet1/0/8\n    access-group 1 redirect to interface ethernet 1/0/9"
+  }
+]

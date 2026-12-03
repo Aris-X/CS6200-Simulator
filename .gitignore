@@ -26,3 +26,18 @@ CS6200_part2.pdf
 
 # 运行时生成 / 日志
 *.log
+
+# 模拟器状态导出
+cs6200_state.json
+
+# 本地运行配置（含口令，不入库）
+config/startup-config.json
+
+# 本地手工备份（*.bak / *.bak_xxx / 带时间戳的 .bak / .pg_bak）
+*.bak
+*.bak_*
+*.pg_bak
+*.20[0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9].bak
+
+# 临时清理归档
+.cleanup-backup-*.tar.gz

@@ -330,6 +330,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -361,6 +362,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -380,6 +382,171 @@
     "desc": "显示指定以太网端口的环路检测状态和检测结果",
     "requires": "",
     "state_key": "show.loopback_detection",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "mstp-region"
+    ],
+    "syntax": "name <name>",
+    "params": {
+      "<name>": "MSTP 域名"
+    },
+    "desc": "配置 MSTP 域名称",
+    "requires": "",
+    "state_key": "spanning_tree.mst.region.name",
+    "no_cmd": "no name",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "mstp-region"
+    ],
+    "syntax": "revision-level <0-65535>",
+    "params": {
+      "<0-65535>": "MSTP 域修订级别"
+    },
+    "desc": "配置 MSTP 域修订级别",
+    "requires": "",
+    "state_key": "spanning_tree.mst.region.revision",
+    "no_cmd": "no revision-level",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "mstp-region"
+    ],
+    "syntax": "instance <1-48> vlan <vlan-list>",
+    "params": {
+      "<1-48>": "MSTP 实例 ID",
+      "<vlan-list>": "VLAN 列表，如 10;20 或 10-20"
+    },
+    "desc": "建立 VLAN 与 MSTP 实例的映射关系",
+    "requires": "",
+    "state_key": "spanning_tree.mst.region.instance",
+    "no_cmd": "no instance <1-48> [vlan <vlan-list>]",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "mstp-region"
+    ],
+    "syntax": "abort",
+    "params": {},
+    "desc": "不保存当前 MSTP 域修改并退回全局配置模式",
+    "requires": "",
+    "state_key": "spanning_tree.mst.region.abort",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "mstp-region"
+    ],
+    "syntax": "show",
+    "params": {},
+    "desc": "显示当前 MSTP 域配置（含未保存修改）",
+    "requires": "",
+    "state_key": "spanning_tree.mst.region.show",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "spanning-tree mst <0-48> cost <1-200000000>",
+    "params": {
+      "<0-48>": "MST 实例 ID",
+      "<1-200000000>": "端口路径代价"
+    },
+    "desc": "配置端口在指定 MST 实例下的路径代价",
+    "requires": "",
+    "state_key": "interface.spanning_tree.mst_cost",
+    "no_cmd": "no spanning-tree mst <0-48> cost",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "spanning-tree mst <0-48> port-priority <0-240>",
+    "params": {
+      "<0-48>": "MST 实例 ID",
+      "<0-240>": "端口优先级（16的整数倍）"
+    },
+    "desc": "配置端口在指定 MST 实例下的优先级",
+    "requires": "",
+    "state_key": "interface.spanning_tree.mst_port_priority",
+    "no_cmd": "no spanning-tree mst <0-48> port-priority",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global",
+      "if",
+      "vlan",
+      "mstp-region"
+    ],
+    "syntax": "show spanning-tree mst config",
+    "params": {},
+    "desc": "显示 MSTP 域配置信息",
+    "requires": "",
+    "state_key": "show.spanning_tree.mst_config",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global",
+      "if",
+      "vlan",
+      "mstp-region"
+    ],
+    "syntax": "show spanning-tree [mst <0-48>]",
+    "params": {
+      "<0-48>": "MST 实例 ID（可选，默认 0）"
+    },
+    "desc": "显示生成树协议状态与指定实例端口信息",
+    "requires": "",
+    "state_key": "show.spanning_tree",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global",
+      "if",
+      "vlan"
+    ],
+    "syntax": "show switchport interface [ethernet <interface-list>]",
+    "params": {
+      "<interface-list>": "以太网端口列表（可选，如 1/0/5 或 1/0/5-6）"
+    },
+    "desc": "显示交换机端口的VLAN端口模式、所属VLAN及Trunk放行信息",
+    "requires": "",
+    "state_key": "show.switchport.interface",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global",
+      "if",
+      "vlan"
+    ],
+    "syntax": "show switchport interface port-channel <port-channel-number>",
+    "params": {
+      "<port-channel-number>": "聚合口编号（如 1）"
+    },
+    "desc": "显示指定聚合口的VLAN端口模式、所属VLAN及Trunk放行信息",
+    "requires": "",
+    "state_key": "show.switchport.interface",
     "no_cmd": "",
     "output_example": ""
   }

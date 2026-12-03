@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Digital China (神州数码) CS6200 CLI Simulator — Loopback Interface Acceptance
-Entry Point: test_loopback.py
+Entry Point: tests/test_loopback.py
 
 Verifies native Loopback interface support (no monkey-patching required):
   1. 'interface loopback <id>' creates 'Loopback<id>' and enters
@@ -25,16 +25,25 @@ import sys
 from pathlib import Path
 from typing import List
 
-from engine import CS6200CLIEngine
-from handlers import CS6200CommandHandlers
+# 测试位于 tests/ 子目录：先把项目根目录加入 sys.path，兼容
+# `python tests/test_xxx.py` 与 `python -m tests.test_xxx` 两种运行方式。
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
 
-BASE_DIR = Path(__file__).resolve().parent
+from cs6200.engine import CS6200CLIEngine
+from cs6200.handlers import CS6200CommandHandlers
+
+BASE_DIR = _PROJECT_ROOT  # 项目根目录（tests/ 的上一级）
+RULES_DIR = BASE_DIR / "rules"  # 11 份命令规则所在目录
 
 RULE_FILENAMES: List[str] = [
     "core_01_base.json",
     "core_02_l2.json",
     "core_03_l3.json",
     "core_04_security.json",
+    "core_05_qos.json",
+    "core_06_redirect.json",
     "03_system.json",
     "04_system.json",
     "05_system.json",
@@ -46,9 +55,7 @@ RULE_FILENAMES: List[str] = [
 def load_rule_files() -> List[str]:
     paths: List[str] = []
     for name in RULE_FILENAMES:
-        candidate = BASE_DIR / name
-        if not candidate.is_file():
-            candidate = BASE_DIR / "rules" / name
+        candidate = RULES_DIR / name
         assert candidate.is_file(), f"Required rule file not found: {name}"
         paths.append(str(candidate))
     return paths
@@ -99,9 +106,17 @@ def run_loopback_suite() -> None:
     assert engine.get_prompt() == "Switch(Config-If-Loopback1)#", engine.get_prompt()
     assert engine.current_frame.meta.get("if_type") == "loopback"
 
-    # Layer-2 commands are hidden from `?` help / Tab completion in Loopback view
+    # Layer-2 配置命令不应出现在 Loopback 视图；`show switchport`、`isolate-port
+    # ... switchport ...` 属于全局 show/通用命令，仍应可见，故按具体配置关键字断言。
     view_help = engine.get_context_help("")
-    assert "switchport" not in view_help, view_help
+    for l2_cmd in (
+        "switchport access vlan",
+        "switchport mode",
+        "switchport trunk",
+        "switchport hybrid",
+        "switchport port-security",
+    ):
+        assert l2_cmd not in view_help, (l2_cmd, view_help)
     for required in ("ip address", "ipv6 address", "description", "bandwidth", "mtu", "no ip address"):
         assert required in view_help, (required, view_help)
     assert "switchport" not in engine.get_completions(""), engine.get_completions("")

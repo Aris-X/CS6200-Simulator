@@ -1,4 +1,5 @@
 === 01_system.json ===
+
 [
   {
     "mode": [
@@ -60,6 +61,44 @@
     "desc": "显示通过 telnet 和 ssh 登陆的用户信息，包括线路号，登陆的用户名及用户的IP。",
     "requires": "",
     "state_key": "show.users",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv"
+    ],
+    "syntax": "show telnet login",
+    "params": {},
+    "desc": "显示当前与交换机建立 Telnet 连接的客户端线路、用户名及客户端 IP。",
+    "requires": "",
+    "state_key": "show.telnet_login",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv"
+    ],
+    "syntax": "clear line vty <0-31>",
+    "params": {
+      "<0-31>": "VTY 线路编号，范围 0-31"
+    },
+    "desc": "删除指定线路上登录的用户，强制 telnet 或 ssh 登录的用户下线。",
+    "requires": "",
+    "state_key": "system.clear_line_vty",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv"
+    ],
+    "syntax": "show history all-users [detail]",
+    "params": {},
+    "desc": "显示所有登录用户的历史命令记录，可选 detail 参数显示详细信息。",
+    "requires": "",
+    "state_key": "show.history_all_users",
     "no_cmd": "",
     "output_example": ""
   },
@@ -138,6 +177,7 @@
 ]
 
 === 02_system.json ===
+
 [
   {
     "mode": [
@@ -370,6 +410,7 @@
 ]
 
 === 03_system.json ===
+
 [
   {
     "mode": [
@@ -907,6 +948,7 @@
 ]
 
 === 04_system.json ===
+
 [
   {
     "mode": [
@@ -1237,7 +1279,7 @@
   },
   {
     "mode": [
-      "router-rip"
+      "router-rip-af"
     ],
     "syntax": "exit-address-family",
     "params": {},
@@ -1541,19 +1583,66 @@
     "mode": [
       "router-rip"
     ],
-    "syntax": "network <A.B.C.D/M>",
+    "syntax": "network {<A.B.C.D/M> | vlan <vlan-id> | <ifname>}",
     "params": {
-      "<A.B.C.D/M>": "运行 RIP 的网段（CIDR）"
+      "<A.B.C.D/M>": "运行 RIP 的网段（CIDR）",
+      "<vlan-id>": "VLAN 接口编号",
+      "<ifname>": "接口名称，如 Vlan30 / Ethernet1/0/1"
     },
-    "desc": "设定运行 RIP 协议的网段",
+    "desc": "设定运行 RIP 协议的网段或接口",
     "requires": "",
     "state_key": "router.rip.network",
-    "no_cmd": "no network <A.B.C.D/M>",
+    "no_cmd": "no network {<A.B.C.D/M> | vlan <vlan-id> | <ifname>}",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "router-rip"
+    ],
+    "syntax": "version {1 | 2}",
+    "params": {
+      "1 | 2": "RIP 版本号"
+    },
+    "desc": "配置 RIP 版本",
+    "requires": "",
+    "state_key": "router.rip.version",
+    "no_cmd": "no version",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "router-rip-af"
+    ],
+    "syntax": "network {<A.B.C.D/M> | vlan <vlan-id> | <ifname>}",
+    "params": {
+      "<A.B.C.D/M>": "运行 RIP 的网段（CIDR）",
+      "<vlan-id>": "VLAN 接口编号",
+      "<ifname>": "接口名称，如 Vlan30 / Ethernet1/0/1"
+    },
+    "desc": "在 VRF 地址族下设定运行 RIP 协议的网段或接口",
+    "requires": "",
+    "state_key": "router.rip.af.network",
+    "no_cmd": "no network {<A.B.C.D/M> | vlan <vlan-id> | <ifname>}",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "router-rip-af"
+    ],
+    "syntax": "redistribute {connected | static | ospf | bgp}",
+    "params": {
+      "connected | static | ospf | bgp": "引入的路由类型"
+    },
+    "desc": "在 VRF 地址族下配置 RIP 引入其他路由",
+    "requires": "",
+    "state_key": "router.rip.af.redistribute",
+    "no_cmd": "no redistribute {connected | static | ospf | bgp}",
     "output_example": ""
   }
 ]
 
 === 05_system.json ===
+
 [
   {
     "mode": [
@@ -1997,6 +2086,7 @@
 ]
 
 === core_01_base.json ===
+
 [
   {
     "mode": [
@@ -2056,7 +2146,12 @@
   },
   {
     "mode": [
-      "priv"
+      "priv",
+      "global",
+      "if",
+      "vlan",
+      "line",
+      "router"
     ],
     "syntax": "show running-config",
     "params": {},
@@ -2068,7 +2163,12 @@
   },
   {
     "mode": [
-      "priv"
+      "priv",
+      "global",
+      "if",
+      "vlan",
+      "line",
+      "router"
     ],
     "syntax": "show startup-config",
     "params": {},
@@ -2185,6 +2285,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -2209,10 +2310,11 @@
     "mode": [
       "global"
     ],
-    "syntax": "authentication line {console | vty | web} login {local | radius | tacacs | none}",
+    "syntax": "authentication line {console | vty | web} login <method1> [<method2>]",
     "params": {
       "{console | vty | web}": "登录方式：Console / Telnet+SSH / Web",
-      "{local | radius | tacacs | none}": "认证方法列表"
+      "<method1>": "首选认证方法：local / radius / tacacs / none",
+      "<method2>": "备用认证方法：local / radius / tacacs / none"
     },
     "desc": "配置远程登录认证方法列表",
     "requires": "",
@@ -2224,16 +2326,45 @@
     "mode": [
       "global"
     ],
+    "syntax": "authentication securityip <ip-addr>",
+    "params": {
+      "<ip-addr>": "允许登录的安全客户端 IP 地址"
+    },
+    "desc": "配置允许远程登录交换机的安全 IP 地址",
+    "requires": "",
+    "state_key": "system.authentication_securityip",
+    "no_cmd": "no authentication securityip <ip-addr>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
     "syntax": "username <username> [privilege <privilege>] [password [0 | 7] <password>]",
     "params": {
-      "<username>": "用户名",
-      "<privilege>": "权限级别（1-15）",
-      "<password>": "口令"
+      "<username>": "本地用户名",
+      "<privilege>": "用户权限级别(1-15，Telnet/Web用户通常为15)",
+      "[0 | 7]": "0 为明文口令，7 为密文口令",
+      "<password>": "口令字符串"
     },
-    "desc": "配置本地用户名和口令",
+    "desc": "配置Telnet/SSH/Web登录到交换机的本地用户名和口令",
     "requires": "",
     "state_key": "system.username",
     "no_cmd": "no username <username>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "web-auth privilege <1-15>",
+    "params": {
+      "<1-15>": "Web 登录用户的权限级别(1-15)"
+    },
+    "desc": "配置 Web 登录用户的权限级别",
+    "requires": "",
+    "state_key": "system.web_auth_privilege",
+    "no_cmd": "no web-auth privilege",
     "output_example": ""
   },
   {
@@ -2252,9 +2383,10 @@
     "mode": [
       "global"
     ],
-    "syntax": "authentication enable {local | radius | tacacs | enable}",
+    "syntax": "authentication enable <method1> [<method2>]",
     "params": {
-      "{local | radius | tacacs | enable}": "enable 认证方法"
+      "<method1>": "首选 enable 认证方法：local / radius / tacacs / enable",
+      "<method2>": "备用 enable 认证方法：local / radius / tacacs / enable"
     },
     "desc": "配置 enable 认证方法列表",
     "requires": "",
@@ -2297,6 +2429,7 @@
 ]
 
 === core_02_l2.json ===
+
 [
   {
     "mode": [
@@ -2629,6 +2762,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -2660,6 +2794,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -2681,10 +2816,176 @@
     "state_key": "show.loopback_detection",
     "no_cmd": "",
     "output_example": ""
+  },
+  {
+    "mode": [
+      "mstp-region"
+    ],
+    "syntax": "name <name>",
+    "params": {
+      "<name>": "MSTP 域名"
+    },
+    "desc": "配置 MSTP 域名称",
+    "requires": "",
+    "state_key": "spanning_tree.mst.region.name",
+    "no_cmd": "no name",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "mstp-region"
+    ],
+    "syntax": "revision-level <0-65535>",
+    "params": {
+      "<0-65535>": "MSTP 域修订级别"
+    },
+    "desc": "配置 MSTP 域修订级别",
+    "requires": "",
+    "state_key": "spanning_tree.mst.region.revision",
+    "no_cmd": "no revision-level",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "mstp-region"
+    ],
+    "syntax": "instance <1-48> vlan <vlan-list>",
+    "params": {
+      "<1-48>": "MSTP 实例 ID",
+      "<vlan-list>": "VLAN 列表，如 10;20 或 10-20"
+    },
+    "desc": "建立 VLAN 与 MSTP 实例的映射关系",
+    "requires": "",
+    "state_key": "spanning_tree.mst.region.instance",
+    "no_cmd": "no instance <1-48> [vlan <vlan-list>]",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "mstp-region"
+    ],
+    "syntax": "abort",
+    "params": {},
+    "desc": "不保存当前 MSTP 域修改并退回全局配置模式",
+    "requires": "",
+    "state_key": "spanning_tree.mst.region.abort",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "mstp-region"
+    ],
+    "syntax": "show",
+    "params": {},
+    "desc": "显示当前 MSTP 域配置（含未保存修改）",
+    "requires": "",
+    "state_key": "spanning_tree.mst.region.show",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "spanning-tree mst <0-48> cost <1-200000000>",
+    "params": {
+      "<0-48>": "MST 实例 ID",
+      "<1-200000000>": "端口路径代价"
+    },
+    "desc": "配置端口在指定 MST 实例下的路径代价",
+    "requires": "",
+    "state_key": "interface.spanning_tree.mst_cost",
+    "no_cmd": "no spanning-tree mst <0-48> cost",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "spanning-tree mst <0-48> port-priority <0-240>",
+    "params": {
+      "<0-48>": "MST 实例 ID",
+      "<0-240>": "端口优先级（16的整数倍）"
+    },
+    "desc": "配置端口在指定 MST 实例下的优先级",
+    "requires": "",
+    "state_key": "interface.spanning_tree.mst_port_priority",
+    "no_cmd": "no spanning-tree mst <0-48> port-priority",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global",
+      "if",
+      "vlan",
+      "mstp-region"
+    ],
+    "syntax": "show spanning-tree mst config",
+    "params": {},
+    "desc": "显示 MSTP 域配置信息",
+    "requires": "",
+    "state_key": "show.spanning_tree.mst_config",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global",
+      "if",
+      "vlan",
+      "mstp-region"
+    ],
+    "syntax": "show spanning-tree [mst <0-48>]",
+    "params": {
+      "<0-48>": "MST 实例 ID（可选，默认 0）"
+    },
+    "desc": "显示生成树协议状态与指定实例端口信息",
+    "requires": "",
+    "state_key": "show.spanning_tree",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global",
+      "if",
+      "vlan"
+    ],
+    "syntax": "show switchport interface [ethernet <interface-list>]",
+    "params": {
+      "<interface-list>": "以太网端口列表（可选，如 1/0/5 或 1/0/5-6）"
+    },
+    "desc": "显示交换机端口的VLAN端口模式、所属VLAN及Trunk放行信息",
+    "requires": "",
+    "state_key": "show.switchport.interface",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global",
+      "if",
+      "vlan"
+    ],
+    "syntax": "show switchport interface port-channel <port-channel-number>",
+    "params": {
+      "<port-channel-number>": "聚合口编号（如 1）"
+    },
+    "desc": "显示指定聚合口的VLAN端口模式、所属VLAN及Trunk放行信息",
+    "requires": "",
+    "state_key": "show.switchport.interface",
+    "no_cmd": "",
+    "output_example": ""
   }
 ]
 
 === core_03_l3.json ===
+
 [
   {
     "mode": [
@@ -2816,6 +3117,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -2845,6 +3147,39 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
+      "router-bgp",
+      "router-msdp",
+      "router-msdp-peer",
+      "dhcp-pool",
+      "line",
+      "acl-std",
+      "acl-ext",
+      "time-range",
+      "vrf",
+      "tunnel",
+      "route-map"
+    ],
+    "syntax": "show ip route vrf <vrf-name>",
+    "params": {
+      "<vrf-name>": "VRF 实例名称（可选）"
+    },
+    "desc": "显示全局或指定 VRF 的 IPv4 路由表",
+    "requires": "",
+    "state_key": "show.ip.route",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global",
+      "if",
+      "vlan",
+      "router",
+      "router-ospf",
+      "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -2874,6 +3209,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -2908,6 +3244,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -2939,6 +3276,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -2968,6 +3306,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -2999,6 +3338,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -3030,6 +3370,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -3061,6 +3402,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -3092,6 +3434,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -3123,6 +3466,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -3154,6 +3498,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -3185,6 +3530,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -3210,6 +3556,7 @@
 ]
 
 === core_04_security.json ===
+
 [
   {
     "mode": [
@@ -3483,1036 +3830,1027 @@
     "desc": "创建或追加一条数字扩展 IPv4访问列表规则(rule)",
     "requires": "",
     "state_key": "acl.ipv4.extended.numbered",
-    "no_cmd": "no access-list <num>",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "am enable",
+    "params": {},
+    "desc": "全局启动或关闭 AM（访问管理）功能",
+    "requires": "",
+    "state_key": "am.enable",
+    "no_cmd": "no am enable",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "am all [ip-pool | mac-ip-pool]",
+    "params": {
+      "ip-pool": "仅清除所有端口的 IP 地址池",
+      "mac-ip-pool": "仅清除所有端口的 MAC-IP 地址池"
+    },
+    "desc": "删除全部用户配置的 MAC-IP 地址池或 IP 地址池或两个地址池都删除",
+    "requires": "",
+    "state_key": "am.all",
+    "no_cmd": "no am all [ip-pool | mac-ip-pool]",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "am port",
+    "params": {},
+    "desc": "启动或关闭端口的 AM 功能",
+    "requires": "需全局开启 am enable",
+    "state_key": "interface.am.port",
+    "no_cmd": "no am port",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "am ip-pool <ip-address> <num>",
+    "params": {
+      "<ip-address>": "起始 IPv4 地址",
+      "<num>": "连续允许的 IP 地址数量"
+    },
+    "desc": "配置端口允许转发的 IP 地址池",
+    "requires": "需开启 am port",
+    "state_key": "interface.am.ip_pool",
+    "no_cmd": "no am ip-pool <ip-address> <num>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "am mac-ip-pool <mac-address> <ip-address>",
+    "params": {
+      "<mac-address>": "绑定 MAC 地址",
+      "<ip-address>": "绑定 IPv4 地址"
+    },
+    "desc": "配置端口允许转发的 MAC-IP 绑定表项",
+    "requires": "需开启 am port",
+    "state_key": "interface.am.mac_ip_pool",
+    "no_cmd": "no am mac-ip-pool <mac-address> <ip-address>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global",
+      "if"
+    ],
+    "syntax": "show am [interface <interface-name>]",
+    "params": {
+      "<interface-name>": "指定端口名称（可选）"
+    },
+    "desc": "显示全部或指定端口的 AM 配置信息",
+    "requires": "",
+    "state_key": "show.am",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "isolate-port group <group-name>",
+    "params": {
+      "<group-name>": "端口隔离组名称"
+    },
+    "desc": "创建或删除端口隔离组（最多16个）",
+    "requires": "",
+    "state_key": "isolate_port.group",
+    "no_cmd": "no isolate-port group <group-name>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "isolate-port group <group-name> switchport interface ethernet <interface-list>",
+    "params": {
+      "<group-name>": "端口隔离组名称",
+      "<interface-list>": "以太网端口列表（支持 ; , -，如 1/0/13;1/0/14）"
+    },
+    "desc": "将以太网端口加入或移出端口隔离组",
+    "requires": "需先创建对应端口隔离组",
+    "state_key": "isolate_port.group.members_eth",
+    "no_cmd": "no isolate-port group <group-name> switchport interface ethernet <interface-list>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "isolate-port group <group-name> switchport interface port-channel <port-channel-id>",
+    "params": {
+      "<group-name>": "端口隔离组名称",
+      "<port-channel-id>": "聚合端口编号"
+    },
+    "desc": "将聚合端口加入或移出端口隔离组",
+    "requires": "需先创建对应端口隔离组",
+    "state_key": "isolate_port.group.members_po",
+    "no_cmd": "no isolate-port group <group-name> switchport interface port-channel <port-channel-id>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "isolate-port apply {l2 | l3 | all}",
+    "params": {
+      "{l2 | l3 | all}": "隔离二层、三层或全部流量"
+    },
+    "desc": "指定端口隔离生效的流量类型",
+    "requires": "",
+    "state_key": "isolate_port.apply",
+    "no_cmd": "no isolate-port apply",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global",
+      "if"
+    ],
+    "syntax": "show isolate-port group [<group-name>]",
+    "params": {
+      "<group-name>": "端口隔离组名称（可选）"
+    },
+    "desc": "显示端口隔离组及成员端口信息",
+    "requires": "",
+    "state_key": "show.isolate_port",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global"
+    ],
+    "syntax": "show port-security interface ethernet <interface-id> [address | vlan]",
+    "params": {
+      "<interface-id>": "以太网端口编号（如 1/0/13）"
+    },
+    "desc": "显示指定以太网端口的 port-security 配置信息",
+    "requires": "",
+    "state_key": "show.port_security",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global"
+    ],
+    "syntax": "show port-security interface port-channel <port-channel-id> [address | vlan]",
+    "params": {
+      "<port-channel-id>": "聚合口编号（如 1）"
+    },
+    "desc": "显示指定聚合端口的 port-security 配置信息",
+    "requires": "",
+    "state_key": "show.port_security",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show access-lists",
+    "params": {},
+    "desc": "显示 IPv4 访问列表内容、被引用次数与规则条数",
+    "requires": "",
+    "state_key": "show.access_lists",
+    "no_cmd": "",
+    "output_example": "access-list 110(used 1 time(s)) 1 rule(s)\n    access-list 110 permit tcp 192.168.40.0 0.0.0.255 any-destination d-port 80"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show firewall",
+    "params": {},
+    "desc": "显示全局包过滤功能状态",
+    "requires": "",
+    "state_key": "show.firewall",
+    "no_cmd": "",
+    "output_example": "Firewall Status: Enable."
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show access-group interface ethernet <interface-id>",
+    "params": {
+      "<interface-id>": "以太网端口编号，如 1/0/10"
+    },
+    "desc": "显示端口上绑定的访问列表及其方向",
+    "requires": "",
+    "state_key": "show.access_group_interface",
+    "no_cmd": "",
+    "output_example": "interface name:Ethernet1/0/10\n    IP Ingress access-list used is 110, traffic-statistics Disable."
+  },
+  {
+    "mode": [
+      "acl-ext"
+    ],
+    "syntax": "{deny | permit} ip {{<sIpAddr> <sMask>} | any-source | {host-source <sIpAddr>}} {{<dIpAddr> <dMask>} | any-destination | {host-destination <dIpAddr>}} [precedence <prec>] [tos <tos>] [time-range <time-range-name>]",
+    "params": {
+      "ip": "匹配任意 IP 报文",
+      "<sIpAddr>": "源IP地址",
+      "<sMask>": "源地址反掩码",
+      "any-source": "任意源",
+      "<dIpAddr>": "目的IP地址",
+      "<dMask>": "目的地址反掩码",
+      "any-destination": "任意目的",
+      "<prec>": "IP优先级",
+      "<tos>": "TOS值",
+      "<time-range-name>": "时间范围名称"
+    },
+    "desc": "命名扩展IP访问列表中创建/删除一条IP规则",
+    "requires": "命名扩展IP访问列表",
+    "state_key": "acl.ipv4.extended.named.rule",
+    "no_cmd": "no {deny | permit} ip {{<sIpAddr> <sMask>} | any-source | {host-source <sIpAddr>}} {{<dIpAddr> <dMask>} | any-destination | {host-destination <dIpAddr>}} [precedence <prec>] [tos <tos>] [time-range <time-range-name>]",
+    "output_example": "Switch(Config-Ext-Nacl)# permit ip 192.168.40.0 0.0.0.255 any-destination"
+  },
+  {
+    "mode": [
+      "acl-ext"
+    ],
+    "syntax": "{deny | permit} {tcp | udp} {{<sIpAddr> <sMask>} | any-source | {host-source <sIpAddr>}} [s-port {<sPort> | range <sPortMin> <sPortMax>}] {{<dIpAddr> <dMask>} | any-destination | {host-destination <dIpAddr>}} [d-port {<dPort> | range <dPortMin> <dPortMax>}] [precedence <prec>] [tos <tos>] [time-range <time-range-name>]",
+    "params": {
+      "tcp": "TCP协议",
+      "udp": "UDP协议",
+      "<sIpAddr>": "源IP地址",
+      "<sMask>": "源地址反掩码",
+      "any-source": "任意源",
+      "<sPort>": "源端口",
+      "<dIpAddr>": "目的IP地址",
+      "<dMask>": "目的地址反掩码",
+      "any-destination": "任意目的",
+      "<dPort>": "目的端口",
+      "<prec>": "IP优先级",
+      "<tos>": "TOS值",
+      "<time-range-name>": "时间范围名称"
+    },
+    "desc": "命名扩展IP访问列表中创建/删除一条TCP或UDP规则（支持 s-port / d-port）",
+    "requires": "命名扩展IP访问列表",
+    "state_key": "acl.ipv4.extended.named.rule",
+    "no_cmd": "no {deny | permit} {tcp | udp} {{<sIpAddr> <sMask>} | any-source | {host-source <sIpAddr>}} [s-port {<sPort> | range <sPortMin> <sPortMax>}] {{<dIpAddr> <dMask>} | any-destination | {host-destination <dIpAddr>}} [d-port {<dPort> | range <dPortMin> <dPortMax>}] [precedence <prec>] [tos <tos>] [time-range <time-range-name>]",
+    "output_example": "Switch(Config-Ext-Nacl)# permit tcp 192.168.40.0 0.0.0.255 any-destination d-port 80"
+  },
+  {
+    "mode": [
+      "acl-ext"
+    ],
+    "syntax": "{deny | permit} icmp {{<sIpAddr> <sMask>} | any-source | {host-source <sIpAddr>}} {{<dIpAddr> <dMask>} | any-destination | {host-destination <dIpAddr>}} [<icmp-type> [<icmp-code>]] [precedence <prec>] [tos <tos>] [time-range <time-range-name>]",
+    "params": {
+      "icmp": "ICMP协议",
+      "<sIpAddr>": "源IP地址",
+      "<sMask>": "源地址反掩码",
+      "any-source": "任意源",
+      "<dIpAddr>": "目的IP地址",
+      "<dMask>": "目的地址反掩码",
+      "any-destination": "任意目的",
+      "<icmp-type>": "ICMP类型",
+      "<icmp-code>": "ICMP代码",
+      "<prec>": "IP优先级",
+      "<tos>": "TOS值",
+      "<time-range-name>": "时间范围名称"
+    },
+    "desc": "命名扩展IP访问列表中创建/删除一条ICMP规则",
+    "requires": "命名扩展IP访问列表",
+    "state_key": "acl.ipv4.extended.named.rule",
+    "no_cmd": "no {deny | permit} icmp {{<sIpAddr> <sMask>} | any-source | {host-source <sIpAddr>}} {{<dIpAddr> <dMask>} | any-destination | {host-destination <dIpAddr>}} [<icmp-type> [<icmp-code>]] [precedence <prec>] [tos <tos>] [time-range <time-range-name>]",
+    "output_example": "Switch(Config-Ext-Nacl)# deny icmp any-source any-destination"
+  }
+]
+
+=== core_05_qos.json ===
+
+[
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "class-map <class-map-name>",
+    "params": {
+      "<class-map-name>": "分类表名称"
+    },
+    "desc": "建立/进入 class-map（分类表）视图",
+    "requires": "",
+    "state_key": "qos.class_map.create",
+    "no_cmd": "no class-map <class-map-name>",
+    "output_example": "Switch(config)#class-map c1\nSwitch(Config-ClassMap-c1)#"
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "policy-map <policy-map-name>",
+    "params": {
+      "<policy-map-name>": "策略表名称"
+    },
+    "desc": "建立/进入 policy-map（策略表）视图",
+    "requires": "",
+    "state_key": "qos.policy_map.create",
+    "no_cmd": "no policy-map <policy-map-name>",
+    "output_example": "Switch(config)#policy-map p1\nSwitch(Config-PolicyMap-p1)#"
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "service-policy input <policy-map-name> vlan <vlan-list>",
+    "params": {
+      "<policy-map-name>": "策略表名称",
+      "<vlan-list>": "VLAN ID 列表或范围"
+    },
+    "desc": "在交换机 VLAN 接口入方向应用策略表（不支持出口策略表）",
+    "requires": "",
+    "state_key": "qos.service_policy.input_vlan",
+    "no_cmd": "no service-policy input [<policy-map-name>] vlan <vlan-list>",
+    "output_example": "Switch(config)#service-policy input p1 vlan 40"
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "mls qos queue wdrr weight <weight0> <weight1> <weight2> <weight3> <weight4> <weight5> <weight6> <weight7>",
+    "params": {
+      "<weight0>": "队列 0 权重",
+      "<weight1>": "队列 1 权重",
+      "<weight2>": "队列 2 权重",
+      "<weight3>": "队列 3 权重",
+      "<weight4>": "队列 4 权重",
+      "<weight5>": "队列 5 权重",
+      "<weight6>": "队列 6 权重",
+      "<weight7>": "队列 7 权重"
+    },
+    "desc": "全局配置所有端口的 WDRR 出口队列权重（缺省 1 1 1 1 1 1 1 1）",
+    "requires": "",
+    "state_key": "qos.global.queue_weight",
+    "no_cmd": "no mls qos queue wdrr weight",
+    "output_example": "Switch(config)#mls qos queue wdrr weight 1 1 2 2 4 4 8 8"
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "mls qos queue weight <weight0> <weight1> <weight2> <weight3> <weight4> <weight5> <weight6> <weight7>",
+    "params": {
+      "<weight0>": "队列 0 权重",
+      "<weight1>": "队列 1 权重",
+      "<weight2>": "队列 2 权重",
+      "<weight3>": "队列 3 权重",
+      "<weight4>": "队列 4 权重",
+      "<weight5>": "队列 5 权重",
+      "<weight6>": "队列 6 权重",
+      "<weight7>": "队列 7 权重"
+    },
+    "desc": "全局配置出口队列权重（与 mls qos queue wdrr weight 等价的简写形式）",
+    "requires": "",
+    "state_key": "qos.global.queue_weight",
+    "no_cmd": "no mls qos queue weight",
+    "output_example": "Switch(config)#mls qos queue weight 1 1 2 2 4 4 8 8"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match access-group <acl-index-or-name>",
+    "params": {
+      "<acl-index-or-name>": "ACL 编号或名称"
+    },
+    "desc": "class-map 中按 ACL 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.access_group",
+    "no_cmd": "no match access-group [<acl-index-or-name>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match access-group 110"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match vlan <vlan-list>",
+    "params": {
+      "<vlan-list>": "VLAN ID 列表"
+    },
+    "desc": "class-map 中按 VLAN ID 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.vlan",
+    "no_cmd": "no match vlan [<vlan-list>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match vlan 40"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match cos <cos-list>",
+    "params": {
+      "<cos-list>": "CoS 值列表（0-7）"
+    },
+    "desc": "class-map 中按 L2 CoS 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.cos",
+    "no_cmd": "no match cos [<cos-list>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match cos 4"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match ip dscp <dscp-list>",
+    "params": {
+      "<dscp-list>": "DSCP 值列表（0-63）"
+    },
+    "desc": "class-map 中按 DSCP 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.ip_dscp",
+    "no_cmd": "no match ip dscp [<dscp-list>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match ip dscp 46"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match ip precedence <precedence-list>",
+    "params": {
+      "<precedence-list>": "IP 优先级列表（0-7）"
+    },
+    "desc": "class-map 中按 IP Precedence 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.ip_precedence",
+    "no_cmd": "no match ip precedence [<precedence-list>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match ip precedence 5"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match ipv6 access-group <acl-index-or-name>",
+    "params": {
+      "<acl-index-or-name>": "IPv6 ACL 编号或名称"
+    },
+    "desc": "class-map 中按 IPv6 ACL 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.ipv6_access_group",
+    "no_cmd": "no match ipv6 access-group [<acl-index-or-name>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match ipv6 access-group 8000"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match ipv6 dscp <dscp-list>",
+    "params": {
+      "<dscp-list>": "IPv6 报文 DSCP 值列表"
+    },
+    "desc": "class-map 中按 IPv6 DSCP 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.ipv6_dscp",
+    "no_cmd": "no match ipv6 dscp [<dscp-list>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match ipv6 dscp 46"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match ipv6 flowlabel <flowlabel-list>",
+    "params": {
+      "<flowlabel-list>": "IPv6 流标签列表"
+    },
+    "desc": "class-map 中按 IPv6 Flow Label 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.ipv6_flowlabel",
+    "no_cmd": "no match ipv6 flowlabel [<flowlabel-list>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match ipv6 flowlabel 100"
+  },
+  {
+    "mode": [
+      "policy-map"
+    ],
+    "syntax": "class <class-map-name> [insert-before <before-class-map-name>]",
+    "params": {
+      "<class-map-name>": "引用的分类表名称",
+      "<before-class-map-name>": "插入到该策略分类表之前"
+    },
+    "desc": "在策略表中引用分类表并进入策略分类表视图",
+    "requires": "",
+    "state_key": "qos.policy_map.class",
+    "no_cmd": "no class <class-map-name>",
+    "output_example": "Switch(Config-PolicyMap-p1)#class c1\nSwitch(Config-PolicyMap-p1-Class-c1)#"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "policy <bits_per_second> <normal_burst_bytes>",
+    "params": {
+      "<bits_per_second>": "承诺带宽（kbps，如 20M 比特/秒写 20000）",
+      "<normal_burst_bytes>": "正常突发值（KB，如 4M 字节写 4000）"
+    },
+    "desc": "单速单桶监管：配置承诺带宽与突发值",
+    "requires": "",
+    "state_key": "qos.policy_map.policy",
+    "no_cmd": "no policy",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#policy 20000 4000"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "policy <bits_per_second> <normal_burst_bytes> exceed-action {drop | transmit | policied-intp-transmit}",
+    "params": {
+      "<bits_per_second>": "承诺带宽（kbps，如 20M 比特/秒写 20000）",
+      "<normal_burst_bytes>": "正常突发值（KB，如 4M 字节写 4000）",
+      "drop": "超速报文丢弃",
+      "transmit": "超速报文继续转发",
+      "policied-intp-transmit": "超速报文按监管后内部优先级转发"
+    },
+    "desc": "单速单桶监管：配置带宽、突发值与超速动作",
+    "requires": "",
+    "state_key": "qos.policy_map.policy",
+    "no_cmd": "",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#policy 20000 4000 exceed-action drop"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "policy <bits_per_second> <normal_burst_bytes> exceed-action set-internal-priority <new-intp>",
+    "params": {
+      "<bits_per_second>": "承诺带宽（kbps）",
+      "<normal_burst_bytes>": "正常突发值（KB）",
+      "<new-intp>": "超速报文重写的内部优先级"
+    },
+    "desc": "单速单桶监管：超速报文改写内部优先级后转发",
+    "requires": "",
+    "state_key": "qos.policy_map.policy",
+    "no_cmd": "",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#policy 20000 4000 exceed-action set-internal-priority 10"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "policy <bits_per_second> <normal_burst_bytes> pir <peak_rate_bps> <maximum_burst_bytes> [exceed-action {drop | transmit}] [violate-action {drop | transmit | policied-intp-transmit}]",
+    "params": {
+      "<bits_per_second>": "承诺带宽（kbps）",
+      "<normal_burst_bytes>": "正常突发值（KB）",
+      "<peak_rate_bps>": "峰值带宽（kbps）",
+      "<maximum_burst_bytes>": "最大突发值（KB）",
+      "drop": "丢弃",
+      "transmit": "转发"
+    },
+    "desc": "双速双桶监管：配置 CIR/PIR 与 exceed/violate 动作",
+    "requires": "",
+    "state_key": "qos.policy_map.policy_dual",
+    "no_cmd": "",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#policy 20000 4000 pir 40000 8000 exceed-action drop violate-action drop"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "accounting",
+    "params": {},
+    "desc": "为策略分类表开启流量统计（green/yellow/red）",
+    "requires": "",
+    "state_key": "qos.policy_map.accounting",
+    "no_cmd": "no accounting",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#accounting"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "set internal priority <new-intp>",
+    "params": {
+      "<new-intp>": "新的内部优先级值"
+    },
+    "desc": "为分类后的流量分配新的内部优先级",
+    "requires": "",
+    "state_key": "qos.policy_map.set_internal_priority",
+    "no_cmd": "no set internal priority",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#set internal priority 40"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "set ip precedence <new-precedence>",
+    "params": {
+      "<new-precedence>": "新的 IP 优先级值（内部优先级，0-63）"
+    },
+    "desc": "为分类后的流量分配新的内部优先级（手册案例 3 写法）",
+    "requires": "",
+    "state_key": "qos.policy_map.set_ip_precedence",
+    "no_cmd": "no set ip precedence",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#set ip precedence 40"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "drop",
+    "params": {},
+    "desc": "对分类后的流量执行丢弃动作",
+    "requires": "",
+    "state_key": "qos.policy_map.action_drop",
+    "no_cmd": "no drop",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#drop"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "transmit",
+    "params": {},
+    "desc": "对分类后的流量执行转发动作",
+    "requires": "",
+    "state_key": "qos.policy_map.action_transmit",
+    "no_cmd": "no transmit",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#transmit"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "policy aggregate <aggregate-policy-name>",
+    "params": {
+      "<aggregate-policy-name>": "聚合策略名称"
+    },
+    "desc": "为分类后的流量应用聚合策略",
+    "requires": "",
+    "state_key": "qos.policy_map.policy_aggregate",
+    "no_cmd": "no policy aggregate",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#policy aggregate ap1"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "service-policy input <policy-map-name>",
+    "params": {
+      "<policy-map-name>": "策略表名称"
+    },
+    "desc": "在端口入方向应用策略表（出口方向不支持策略表）",
+    "requires": "",
+    "state_key": "qos.if.service_policy",
+    "no_cmd": "no service-policy input [<policy-map-name>]",
+    "output_example": "Switch(Config-If-Ethernet1/0/8)#service-policy input p1"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "mls qos trust {cos | dscp}",
+    "params": {
+      "cos": "信任报文 L2 CoS",
+      "dscp": "信任报文 DSCP"
+    },
+    "desc": "配置端口信任模式（EXP>DSCP>COS，可同时配置）",
+    "requires": "",
+    "state_key": "qos.if.trust",
+    "no_cmd": "no mls qos trust {cos | dscp}",
+    "output_example": "Switch(Config-If-Ethernet1/0/1)#mls qos trust cos"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "mls qos cos <default-cos>",
+    "params": {
+      "<default-cos>": "端口缺省 CoS 值（0-7）"
+    },
+    "desc": "配置端口缺省 CoS 值",
+    "requires": "",
+    "state_key": "qos.if.default_cos",
+    "no_cmd": "no mls qos cos",
+    "output_example": "Switch(Config-If-Ethernet1/0/1)#mls qos cos 5"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "mls qos internal-priority <default-intp>",
+    "params": {
+      "<default-intp>": "端口缺省内部优先级值"
+    },
+    "desc": "配置端口缺省内部优先级值",
+    "requires": "",
+    "state_key": "qos.if.default_intp",
+    "no_cmd": "no mls qos internal-priority",
+    "output_example": "Switch(Config-If-Ethernet1/0/1)#mls qos internal-priority 40"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "pass-through-cos",
+    "params": {},
+    "desc": "禁止从本端口进入的报文在出口被重写 L2 CoS 值",
+    "requires": "",
+    "state_key": "qos.if.pass_through_cos",
+    "no_cmd": "no pass-through-cos",
+    "output_example": "Switch(Config-If-Ethernet1/0/1)#pass-through-cos"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "pass-through-dscp",
+    "params": {},
+    "desc": "禁止从本端口进入的报文在出口被重写 DSCP 值",
+    "requires": "",
+    "state_key": "qos.if.pass_through_dscp",
+    "no_cmd": "no pass-through-dscp",
+    "output_example": "Switch(Config-If-Ethernet1/0/1)#pass-through-dscp"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "mls qos queue algorithm {sp | wdrr}",
+    "params": {
+      "sp": "严格优先级调度",
+      "wdrr": "加权轮询调度（缺省）"
+    },
+    "desc": "配置端口队列调度算法",
+    "requires": "",
+    "state_key": "qos.if.queue_algorithm",
+    "no_cmd": "no mls qos queue algorithm",
+    "output_example": "Switch(Config-If-Ethernet1/0/1)#mls qos queue algorithm sp"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show class-map [<class-map-name>]",
+    "params": {
+      "<class-map-name>": "分类表名称"
+    },
+    "desc": "显示 QoS 分类表信息",
+    "requires": "",
+    "state_key": "show.qos.class_map",
+    "no_cmd": "",
+    "output_example": "Class Map c1\n  match access-group 110"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show policy-map [<policy-map-name>]",
+    "params": {
+      "<policy-map-name>": "策略表名称"
+    },
+    "desc": "显示 QoS 策略表信息",
+    "requires": "",
+    "state_key": "show.qos.policy_map",
+    "no_cmd": "",
+    "output_example": "Policy Map p1\n  Class c1\n    policy 20000 4000 exceed-action drop"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos interface [<interface-id>]",
+    "params": {
+      "<interface-id>": "接口编号，如 1/0/8"
+    },
+    "desc": "显示 QoS 在交换机端口上的配置信息",
+    "requires": "",
+    "state_key": "show.qos.mls_interface",
+    "no_cmd": "",
+    "output_example": "interface Ethernet1/0/8\n  service-policy input p1"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos interface ethernet <interface-id>",
+    "params": {
+      "<interface-id>": "以太网端口编号，如 1/0/8"
+    },
+    "desc": "显示指定以太网端口的 QoS 配置信息",
+    "requires": "",
+    "state_key": "show.qos.mls_interface",
+    "no_cmd": "",
+    "output_example": "interface Ethernet1/0/8\n  service-policy input p1"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos interface <interface-id> policy",
+    "params": {
+      "<interface-id>": "接口编号，如 1/0/8"
+    },
+    "desc": "显示端口上应用的策略表及其内容",
+    "requires": "",
+    "state_key": "show.qos.mls_interface_policy",
+    "no_cmd": "",
+    "output_example": "interface Ethernet1/0/8\n  policy-map p1"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos interface ethernet <interface-id> policy",
+    "params": {
+      "<interface-id>": "以太网端口编号，如 1/0/8"
+    },
+    "desc": "显示指定以太网端口应用的策略表及其内容",
+    "requires": "",
+    "state_key": "show.qos.mls_interface_policy",
+    "no_cmd": "",
+    "output_example": "interface Ethernet1/0/8\n  policy-map p1"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos interface <interface-id> queuing",
+    "params": {
+      "<interface-id>": "接口编号，如 1/0/8"
+    },
+    "desc": "显示端口出口队列调度与权重",
+    "requires": "",
+    "state_key": "show.qos.mls_interface_queuing",
+    "no_cmd": "",
+    "output_example": "interface Ethernet1/0/8\n  queue algorithm wdrr\n  queue weight 1 1 2 2 4 4 8 8"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos interface ethernet <interface-id> queuing",
+    "params": {
+      "<interface-id>": "以太网端口编号，如 1/0/8"
+    },
+    "desc": "显示指定以太网端口的出口队列调度与权重",
+    "requires": "",
+    "state_key": "show.qos.mls_interface_queuing",
+    "no_cmd": "",
+    "output_example": "interface Ethernet1/0/8\n  queue algorithm wdrr"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos vlan <vlan-id>",
+    "params": {
+      "<vlan-id>": "VLAN ID"
+    },
+    "desc": "显示 QoS 在交换机 VLAN 接口上的配置信息",
+    "requires": "",
+    "state_key": "show.qos.mls_vlan",
+    "no_cmd": "",
+    "output_example": "Vlan40\n  service-policy input p1"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos aggregate-policy [<aggregate-policy-name>]",
+    "params": {
+      "<aggregate-policy-name>": "聚合策略名称"
+    },
+    "desc": "显示 QoS 集合策略配置信息",
+    "requires": "",
+    "state_key": "show.qos.aggregate_policy",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global"
+    ],
+    "syntax": "clear mls qos statistics",
+    "params": {},
+    "desc": "清除所有 Policy Map 的 Accounting 统计数据",
+    "requires": "",
+    "state_key": "system.qos.clear_statistics",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global"
+    ],
+    "syntax": "clear mls qos statistics {interface <interface-id> | vlan <vlan-id>}",
+    "params": {
+      "<interface-id>": "接口名称",
+      "<vlan-id>": "VLAN ID"
+    },
+    "desc": "清除指定端口或 VLAN 的 Policy Map Accounting 数据",
+    "requires": "",
+    "state_key": "system.qos.clear_statistics",
+    "no_cmd": "",
     "output_example": ""
   }
 ]
 
-=== startup-config.json ===
-{
-  "system": {
-    "hostname": "SW",
-    "enable_password": null,
-    "enable_level": 15,
-    "load_balance": "dst-src-mac-ip",
-    "authentication_lines": {},
-    "time_ranges": {},
-    "vrfs": {},
-    "tunnels": {},
-    "ipv6_enabled": true
+=== core_06_redirect.json ===
+
+[
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "access-group <aclname> redirect to interface {ethernet <IFNAME> | <IFNAME>}",
+    "params": {
+      "<aclname>": "ACL 编号或名称（数字/命名标准或扩展 IP 访问列表，规则必须为 permit）",
+      "<IFNAME>": "重定向目的端口，如 1/0/9"
+    },
+    "desc": "为端口指定基于流的重定向：把本端口收到的匹配 ACL 的帧改从指定目的端口转发（手册 6.13.2）",
+    "requires": "已配置 permit 类型的 IP 访问列表",
+    "state_key": "redirect.if.access_group",
+    "no_cmd": "no access-group <aclname> redirect",
+    "output_example": "Switch(Config-If-Ethernet1/0/8)#access-group 1 redirect to interface ethernet 1/0/9"
   },
-  "vlans": {
-    "1": {
-      "name": "default"
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "match vlan <vlan-id> redirect interface {ethernet <IFNAME> | <IFNAME>}",
+    "params": {
+      "<vlan-id>": "VLAN 编号 <1-4094>",
+      "<IFNAME>": "重定向目的端口，如 1/0/9"
     },
-    "21": {
-      "name": "VLAN0021"
-    },
-    "22": {
-      "name": "VLAN0022"
-    },
-    "222": {
-      "name": "VLAN0222"
-    },
-    "24": {
-      "name": "VLAN0024"
-    },
-    "25": {
-      "name": "VLAN0025"
-    },
-    "30": {
-      "name": "CW-30"
-    },
-    "31": {
-      "name": "CW-31"
-    },
-    "40": {
-      "name": "XiaoShou"
-    },
-    "50": {
-      "name": "ChanPin"
-    },
-    "60": {
-      "name": "XinXi"
-    },
-    "100": {
-      "name": "AP-Manage"
-    }
+    "desc": "配置端口的 VLAN 重定向：把该 VLAN 的帧重定向到指定目的端口（手册 6.13.2）",
+    "requires": "已创建 VLAN",
+    "state_key": "redirect.if.match_vlan",
+    "no_cmd": "no match vlan <vlan-id> redirect",
+    "output_example": "Switch(Config-If-Ethernet1/0/8)#match vlan 40 redirect interface ethernet 1/0/9"
   },
-  "interfaces": {
-    "Ethernet1/0/1": {
-      "name": "Ethernet1/0/1",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 1,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": {
-        "group_id": "1",
-        "mode": "on"
-      },
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "port-redirect match vlan <vlan-id> source-port ethernet <source-ifname> destination-port ethernet <dest-ifname>",
+    "params": {
+      "<vlan-id>": "VLAN 编号 <1-4094>",
+      "<source-ifname>": "重定向源端口，如 1/0/8",
+      "<dest-ifname>": "重定向目的端口，如 1/0/9"
     },
-    "Ethernet1/0/2": {
-      "name": "Ethernet1/0/2",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 1,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": {
-        "group_id": "1",
-        "mode": "on"
-      },
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/3": {
-      "name": "Ethernet1/0/3",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 25,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/4": {
-      "name": "Ethernet1/0/4",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 30,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/5": {
-      "name": "Ethernet1/0/5",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "trunk",
-      "access_vlan": 1,
-      "trunk_allowed_vlans": "60;100",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false,
-      "trunk_allowed_vlan_list": [
-        60,
-        100
-      ]
-    },
-    "Ethernet1/0/6": {
-      "name": "Ethernet1/0/6",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "trunk",
-      "access_vlan": 1,
-      "trunk_allowed_vlans": "60;100",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false,
-      "trunk_allowed_vlan_list": [
-        60,
-        100
-      ]
-    },
-    "Vlan21": {
-      "name": "Vlan21",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": "20.1.0.2/255.255.255.252",
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      }
-    },
-    "Vlan22": {
-      "name": "Vlan22",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": "20.1.1.2/255.255.255.252",
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      }
-    },
-    "Vlan222": {
-      "name": "Vlan222",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": "222.22.1.2/255.255.255.248",
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      }
-    },
-    "Vlan24": {
-      "name": "Vlan24",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": "223.23.1.2/255.255.255.248",
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      }
-    },
-    "Vlan25": {
-      "name": "Vlan25",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": "20.1.0.9/255.255.255.252",
-      "ipv6_addresses": [
-        "2001:da8:20:1:0::1/96"
-      ],
-      "ipv6_enable": true,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      }
-    },
-    "Vlan30": {
-      "name": "Vlan30",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": "20.1.0.5/255.255.255.252",
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      }
-    },
-    "Vlan31": {
-      "name": "Vlan31",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": "20.1.3.1/255.255.255.128",
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      }
-    },
-    "Vlan40": {
-      "name": "Vlan40",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": "192.168.40.1/255.255.255.0",
-      "ipv6_addresses": [
-        "2001:da8:192:168:40::1/96"
-      ],
-      "ipv6_enable": true,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      }
-    },
-    "Vlan50": {
-      "name": "Vlan50",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": "192.168.50.1/255.255.255.0",
-      "ipv6_addresses": [
-        "2001:da8:192:168:50::1/96"
-      ],
-      "ipv6_enable": true,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      }
-    },
-    "Vlan60": {
-      "name": "Vlan60",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": "192.168.60.1/255.255.255.0",
-      "ipv6_addresses": [
-        "2001:da8:192:168:60::1/96"
-      ],
-      "ipv6_enable": true,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      }
-    },
-    "Loopback1": {
-      "name": "Loopback1",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 3924,
-      "ip_address": "20.0.0.253/255.255.255.255",
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      }
-    },
-    "Port-Channel1": {
-      "name": "Port-Channel1",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "trunk",
-      "access_vlan": 1,
-      "trunk_allowed_vlans": "21-22;222",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false,
-      "trunk_allowed_vlan_list": [
-        21,
-        22,
-        222
-      ]
-    },
-    "Ethernet1/0/24": {
-      "name": "Ethernet1/0/24",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 24,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/10": {
-      "name": "Ethernet1/0/10",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 31,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/11": {
-      "name": "Ethernet1/0/11",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 31,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/12": {
-      "name": "Ethernet1/0/12",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 31,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/8": {
-      "name": "Ethernet1/0/8",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 40,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/9": {
-      "name": "Ethernet1/0/9",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 40,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/13": {
-      "name": "Ethernet1/0/13",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 50,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/14": {
-      "name": "Ethernet1/0/14",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 50,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/15": {
-      "name": "Ethernet1/0/15",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 60,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/16": {
-      "name": "Ethernet1/0/16",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 60,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    },
-    "Ethernet1/0/20": {
-      "name": "Ethernet1/0/20",
-      "shutdown": false,
-      "description": "",
-      "bandwidth": null,
-      "mtu": 1500,
-      "ip_address": null,
-      "ipv6_addresses": [],
-      "ipv6_enable": false,
-      "ipv6_enable_explicit": false,
-      "autostate": true,
-      "vrf": null,
-      "ip_access_group": {
-        "in": null,
-        "out": null
-      },
-      "loopback_detection": {
-        "enabled": false,
-        "vlans": [],
-        "control": null,
-        "status": "Normal"
-      },
-      "switchport_mode": "access",
-      "access_vlan": 100,
-      "trunk_allowed_vlans": "1-4094",
-      "trunk_native_vlan": 1,
-      "hybrid_allowed_vlans": [],
-      "hybrid_native_vlan": 1,
-      "port_group": null,
-      "port_security": {
-        "enabled": false,
-        "maximum": 1,
-        "violation": "shutdown",
-        "mac_addresses": [],
-        "aging": {}
-      },
-      "dhcp_snooping_trust": false,
-      "anti_arpscan_trust": false
-    }
+    "desc": "全局配置端口 VLAN 重定向，指定源端口与目的端口（手册 6.13.2）",
+    "requires": "已创建 VLAN",
+    "state_key": "redirect.port_redirect",
+    "no_cmd": "no port-redirect match vlan <vlan-id> source-port ethernet <source-ifname> destination-port ethernet <dest-ifname>",
+    "output_example": "Switch(config)#port-redirect match vlan 40 source-port ethernet 1/0/8 destination-port ethernet 1/0/9"
   },
-  "port_groups": {
-    "1": {
-      "id": "1",
-      "mode": "on",
-      "protocol": "Static",
-      "members": [
-        "Ethernet1/0/1",
-        "Ethernet1/0/2"
-      ]
-    }
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "vlan-port-redirect vlan maximum <1-1000>",
+    "params": {
+      "<1-1000>": "每个端口 redirect 的 VLAN 数最大值"
+    },
+    "desc": "设置每个端口 redirect 的 VLAN 数最大值（手册 6.13.2）",
+    "requires": "",
+    "state_key": "redirect.vlan_maximum",
+    "no_cmd": "no vlan-port-redirect vlan maximum",
+    "output_example": "Switch(config)#vlan-port-redirect vlan maximum 100"
   },
-  "spanning_tree": {
-    "enabled": false,
-    "mode": "mstp",
-    "mst_priorities": {}
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show flow-based-redirect",
+    "params": {},
+    "desc": "显示当前系统中配置的基于流的重定向信息（手册 6.13.2）",
+    "requires": "",
+    "state_key": "show.flow_based_redirect",
+    "no_cmd": "",
+    "output_example": "Flow-Based Redirect Information:\n  Source Port      ACL Name/Number   Destination Port\n  ---------------  ----------------  ----------------\n  Ethernet1/0/8    1                 Ethernet1/0/9"
   },
-  "loopback_detection": {
-    "interval_time": null,
-    "no_loopback_time": null,
-    "control_recovery": null
-  },
-  "static_routes": [],
-  "ipv6_routes": [],
-  "ospf": {
-    "processes": {}
-  },
-  "bgp": {
-    "timers": null,
-    "default_local_preference": 100,
-    "neighbors": {}
-  },
-  "dhcp_pools": {},
-  "dhcp_snooping": {
-    "binding_arp": false,
-    "conflict_logging": false
-  },
-  "acls": {
-    "standard_numbered": {},
-    "extended_numbered": {},
-    "standard_named": {},
-    "extended_named": {},
-    "source_control": {}
-  },
-  "prefix_lists": {},
-  "route_maps": {},
-  "firewall_enabled": false,
-  "anti_arpscan_enabled": false,
-  "multicast": {
-    "igmp_snooping": false,
-    "igmp_snooping_vlans": [],
-    "mld_snooping": false,
-    "mld_snooping_vlans": [],
-    "static_rp": [],
-    "ssm_range": null,
-    "msdp_peers": {}
-  },
-  "dhcp_bindings": [],
-  "mac_address_table": []
-}
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show flow-based-redirect interface {ethernet <interface-id> | <interface-id>}",
+    "params": {
+      "<interface-id>": "接口编号，如 1/0/8"
+    },
+    "desc": "显示指定端口上配置的基于流的重定向信息（手册 6.13.2）",
+    "requires": "",
+    "state_key": "show.flow_based_redirect",
+    "no_cmd": "",
+    "output_example": "interface name:Ethernet1/0/8\n    access-group 1 redirect to interface ethernet 1/0/9"
+  }
+]

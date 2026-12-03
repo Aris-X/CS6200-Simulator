@@ -57,7 +57,12 @@
   },
   {
     "mode": [
-      "priv"
+      "priv",
+      "global",
+      "if",
+      "vlan",
+      "line",
+      "router"
     ],
     "syntax": "show running-config",
     "params": {},
@@ -69,7 +74,12 @@
   },
   {
     "mode": [
-      "priv"
+      "priv",
+      "global",
+      "if",
+      "vlan",
+      "line",
+      "router"
     ],
     "syntax": "show startup-config",
     "params": {},
@@ -186,6 +196,7 @@
       "router",
       "router-ospf",
       "router-rip",
+      "router-rip-af",
       "router-bgp",
       "router-msdp",
       "router-msdp-peer",
@@ -210,10 +221,11 @@
     "mode": [
       "global"
     ],
-    "syntax": "authentication line {console | vty | web} login {local | radius | tacacs | none}",
+    "syntax": "authentication line {console | vty | web} login <method1> [<method2>]",
     "params": {
       "{console | vty | web}": "登录方式：Console / Telnet+SSH / Web",
-      "{local | radius | tacacs | none}": "认证方法列表"
+      "<method1>": "首选认证方法：local / radius / tacacs / none",
+      "<method2>": "备用认证方法：local / radius / tacacs / none"
     },
     "desc": "配置远程登录认证方法列表",
     "requires": "",
@@ -225,16 +237,45 @@
     "mode": [
       "global"
     ],
+    "syntax": "authentication securityip <ip-addr>",
+    "params": {
+      "<ip-addr>": "允许登录的安全客户端 IP 地址"
+    },
+    "desc": "配置允许远程登录交换机的安全 IP 地址",
+    "requires": "",
+    "state_key": "system.authentication_securityip",
+    "no_cmd": "no authentication securityip <ip-addr>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
     "syntax": "username <username> [privilege <privilege>] [password [0 | 7] <password>]",
     "params": {
-      "<username>": "用户名",
-      "<privilege>": "权限级别（1-15）",
-      "<password>": "口令"
+      "<username>": "本地用户名",
+      "<privilege>": "用户权限级别(1-15，Telnet/Web用户通常为15)",
+      "[0 | 7]": "0 为明文口令，7 为密文口令",
+      "<password>": "口令字符串"
     },
-    "desc": "配置本地用户名和口令",
+    "desc": "配置Telnet/SSH/Web登录到交换机的本地用户名和口令",
     "requires": "",
     "state_key": "system.username",
     "no_cmd": "no username <username>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "web-auth privilege <1-15>",
+    "params": {
+      "<1-15>": "Web 登录用户的权限级别(1-15)"
+    },
+    "desc": "配置 Web 登录用户的权限级别",
+    "requires": "",
+    "state_key": "system.web_auth_privilege",
+    "no_cmd": "no web-auth privilege",
     "output_example": ""
   },
   {
@@ -253,9 +294,10 @@
     "mode": [
       "global"
     ],
-    "syntax": "authentication enable {local | radius | tacacs | enable}",
+    "syntax": "authentication enable <method1> [<method2>]",
     "params": {
-      "{local | radius | tacacs | enable}": "enable 认证方法"
+      "<method1>": "首选 enable 认证方法：local / radius / tacacs / enable",
+      "<method2>": "备用 enable 认证方法：local / radius / tacacs / enable"
     },
     "desc": "配置 enable 认证方法列表",
     "requires": "",

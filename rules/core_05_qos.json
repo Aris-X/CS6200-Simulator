@@ -1,0 +1,625 @@
+[
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "class-map <class-map-name>",
+    "params": {
+      "<class-map-name>": "分类表名称"
+    },
+    "desc": "建立/进入 class-map（分类表）视图",
+    "requires": "",
+    "state_key": "qos.class_map.create",
+    "no_cmd": "no class-map <class-map-name>",
+    "output_example": "Switch(config)#class-map c1\nSwitch(Config-ClassMap-c1)#"
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "policy-map <policy-map-name>",
+    "params": {
+      "<policy-map-name>": "策略表名称"
+    },
+    "desc": "建立/进入 policy-map（策略表）视图",
+    "requires": "",
+    "state_key": "qos.policy_map.create",
+    "no_cmd": "no policy-map <policy-map-name>",
+    "output_example": "Switch(config)#policy-map p1\nSwitch(Config-PolicyMap-p1)#"
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "service-policy input <policy-map-name> vlan <vlan-list>",
+    "params": {
+      "<policy-map-name>": "策略表名称",
+      "<vlan-list>": "VLAN ID 列表或范围"
+    },
+    "desc": "在交换机 VLAN 接口入方向应用策略表（不支持出口策略表）",
+    "requires": "",
+    "state_key": "qos.service_policy.input_vlan",
+    "no_cmd": "no service-policy input [<policy-map-name>] vlan <vlan-list>",
+    "output_example": "Switch(config)#service-policy input p1 vlan 40"
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "mls qos queue wdrr weight <weight0> <weight1> <weight2> <weight3> <weight4> <weight5> <weight6> <weight7>",
+    "params": {
+      "<weight0>": "队列 0 权重",
+      "<weight1>": "队列 1 权重",
+      "<weight2>": "队列 2 权重",
+      "<weight3>": "队列 3 权重",
+      "<weight4>": "队列 4 权重",
+      "<weight5>": "队列 5 权重",
+      "<weight6>": "队列 6 权重",
+      "<weight7>": "队列 7 权重"
+    },
+    "desc": "全局配置所有端口的 WDRR 出口队列权重（缺省 1 1 1 1 1 1 1 1）",
+    "requires": "",
+    "state_key": "qos.global.queue_weight",
+    "no_cmd": "no mls qos queue wdrr weight",
+    "output_example": "Switch(config)#mls qos queue wdrr weight 1 1 2 2 4 4 8 8"
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "mls qos queue weight <weight0> <weight1> <weight2> <weight3> <weight4> <weight5> <weight6> <weight7>",
+    "params": {
+      "<weight0>": "队列 0 权重",
+      "<weight1>": "队列 1 权重",
+      "<weight2>": "队列 2 权重",
+      "<weight3>": "队列 3 权重",
+      "<weight4>": "队列 4 权重",
+      "<weight5>": "队列 5 权重",
+      "<weight6>": "队列 6 权重",
+      "<weight7>": "队列 7 权重"
+    },
+    "desc": "全局配置出口队列权重（与 mls qos queue wdrr weight 等价的简写形式）",
+    "requires": "",
+    "state_key": "qos.global.queue_weight",
+    "no_cmd": "no mls qos queue weight",
+    "output_example": "Switch(config)#mls qos queue weight 1 1 2 2 4 4 8 8"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match access-group <acl-index-or-name>",
+    "params": {
+      "<acl-index-or-name>": "ACL 编号或名称"
+    },
+    "desc": "class-map 中按 ACL 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.access_group",
+    "no_cmd": "no match access-group [<acl-index-or-name>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match access-group 110"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match vlan <vlan-list>",
+    "params": {
+      "<vlan-list>": "VLAN ID 列表"
+    },
+    "desc": "class-map 中按 VLAN ID 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.vlan",
+    "no_cmd": "no match vlan [<vlan-list>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match vlan 40"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match cos <cos-list>",
+    "params": {
+      "<cos-list>": "CoS 值列表（0-7）"
+    },
+    "desc": "class-map 中按 L2 CoS 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.cos",
+    "no_cmd": "no match cos [<cos-list>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match cos 4"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match ip dscp <dscp-list>",
+    "params": {
+      "<dscp-list>": "DSCP 值列表（0-63）"
+    },
+    "desc": "class-map 中按 DSCP 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.ip_dscp",
+    "no_cmd": "no match ip dscp [<dscp-list>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match ip dscp 46"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match ip precedence <precedence-list>",
+    "params": {
+      "<precedence-list>": "IP 优先级列表（0-7）"
+    },
+    "desc": "class-map 中按 IP Precedence 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.ip_precedence",
+    "no_cmd": "no match ip precedence [<precedence-list>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match ip precedence 5"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match ipv6 access-group <acl-index-or-name>",
+    "params": {
+      "<acl-index-or-name>": "IPv6 ACL 编号或名称"
+    },
+    "desc": "class-map 中按 IPv6 ACL 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.ipv6_access_group",
+    "no_cmd": "no match ipv6 access-group [<acl-index-or-name>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match ipv6 access-group 8000"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match ipv6 dscp <dscp-list>",
+    "params": {
+      "<dscp-list>": "IPv6 报文 DSCP 值列表"
+    },
+    "desc": "class-map 中按 IPv6 DSCP 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.ipv6_dscp",
+    "no_cmd": "no match ipv6 dscp [<dscp-list>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match ipv6 dscp 46"
+  },
+  {
+    "mode": [
+      "class-map"
+    ],
+    "syntax": "match ipv6 flowlabel <flowlabel-list>",
+    "params": {
+      "<flowlabel-list>": "IPv6 流标签列表"
+    },
+    "desc": "class-map 中按 IPv6 Flow Label 匹配数据流",
+    "requires": "",
+    "state_key": "qos.class_map.match.ipv6_flowlabel",
+    "no_cmd": "no match ipv6 flowlabel [<flowlabel-list>]",
+    "output_example": "Switch(Config-ClassMap-c1)#match ipv6 flowlabel 100"
+  },
+  {
+    "mode": [
+      "policy-map"
+    ],
+    "syntax": "class <class-map-name> [insert-before <before-class-map-name>]",
+    "params": {
+      "<class-map-name>": "引用的分类表名称",
+      "<before-class-map-name>": "插入到该策略分类表之前"
+    },
+    "desc": "在策略表中引用分类表并进入策略分类表视图",
+    "requires": "",
+    "state_key": "qos.policy_map.class",
+    "no_cmd": "no class <class-map-name>",
+    "output_example": "Switch(Config-PolicyMap-p1)#class c1\nSwitch(Config-PolicyMap-p1-Class-c1)#"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "policy <bits_per_second> <normal_burst_bytes>",
+    "params": {
+      "<bits_per_second>": "承诺带宽（kbps，如 20M 比特/秒写 20000）",
+      "<normal_burst_bytes>": "正常突发值（KB，如 4M 字节写 4000）"
+    },
+    "desc": "单速单桶监管：配置承诺带宽与突发值",
+    "requires": "",
+    "state_key": "qos.policy_map.policy",
+    "no_cmd": "no policy",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#policy 20000 4000"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "policy <bits_per_second> <normal_burst_bytes> exceed-action {drop | transmit | policied-intp-transmit}",
+    "params": {
+      "<bits_per_second>": "承诺带宽（kbps，如 20M 比特/秒写 20000）",
+      "<normal_burst_bytes>": "正常突发值（KB，如 4M 字节写 4000）",
+      "drop": "超速报文丢弃",
+      "transmit": "超速报文继续转发",
+      "policied-intp-transmit": "超速报文按监管后内部优先级转发"
+    },
+    "desc": "单速单桶监管：配置带宽、突发值与超速动作",
+    "requires": "",
+    "state_key": "qos.policy_map.policy",
+    "no_cmd": "",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#policy 20000 4000 exceed-action drop"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "policy <bits_per_second> <normal_burst_bytes> exceed-action set-internal-priority <new-intp>",
+    "params": {
+      "<bits_per_second>": "承诺带宽（kbps）",
+      "<normal_burst_bytes>": "正常突发值（KB）",
+      "<new-intp>": "超速报文重写的内部优先级"
+    },
+    "desc": "单速单桶监管：超速报文改写内部优先级后转发",
+    "requires": "",
+    "state_key": "qos.policy_map.policy",
+    "no_cmd": "",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#policy 20000 4000 exceed-action set-internal-priority 10"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "policy <bits_per_second> <normal_burst_bytes> pir <peak_rate_bps> <maximum_burst_bytes> [exceed-action {drop | transmit}] [violate-action {drop | transmit | policied-intp-transmit}]",
+    "params": {
+      "<bits_per_second>": "承诺带宽（kbps）",
+      "<normal_burst_bytes>": "正常突发值（KB）",
+      "<peak_rate_bps>": "峰值带宽（kbps）",
+      "<maximum_burst_bytes>": "最大突发值（KB）",
+      "drop": "丢弃",
+      "transmit": "转发"
+    },
+    "desc": "双速双桶监管：配置 CIR/PIR 与 exceed/violate 动作",
+    "requires": "",
+    "state_key": "qos.policy_map.policy_dual",
+    "no_cmd": "",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#policy 20000 4000 pir 40000 8000 exceed-action drop violate-action drop"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "accounting",
+    "params": {},
+    "desc": "为策略分类表开启流量统计（green/yellow/red）",
+    "requires": "",
+    "state_key": "qos.policy_map.accounting",
+    "no_cmd": "no accounting",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#accounting"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "set internal priority <new-intp>",
+    "params": {
+      "<new-intp>": "新的内部优先级值"
+    },
+    "desc": "为分类后的流量分配新的内部优先级",
+    "requires": "",
+    "state_key": "qos.policy_map.set_internal_priority",
+    "no_cmd": "no set internal priority",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#set internal priority 40"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "set ip precedence <new-precedence>",
+    "params": {
+      "<new-precedence>": "新的 IP 优先级值（内部优先级，0-63）"
+    },
+    "desc": "为分类后的流量分配新的内部优先级（手册案例 3 写法）",
+    "requires": "",
+    "state_key": "qos.policy_map.set_ip_precedence",
+    "no_cmd": "no set ip precedence",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#set ip precedence 40"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "drop",
+    "params": {},
+    "desc": "对分类后的流量执行丢弃动作",
+    "requires": "",
+    "state_key": "qos.policy_map.action_drop",
+    "no_cmd": "no drop",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#drop"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "transmit",
+    "params": {},
+    "desc": "对分类后的流量执行转发动作",
+    "requires": "",
+    "state_key": "qos.policy_map.action_transmit",
+    "no_cmd": "no transmit",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#transmit"
+  },
+  {
+    "mode": [
+      "policy-map-class"
+    ],
+    "syntax": "policy aggregate <aggregate-policy-name>",
+    "params": {
+      "<aggregate-policy-name>": "聚合策略名称"
+    },
+    "desc": "为分类后的流量应用聚合策略",
+    "requires": "",
+    "state_key": "qos.policy_map.policy_aggregate",
+    "no_cmd": "no policy aggregate",
+    "output_example": "Switch(Config-PolicyMap-p1-Class-c1)#policy aggregate ap1"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "service-policy input <policy-map-name>",
+    "params": {
+      "<policy-map-name>": "策略表名称"
+    },
+    "desc": "在端口入方向应用策略表（出口方向不支持策略表）",
+    "requires": "",
+    "state_key": "qos.if.service_policy",
+    "no_cmd": "no service-policy input [<policy-map-name>]",
+    "output_example": "Switch(Config-If-Ethernet1/0/8)#service-policy input p1"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "mls qos trust {cos | dscp}",
+    "params": {
+      "cos": "信任报文 L2 CoS",
+      "dscp": "信任报文 DSCP"
+    },
+    "desc": "配置端口信任模式（EXP>DSCP>COS，可同时配置）",
+    "requires": "",
+    "state_key": "qos.if.trust",
+    "no_cmd": "no mls qos trust {cos | dscp}",
+    "output_example": "Switch(Config-If-Ethernet1/0/1)#mls qos trust cos"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "mls qos cos <default-cos>",
+    "params": {
+      "<default-cos>": "端口缺省 CoS 值（0-7）"
+    },
+    "desc": "配置端口缺省 CoS 值",
+    "requires": "",
+    "state_key": "qos.if.default_cos",
+    "no_cmd": "no mls qos cos",
+    "output_example": "Switch(Config-If-Ethernet1/0/1)#mls qos cos 5"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "mls qos internal-priority <default-intp>",
+    "params": {
+      "<default-intp>": "端口缺省内部优先级值"
+    },
+    "desc": "配置端口缺省内部优先级值",
+    "requires": "",
+    "state_key": "qos.if.default_intp",
+    "no_cmd": "no mls qos internal-priority",
+    "output_example": "Switch(Config-If-Ethernet1/0/1)#mls qos internal-priority 40"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "pass-through-cos",
+    "params": {},
+    "desc": "禁止从本端口进入的报文在出口被重写 L2 CoS 值",
+    "requires": "",
+    "state_key": "qos.if.pass_through_cos",
+    "no_cmd": "no pass-through-cos",
+    "output_example": "Switch(Config-If-Ethernet1/0/1)#pass-through-cos"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "pass-through-dscp",
+    "params": {},
+    "desc": "禁止从本端口进入的报文在出口被重写 DSCP 值",
+    "requires": "",
+    "state_key": "qos.if.pass_through_dscp",
+    "no_cmd": "no pass-through-dscp",
+    "output_example": "Switch(Config-If-Ethernet1/0/1)#pass-through-dscp"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "mls qos queue algorithm {sp | wdrr}",
+    "params": {
+      "sp": "严格优先级调度",
+      "wdrr": "加权轮询调度（缺省）"
+    },
+    "desc": "配置端口队列调度算法",
+    "requires": "",
+    "state_key": "qos.if.queue_algorithm",
+    "no_cmd": "no mls qos queue algorithm",
+    "output_example": "Switch(Config-If-Ethernet1/0/1)#mls qos queue algorithm sp"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show class-map [<class-map-name>]",
+    "params": {
+      "<class-map-name>": "分类表名称"
+    },
+    "desc": "显示 QoS 分类表信息",
+    "requires": "",
+    "state_key": "show.qos.class_map",
+    "no_cmd": "",
+    "output_example": "Class Map c1\n  match access-group 110"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show policy-map [<policy-map-name>]",
+    "params": {
+      "<policy-map-name>": "策略表名称"
+    },
+    "desc": "显示 QoS 策略表信息",
+    "requires": "",
+    "state_key": "show.qos.policy_map",
+    "no_cmd": "",
+    "output_example": "Policy Map p1\n  Class c1\n    policy 20000 4000 exceed-action drop"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos interface [<interface-id>]",
+    "params": {
+      "<interface-id>": "接口编号，如 1/0/8"
+    },
+    "desc": "显示 QoS 在交换机端口上的配置信息",
+    "requires": "",
+    "state_key": "show.qos.mls_interface",
+    "no_cmd": "",
+    "output_example": "interface Ethernet1/0/8\n  service-policy input p1"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos interface ethernet <interface-id>",
+    "params": {
+      "<interface-id>": "以太网端口编号，如 1/0/8"
+    },
+    "desc": "显示指定以太网端口的 QoS 配置信息",
+    "requires": "",
+    "state_key": "show.qos.mls_interface",
+    "no_cmd": "",
+    "output_example": "interface Ethernet1/0/8\n  service-policy input p1"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos interface <interface-id> policy",
+    "params": {
+      "<interface-id>": "接口编号，如 1/0/8"
+    },
+    "desc": "显示端口上应用的策略表及其内容",
+    "requires": "",
+    "state_key": "show.qos.mls_interface_policy",
+    "no_cmd": "",
+    "output_example": "interface Ethernet1/0/8\n  policy-map p1"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos interface ethernet <interface-id> policy",
+    "params": {
+      "<interface-id>": "以太网端口编号，如 1/0/8"
+    },
+    "desc": "显示指定以太网端口应用的策略表及其内容",
+    "requires": "",
+    "state_key": "show.qos.mls_interface_policy",
+    "no_cmd": "",
+    "output_example": "interface Ethernet1/0/8\n  policy-map p1"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos interface <interface-id> queuing",
+    "params": {
+      "<interface-id>": "接口编号，如 1/0/8"
+    },
+    "desc": "显示端口出口队列调度与权重",
+    "requires": "",
+    "state_key": "show.qos.mls_interface_queuing",
+    "no_cmd": "",
+    "output_example": "interface Ethernet1/0/8\n  queue algorithm wdrr\n  queue weight 1 1 2 2 4 4 8 8"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos interface ethernet <interface-id> queuing",
+    "params": {
+      "<interface-id>": "以太网端口编号，如 1/0/8"
+    },
+    "desc": "显示指定以太网端口的出口队列调度与权重",
+    "requires": "",
+    "state_key": "show.qos.mls_interface_queuing",
+    "no_cmd": "",
+    "output_example": "interface Ethernet1/0/8\n  queue algorithm wdrr"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos vlan <vlan-id>",
+    "params": {
+      "<vlan-id>": "VLAN ID"
+    },
+    "desc": "显示 QoS 在交换机 VLAN 接口上的配置信息",
+    "requires": "",
+    "state_key": "show.qos.mls_vlan",
+    "no_cmd": "",
+    "output_example": "Vlan40\n  service-policy input p1"
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show mls qos aggregate-policy [<aggregate-policy-name>]",
+    "params": {
+      "<aggregate-policy-name>": "聚合策略名称"
+    },
+    "desc": "显示 QoS 集合策略配置信息",
+    "requires": "",
+    "state_key": "show.qos.aggregate_policy",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global"
+    ],
+    "syntax": "clear mls qos statistics",
+    "params": {},
+    "desc": "清除所有 Policy Map 的 Accounting 统计数据",
+    "requires": "",
+    "state_key": "system.qos.clear_statistics",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv",
+      "global"
+    ],
+    "syntax": "clear mls qos statistics {interface <interface-id> | vlan <vlan-id>}",
+    "params": {
+      "<interface-id>": "接口名称",
+      "<vlan-id>": "VLAN ID"
+    },
+    "desc": "清除指定端口或 VLAN 的 Policy Map Accounting 数据",
+    "requires": "",
+    "state_key": "system.qos.clear_statistics",
+    "no_cmd": "",
+    "output_example": ""
+  }
+]

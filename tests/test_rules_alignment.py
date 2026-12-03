@@ -26,10 +26,17 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List
 
-from engine import CS6200CLIEngine
-from handlers import CS6200CommandHandlers
+# 测试位于 tests/ 子目录：先把项目根目录加入 sys.path，兼容
+# `python tests/test_xxx.py` 与 `python -m tests.test_xxx` 两种运行方式。
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
 
-BASE_DIR = Path(__file__).resolve().parent
+from cs6200.engine import CS6200CLIEngine
+from cs6200.handlers import CS6200CommandHandlers
+
+BASE_DIR = _PROJECT_ROOT  # 项目根目录（tests/ 的上一级）
+RULES_DIR = BASE_DIR / "rules"  # 11 份命令规则所在目录
 
 RULE_FILENAMES: List[str] = [
     "01_system.json",
@@ -41,6 +48,8 @@ RULE_FILENAMES: List[str] = [
     "core_02_l2.json",
     "core_03_l3.json",
     "core_04_security.json",
+    "core_05_qos.json",
+    "core_06_redirect.json",
 ]
 
 FORBIDDEN_SYNTAX = {
@@ -56,7 +65,7 @@ FORBIDDEN_SYNTAX = {
 def load_rules() -> Dict[str, List[Dict[str, Any]]]:
     data: Dict[str, List[Dict[str, Any]]] = {}
     for name in RULE_FILENAMES:
-        payload = json.loads((BASE_DIR / name).read_text(encoding="utf-8"))
+        payload = json.loads((RULES_DIR / name).read_text(encoding="utf-8"))
         assert isinstance(payload, list), f"{name} must use the flat list schema"
         data[name] = payload
     return data
@@ -84,9 +93,10 @@ def run_alignment_suite() -> None:
     print("\n--- [1/4] Schema / mode / duplicate / forbidden-syntax checks ---")
     known_modes = {
         "any", "user", "priv", "global", "if", "vlan", "router",
-        "router-ospf", "router-rip", "router-bgp", "router-msdp", "router-msdp-peer",
+        "router-ospf", "router-rip", "router-rip-af", "router-bgp", "router-msdp", "router-msdp-peer",
         "dhcp-pool", "line", "acl-std", "acl-ext", "time-range",
-        "vrf", "tunnel", "route-map",
+        "vrf", "tunnel", "route-map", "mstp-region",
+        "class-map", "policy-map", "policy-map-class",
     }
     seen: Counter = Counter()
     all_syntaxes = set()
@@ -117,8 +127,12 @@ def run_alignment_suite() -> None:
     print("\n--- [2/4] Replacement commands & typo fixes ---")
     expected = {
         "show running-config current-mode",
-        "authentication line {console | vty | web} login {local | radius | tacacs | none}",
-        "authentication enable {local | radius | tacacs | enable}",
+        "authentication line {console | vty | web} login <method1> [<method2>]",
+        "authentication securityip <ip-addr>",
+        "web-auth privilege <1-15>",
+        "show telnet login",
+        "clear line vty <0-31>",
+        "authentication enable <method1> [<method2>]",
         "authorization line {console | vty | web} exec {local | radius | tacacs}",
         "accounting line {console | vty} command <1-15> {start-stop | stop-only | none} {radius | tacacs}",
         "shutdown",
@@ -157,7 +171,7 @@ def run_alignment_suite() -> None:
     # 3. Runtime: removed Cisco commands are rejected
     # ------------------------------------------------------------------
     print("\n--- [3/4] Runtime rejection of removed commands ---")
-    engine = CS6200CLIEngine([str(BASE_DIR / name) for name in RULE_FILENAMES])
+    engine = CS6200CLIEngine([str(RULES_DIR / name) for name in RULE_FILENAMES])
     CS6200CommandHandlers(engine)
 
     # 一般用户模式不得执行 show

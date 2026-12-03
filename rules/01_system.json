@@ -64,6 +64,44 @@
   },
   {
     "mode": [
+      "priv"
+    ],
+    "syntax": "show telnet login",
+    "params": {},
+    "desc": "显示当前与交换机建立 Telnet 连接的客户端线路、用户名及客户端 IP。",
+    "requires": "",
+    "state_key": "show.telnet_login",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv"
+    ],
+    "syntax": "clear line vty <0-31>",
+    "params": {
+      "<0-31>": "VTY 线路编号，范围 0-31"
+    },
+    "desc": "删除指定线路上登录的用户，强制 telnet 或 ssh 登录的用户下线。",
+    "requires": "",
+    "state_key": "system.clear_line_vty",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "priv"
+    ],
+    "syntax": "show history all-users [detail]",
+    "params": {},
+    "desc": "显示所有登录用户的历史命令记录，可选 detail 参数显示详细信息。",
+    "requires": "",
+    "state_key": "show.history_all_users",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
       "global"
     ],
     "syntax": "snmp-server enable",

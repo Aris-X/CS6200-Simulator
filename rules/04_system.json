@@ -328,7 +328,7 @@
   },
   {
     "mode": [
-      "router-rip"
+      "router-rip-af"
     ],
     "syntax": "exit-address-family",
     "params": {},
@@ -632,14 +632,60 @@
     "mode": [
       "router-rip"
     ],
-    "syntax": "network <A.B.C.D/M>",
+    "syntax": "network {<A.B.C.D/M> | vlan <vlan-id> | <ifname>}",
     "params": {
-      "<A.B.C.D/M>": "运行 RIP 的网段（CIDR）"
+      "<A.B.C.D/M>": "运行 RIP 的网段（CIDR）",
+      "<vlan-id>": "VLAN 接口编号",
+      "<ifname>": "接口名称，如 Vlan30 / Ethernet1/0/1"
     },
-    "desc": "设定运行 RIP 协议的网段",
+    "desc": "设定运行 RIP 协议的网段或接口",
     "requires": "",
     "state_key": "router.rip.network",
-    "no_cmd": "no network <A.B.C.D/M>",
+    "no_cmd": "no network {<A.B.C.D/M> | vlan <vlan-id> | <ifname>}",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "router-rip"
+    ],
+    "syntax": "version {1 | 2}",
+    "params": {
+      "1 | 2": "RIP 版本号"
+    },
+    "desc": "配置 RIP 版本",
+    "requires": "",
+    "state_key": "router.rip.version",
+    "no_cmd": "no version",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "router-rip-af"
+    ],
+    "syntax": "network {<A.B.C.D/M> | vlan <vlan-id> | <ifname>}",
+    "params": {
+      "<A.B.C.D/M>": "运行 RIP 的网段（CIDR）",
+      "<vlan-id>": "VLAN 接口编号",
+      "<ifname>": "接口名称，如 Vlan30 / Ethernet1/0/1"
+    },
+    "desc": "在 VRF 地址族下设定运行 RIP 协议的网段或接口",
+    "requires": "",
+    "state_key": "router.rip.af.network",
+    "no_cmd": "no network {<A.B.C.D/M> | vlan <vlan-id> | <ifname>}",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "router-rip-af"
+    ],
+    "syntax": "redistribute {connected | static | ospf | bgp}",
+    "params": {
+      "connected | static | ospf | bgp": "引入的路由类型"
+    },
+    "desc": "在 VRF 地址族下配置 RIP 引入其他路由",
+    "requires": "",
+    "state_key": "router.rip.af.redistribute",
+    "no_cmd": "no redistribute {connected | static | ospf | bgp}",
     "output_example": ""
   }
 ]

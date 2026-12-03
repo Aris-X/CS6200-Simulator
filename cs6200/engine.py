@@ -20,7 +20,8 @@ Digital China (神州数码) CS6200 Series Switch CLI State Machine Engine
 3. 终端交互核心特性：
    - 唯一前缀缩写匹配（如 `conf t` -> `config terminal`，`sh run` -> `show running-config`）。
    - 歧义检测（`% Ambiguous command.`）与精确游标报错（`% Invalid input detected at '^' marker.`）。
-   - `?` 上下文实时帮助与 `get_completions(line)` Tab 自动补全接口。
+   - `?` 上下文实时帮助与 `get_completions(line)` Tab 自动补全接口
+     （补关键字，也补参数值：<IFNAME> 真实端口名 / <aclname> 已配置 ACL / <vlan-id> 已创建 VLAN）。
    - `no` 前缀命令的统一解析与路由分发。
    - 配置子视图内直接输入全局模式命令即可跳转（如
      `Switch(Config-If-Vlan10)# interface vlan 20`），与 DCN 实机一致。
@@ -186,9 +187,17 @@ class SyntaxParser:
         # 可选块 [ ... ]
         if part.startswith("[") and part.endswith("]"):
             inner = part[1:-1].strip()
-            if "|" in inner and not any(c in inner for c in "<{[("):
-                choices = [c.strip() for c in inner.split("|") if c.strip()]
-                return SyntaxToken(raw=part, kind="optional", choices=choices)
+            alts_opt = cls._split_alternatives(inner)
+            if len(alts_opt) > 1:
+                simple = all(
+                    len(cls._split_top_level(a)) == 1
+                    and not a.startswith(("<", "{", "["))
+                    for a in alts_opt
+                )
+                if simple:
+                    return SyntaxToken(raw=part, kind="optional", choices=alts_opt)
+                grp = SyntaxToken(raw=inner, kind="group", choices=alts_opt)
+                return SyntaxToken(raw=part, kind="optional", sub_tokens=[grp])
             sub = cls.parse(inner)
             return SyntaxToken(raw=part, kind="optional", sub_tokens=sub)
 
@@ -247,9 +256,14 @@ class CS6200CLIEngine:
         "route-map": "{hostname}(Config-Route-Map)#",
         "router-ospf": "{hostname}(Config-Router)#",
         "router-rip": "{hostname}(Config-Router)#",
+        "router-rip-af": "{hostname}(Config-Router-Af)#",
         "router-bgp": "{hostname}(Config-Router)#",
         "router-msdp": "{hostname}(Config-Router)#",
         "router-msdp-peer": "{hostname}(Config-MSDP-Peer)#",
+        "mstp-region": "{hostname}(Config-Mstp-Region)#",
+        "class-map": "{hostname}(Config-ClassMap-{ctx})#",
+        "policy-map": "{hostname}(Config-PolicyMap-{ctx})#",
+        "policy-map-class": "{hostname}(Config-PolicyMap-{pm}-Class-{ctx})#",
     }
 
     # 需要重映射的 requires 关键词规则 (顺序敏感，优先匹配更具体的规则)
@@ -283,6 +297,9 @@ class CS6200CLIEngine:
         "interface.lacp_port_priority",
         "spanning_tree.enable",
         "interface.spanning_tree.portfast",
+        "interface.am.port",
+        "interface.am.ip_pool",
+        "interface.am.mac_ip_pool",
         "interface.port_security.enable",
         "interface.port_security.maximum",
         "interface.port_security.violation",
@@ -291,6 +308,8 @@ class CS6200CLIEngine:
         "interface.anti_arpscan.trust",
         "interface.dhcp_snooping_trust",
         "interface.dhcp_snooping_binding_dot1x",
+        "interface.spanning_tree.mst_cost",
+        "interface.spanning_tree.mst_port_priority",
     }
 
     def __init__(
@@ -336,17 +355,38 @@ class CS6200CLIEngine:
 
     def _init_default_state(self) -> Dict[str, Any]:
         """初始化神州数码 CS6200 结构化配置状态树"""
-        return {
+        state: Dict[str, Any] = {
             "system": {
                 "hostname": "Switch",
+                "language": "english",
                 "enable_password": None,
+                "enable_password_type": "0",
                 "enable_level": 1,
                 "load_balance": "dst-src-mac-ip",
-                "authentication_lines": {},
+                # 本地用户表：{username: {privilege, password_type, password}}
+                "users": {},
+                # 登录认证方式：{console|vty|web: [method1, method2, ...]}
+                "auth_lines": {},
+                "authentication_enable": None,
+                "authorization_lines": {},
+                "accounting_lines": {},
+                # 当前在线会话（运行时状态，不写入 startup-config）
+                "sessions": [
+                    {
+                        "line": "console 0",
+                        "username": "-",
+                        "ip": "-",
+                        "protocol": "console",
+                        "privilege": 15,
+                    }
+                ],
+                "command_history": [],
+                "web_auth_privilege": None,
+                "authentication_security_ips": [],
                 "time_ranges": {},
-                "vrfs": {},
                 "tunnels": {},
             },
+            "vrfs": {},
             "vlans": {
                 1: {"name": "default"}
             },
@@ -362,6 +402,11 @@ class CS6200CLIEngine:
                 "enabled": False,
                 "mode": "mstp",
                 "mst_priorities": {},
+                "region": {
+                    "name": "",
+                    "revision": 0,
+                    "instances": {},
+                },
             },
             "loopback_detection": {
                 "interval_time": None,
@@ -372,6 +417,14 @@ class CS6200CLIEngine:
             "ipv6_routes": [],
             "ospf": {
                 "processes": {},
+            },
+            "rip": {
+                "enabled": False,
+                "version": None,
+                "networks": [],
+                "redistribute": {},
+                # VRF 地址族：{vrf_name: {"networks": [...], "redistribute": {...}}}
+                "vrfs": {},
             },
             "bgp": {
                 "timers": None,
@@ -394,6 +447,9 @@ class CS6200CLIEngine:
             "route_maps": {},
             "firewall_enabled": False,
             "anti_arpscan_enabled": False,
+            "isolate_port_groups": {},
+            "isolate_port_apply": "l2",
+            "am_enabled": False,
             "multicast": {
                 "igmp_snooping": False,
                 "igmp_snooping_vlans": [],
@@ -403,9 +459,25 @@ class CS6200CLIEngine:
                 "ssm_range": None,
                 "msdp_peers": {},
             },
+            "qos": {
+                # QoS 分类表 / 策略表 / VLAN 绑定与全局队列参数
+                "class_maps": {},          # {name: {"matches": ["access-group 110", ...]}}
+                "policy_maps": {},         # {name: {"classes": [{...}, ...]}}
+                "vlan_service_policies": [],  # [{"policy": "p1", "vlans": "40"}]
+                "aggregate_policies": {},  # {name: {"policy": "..."}}
+                "queue_wdrr_weights": None,  # 全局 WDRR 队列权重 [w0..w7]
+            },
+            "redirect": {
+                # 基于流的重定向（手册 6.13）全局配置
+                "port_vlan_maximum": None,   # vlan-port-redirect vlan maximum <1-1000>
+                "port_redirects": [],         # [{"vlan": "40", "source": "1/0/8", "destination": "1/0/9"}]
+            },
             "running_config": {},
             "startup_config": {},
         }
+        # 兼容旧代码路径：state["system"]["vrfs"] 与 state["vrfs"] 指向同一字典
+        state["system"]["vrfs"] = state["vrfs"]
+        return state
 
     # 三层逻辑接口默认状态：不携带任何二层端口字段（switchport / port-security 等）
     L3_INTERFACE_PREFIXES: Tuple[str, ...] = ("Vlan", "Loopback", "Tunnel")
@@ -431,6 +503,14 @@ class CS6200CLIEngine:
             "autostate": True,
             "vrf": None,
             "ip_access_group": {"in": None, "out": None},
+            # QoS（CS6200 只支持入方向策略表，出口方向不支持）
+            "service_policy_input": None,
+            "qos_trusts": [],
+            "qos_default_cos": None,
+            "qos_default_intp": None,
+            "pass_through_cos": False,
+            "pass_through_dscp": False,
+            "qos_queue_algorithm": None,
         }
         if cls._is_l3_interface(if_name):
             return base
@@ -459,6 +539,13 @@ class CS6200CLIEngine:
             },
             "dhcp_snooping_trust": False,
             "anti_arpscan_trust": False,
+            # 基于流的重定向（手册 6.13）：端口级流重定向与 VLAN 重定向表
+            "flow_redirects": [],
+            "vlan_redirects": [],
+            "am": {"enabled": False, "ip_pools": [], "mac_ip_pools": []},
+            "stp_enabled": True,
+            "stp_mst_cost": {},
+            "stp_mst_port_priority": {},
         })
         return base
 
@@ -466,6 +553,13 @@ class CS6200CLIEngine:
         """提取需要写入 startup_config 的核心配置节点"""
         exclude_keys = {"running_config", "startup_config"}
         data = {k: copy.deepcopy(v) for k, v in self.state.items() if k not in exclude_keys}
+        system = data.get("system")
+        if isinstance(system, dict):
+            # 在线会话与命令历史属于运行时诊断状态，不写入 startup-config
+            system.pop("sessions", None)
+            system.pop("command_history", None)
+            # VRF 统一保存在顶层 state["vrfs"]，避免重复写入 startup-config
+            system.pop("vrfs", None)
         interfaces = data.get("interfaces")
         if isinstance(interfaces, dict):
             for if_name, iinfo in interfaces.items():
@@ -522,12 +616,18 @@ class CS6200CLIEngine:
                 }
             state["vlans"] = normalized_vlans or {1: {"name": "default"}}
 
-        # MST 实例优先级使用整数键
+        # MST 实例优先级与域映射使用整数键
         stp = state.get("spanning_tree")
         if isinstance(stp, dict) and isinstance(stp.get("mst_priorities"), dict):
             stp["mst_priorities"] = {
                 int(k): v for k, v in stp["mst_priorities"].items() if str(k).isdigit()
             }
+        if isinstance(stp, dict):
+            region = stp.setdefault("region", {"name": "", "revision": 0, "instances": {}})
+            if isinstance(region.get("instances"), dict):
+                region["instances"] = {
+                    int(k): v for k, v in region["instances"].items() if str(k).isdigit()
+                }
 
         # 每个接口都补齐默认字段（兼容旧版本保存的配置）
         interfaces = state.get("interfaces")
@@ -544,6 +644,12 @@ class CS6200CLIEngine:
                     if if_name.startswith("Loopback") and saved_if.get("mtu") in (None, 1500):
                         saved_if["mtu"] = 3924
                 state["interfaces"][if_name] = self._merge_state_defaults(default_if, saved_if)
+                i_merged = state["interfaces"][if_name]
+                for stp_map_key in ("stp_mst_cost", "stp_mst_port_priority"):
+                    if isinstance(i_merged.get(stp_map_key), dict):
+                        i_merged[stp_map_key] = {
+                            int(k): int(v) for k, v in i_merged[stp_map_key].items() if str(k).isdigit()
+                        }
 
         # IPv6 一致性迁移：配置了 IPv6 地址的接口自动置为 IPv6 使能；
         # 只要存在 IPv6 地址，则全局 IPv6 记录为使能，避免“有地址但协议 Down”。
@@ -556,9 +662,105 @@ class CS6200CLIEngine:
             if has_v6:
                 state.setdefault("system", {})["ipv6_enabled"] = True
 
+        # RIP 全局配置与 VRF 地址族状态归一化
+        rip = state.get("rip")
+        if not isinstance(rip, dict):
+            rip = {}
+        rip["enabled"] = bool(rip.get("enabled"))
+        try:
+            rip["version"] = int(rip["version"]) if rip.get("version") is not None else None
+        except (TypeError, ValueError):
+            rip["version"] = None
+        if not isinstance(rip.get("networks"), list):
+            rip["networks"] = []
+        if not isinstance(rip.get("redistribute"), dict):
+            rip["redistribute"] = {}
+        rip_vrfs: Dict[str, Dict[str, Any]] = {}
+        if isinstance(rip.get("vrfs"), dict):
+            for vrf_name, vrf_info in rip["vrfs"].items():
+                info = dict(vrf_info) if isinstance(vrf_info, dict) else {}
+                if not isinstance(info.get("networks"), list):
+                    info["networks"] = []
+                if not isinstance(info.get("redistribute"), dict):
+                    info["redistribute"] = {}
+                rip_vrfs[str(vrf_name)] = info
+        rip["vrfs"] = rip_vrfs
+        state["rip"] = rip
+
         # 清理已删除的 line vty 模型残留
         if isinstance(state.get("system"), dict):
             state["system"].pop("vty_lines", None)
+            self._normalize_auth_state(state["system"])
+
+            # VRF 统一迁移到顶层 state["vrfs"]，并让 system["vrfs"] 保持同一引用
+            legacy_vrfs = state["system"].pop("vrfs", None)
+            vrfs = state.get("vrfs")
+            if not isinstance(vrfs, dict):
+                vrfs = {}
+            if isinstance(legacy_vrfs, dict):
+                for vrf_name, vrf_info in legacy_vrfs.items():
+                    vrfs.setdefault(vrf_name, vrf_info)
+            normalized_vrfs: Dict[str, Dict[str, Any]] = {}
+            for vrf_name, vrf_info in vrfs.items():
+                info = dict(vrf_info) if isinstance(vrf_info, dict) else {}
+                rt_entries = info.get("rt")
+                normalized_vrfs[str(vrf_name)] = {
+                    "rd": info.get("rd"),
+                    "rt": rt_entries if isinstance(rt_entries, list) else [],
+                }
+            state["vrfs"] = normalized_vrfs
+            state["system"]["vrfs"] = normalized_vrfs
+
+    @staticmethod
+    def _normalize_auth_state(system: Dict[str, Any]) -> None:
+        """迁移旧版 users / authentication_lines 字段，并补齐运行时会话结构"""
+        # 旧版本使用 usernames，新版统一为 users
+        legacy_users = system.pop("usernames", None)
+        users = system.get("users")
+        if not isinstance(users, dict):
+            users = {}
+        if isinstance(legacy_users, dict):
+            for name, info in legacy_users.items():
+                users.setdefault(name, info)
+        system["users"] = users
+
+        # 旧版本使用 authentication_lines 且值为字符串，新版统一为 auth_lines + 方法列表
+        legacy_auth = system.pop("authentication_lines", None)
+        auth_lines = system.get("auth_lines")
+        if not isinstance(auth_lines, dict):
+            auth_lines = {}
+        if isinstance(legacy_auth, dict):
+            for line_type, methods in legacy_auth.items():
+                if line_type not in auth_lines:
+                    auth_lines[line_type] = methods
+        for line_type, methods in list(auth_lines.items()):
+            if isinstance(methods, str):
+                auth_lines[line_type] = [methods] if methods else []
+            elif not isinstance(methods, list):
+                auth_lines[line_type] = []
+        system["auth_lines"] = auth_lines
+
+        if not isinstance(system.get("authentication_security_ips"), list):
+            system["authentication_security_ips"] = []
+
+        legacy_enable = system.get("authentication_enable")
+        if isinstance(legacy_enable, str):
+            system["authentication_enable"] = [legacy_enable] if legacy_enable else None
+
+        # 在线会话属于运行时状态，恢复配置时重建默认 Console 会话
+        sessions = system.get("sessions")
+        if not isinstance(sessions, list) or not sessions:
+            system["sessions"] = [
+                {
+                    "line": "console 0",
+                    "username": "-",
+                    "ip": "-",
+                    "protocol": "console",
+                    "privilege": 15,
+                }
+            ]
+        if not isinstance(system.get("command_history"), list):
+            system["command_history"] = []
 
     def save_startup_config(self, path: Optional[str] = None) -> bool:
         """把 startup_config 写入磁盘（模拟 write 保存到 Flash），成功返回 True"""
@@ -731,6 +933,18 @@ class CS6200CLIEngine:
                 tokens=SyntaxParser.parse("exit"),
             ),
             CommandRule(
+                modes=["priv", "global"],
+                syntax="language {chinese | english}",
+                no_cmd="no language",
+                desc="设置命令行帮助提示语言（chinese 中文 / english 英文）",
+                requires="",
+                state_key="builtin.language",
+                params={"chinese": "设置命令行帮助提示为中文", "english": "设置命令行帮助提示为英文"},
+                is_builtin=True,
+                tokens=SyntaxParser.parse("language {chinese | english}"),
+                no_tokens=SyntaxParser.parse("no language"),
+            ),
+            CommandRule(
                 modes=config_modes,
                 syntax="end",
                 no_cmd="",
@@ -829,7 +1043,14 @@ class CS6200CLIEngine:
         hostname = self.state["system"].get("hostname") or "Switch"
         frame = self.current_frame
         template = self.PROMPT_TEMPLATES.get(frame.mode, "{hostname}(config)#")
-        return template.format(hostname=hostname, ctx=frame.context_name)
+        # policy-map 内的策略分类表视图需要同时引用策略表名(pm)与分类表名(ctx)，
+        # 其余视图仅需 hostname / ctx，故把 frame.meta 作为可选占位符一并传入。
+        fields: Dict[str, Any] = {"hostname": hostname, "ctx": frame.context_name}
+        fields.update({k: v for k, v in (frame.meta or {}).items() if isinstance(v, str)})
+        try:
+            return template.format(**fields)
+        except KeyError:
+            return template.format(hostname=hostname, ctx=frame.context_name)
 
     def _is_l3_view(self) -> bool:
         """当前是否处于三层逻辑接口配置视图（Vlan / Loopback / Tunnel）"""
@@ -903,7 +1124,7 @@ class CS6200CLIEngine:
         """将 '1/0/5-6' 或 '1/0/1-3,5' 展开为标准以太网接口名列表"""
         result: List[str] = []
         last_prefix = "1/0/"
-        for part in raw_list.split(","):
+        for part in re.split(r"[;,]", raw_list):
             part = part.strip()
             if not part:
                 continue
@@ -948,10 +1169,23 @@ class CS6200CLIEngine:
             start_pos = match.start()
 
             # 自动展开紧凑接口名：如 e1/0/1, eth1/0/1, ethernet1/0/1, po1, vlan10, lo1
-            m_eth = re.match(r"^(e|eth|ethernet)(\d+/\d+/\d+(?:-\d+)?)$", word, re.IGNORECASE)
+            m_eth = re.match(r"^(e|eth|ethernet)(\d+/\d+/\d+(?:[-;,]\d+(?:/\d+/\d+)?)*)$", word, re.IGNORECASE)
             m_po = re.match(r"^(po|port-channel)(\d+)$", word, re.IGNORECASE)
             m_vlan = re.match(r"^(vlan)(\d+)$", word, re.IGNORECASE)
             m_lo = re.match(r"^(lo|loopback)(\d+)$", word, re.IGNORECASE)
+
+            # 允许在 interface / network / show ip interface 后使用 Vlan30 紧凑写法
+            vlan_context = bool(tokens) and (
+                (
+                    tokens[0].lower().startswith("interface")
+                    and "interface".startswith(tokens[-1].lower())
+                )
+                or tokens[-1].lower() == "network"
+                or (
+                    tokens[0].lower() == "show"
+                    and tokens[-1].lower() == "interface"
+                )
+            )
 
             if m_eth and len(tokens) >= 1 and "interface".startswith(tokens[-1].lower()):
                 tokens.extend(["ethernet", m_eth.group(2)])
@@ -964,12 +1198,7 @@ class CS6200CLIEngine:
             ):
                 tokens.extend(["port-channel", m_po.group(2)])
                 offsets.extend([start_pos, start_pos + len(m_po.group(1))])
-            elif (
-                m_vlan
-                and tokens
-                and tokens[0].lower().startswith("interface")
-                and "interface".startswith(tokens[-1].lower())
-            ):
+            elif m_vlan and vlan_context:
                 tokens.extend(["vlan", m_vlan.group(2)])
                 offsets.extend([start_pos, start_pos + len(m_vlan.group(1))])
             elif (
@@ -1180,6 +1409,12 @@ class CS6200CLIEngine:
             )) or bool(re.match(r"^\d+/\d+/\d+$", word))
         if "loopback-id" in p:
             return word.isdigit() and 0 <= int(word) <= 1023
+        # VRF Route Distinguisher / Route Target：ASN:nn 或 IP-address:nn
+        if "asn:nn" in p or "rt-value" in p or "route-target" in p:
+            return bool(re.match(
+                r"^(?:\d+|\d{1,3}(?:\.\d{1,3}){3}):\d+$",
+                word,
+            ))
         if "ipv6" in p:
             return ":" in word
         if p in ("<mask>", "<smask>") or p.endswith("mask>"):
@@ -1211,6 +1446,79 @@ class CS6200CLIEngine:
                 return cls._describe_token_candidates(tok.sub_tokens[0])
         return []
 
+    # ------------------------------------------------------------------
+    # Tab 补全：参数槽位（<IFNAME>/<aclname>/<vlan-id>）的真实取值候选
+    # ------------------------------------------------------------------
+
+    def _physical_interface_names(self) -> List[str]:
+        """
+        返回可补全的物理以太网口名（不带 ethernet 关键字）。
+
+        CS6200-28X-EI 面板为 24 个千兆电口 + 4 个 SFP 口，因此默认给出
+        1/0/1 ~ 1/0/24；state 中已存在（含被自动创建）的端口一并合并，
+        保证补全结果一定可以被 `interface ethernet x/y/z` 接受。
+        """
+        names = {f"1/0/{i}" for i in range(1, 25)}
+        for key in (self.state.get("interfaces", {}) or {}):
+            m = re.match(r"^(?:ethernet|eth|e)\s*(\d+/\d+/\d+)$", str(key), re.IGNORECASE)
+            if m:
+                names.add(m.group(1))
+        return sorted(names, key=lambda s: tuple(int(x) for x in s.split("/")))
+
+    def _acl_name_candidates(self) -> List[str]:
+        """返回已配置的 ACL 编号/名称（数字与命名、标准与扩展）"""
+        acls = self.state.get("acls", {}) or {}
+        buckets = (
+            "standard_numbered",
+            "extended_numbered",
+            "source_control",
+            "standard_named",
+            "extended_named",
+        )
+        out: List[str] = []
+        for bucket in buckets:
+            data = acls.get(bucket) or {}
+            if isinstance(data, dict):
+                out.extend(str(k) for k in data.keys())
+        return sorted(set(out), key=lambda s: (not s.isdigit(), int(s) if s.isdigit() else 0, s))
+
+    def _vlan_id_candidates(self) -> List[str]:
+        """返回已创建的 VLAN 编号"""
+        ids = [str(k) for k in (self.state.get("vlans", {}) or {}).keys() if str(k).isdigit()]
+        return sorted(set(ids), key=int)
+
+    def _param_value_candidates(self, param: str) -> List[str]:
+        """根据占位符名推断该参数槽位的可补全取值（无法推断时返回空表）"""
+        p = param.strip().strip("<>[]").strip().lower()
+        if not p:
+            return []
+        if "ifname" in p or "interface" in p or p in ("if", "port", "ifname"):
+            return self._physical_interface_names()
+        if "acl" in p:
+            return self._acl_name_candidates()
+        if "vlan" in p and "maximum" not in p:
+            return self._vlan_id_candidates()
+        return []
+
+    def _absorb_completion(self, cand: str, prefix: str, sink: set) -> None:
+        """
+        把一条候选（关键字 / 形如 `ethernet <IFNAME>` 的复合片段 / 纯参数占位符）
+        规范化后并入 Tab 补全集合：
+        - 复合片段只取首个关键字，避免把 `ethernet <IFNAME>` 整段插入；
+        - 纯占位符展开为设备上真实存在的取值（接口名 / ACL 号 / VLAN 号）。
+        """
+        parts = (cand or "").strip().split()
+        if not parts:
+            return
+        head = parts[0]
+        if head.startswith("<"):
+            for value in self._param_value_candidates(head):
+                if value.lower().startswith(prefix):
+                    sink.add(value)
+            return
+        if head.lower().startswith(prefix):
+            sink.add(head)
+
     def _format_invalid_marker(self, raw_line: str, error_col: int) -> str:
         """生成与 CS6200 完全一致的 '^' 错误位置指示器"""
         prompt_len = len(self.get_prompt()) + 1  # +1 代表提示符后的空格
@@ -1220,6 +1528,30 @@ class CS6200CLIEngine:
     # ------------------------------------------------------------------------
     # `?` 上下文实时帮助与 `get_completions(line)` Tab 补全
     # ------------------------------------------------------------------------
+
+    @staticmethod
+    def _no_form_tokens(rule: CommandRule) -> Optional[List[SyntaxToken]]:
+        """返回规则可用于补全的 `no` 形式 Token；不支持 no 形式时返回 None"""
+        if rule.syntax.lower().startswith("no "):
+            return rule.tokens
+        no_cmd = (rule.no_cmd or "").strip()
+        if no_cmd.lower().startswith("no ") and rule.no_tokens:
+            return rule.no_tokens
+        return None
+
+    @staticmethod
+    def _natural_sort_key(token: str):
+        """真机排序：`1/0/2` 排在 `1/0/10` 之前（按数字段比较）"""
+        return [
+            (0, int(p), "") if p.isdigit() else (1, 0, p)
+            for p in re.split(r"(\d+)", str(token).lower())
+            if p != ""
+        ]
+
+    def _format_desc(self, desc: str) -> str:
+        if self.state.get("system", {}).get("language") == "chinese":
+            return desc
+        return "*"
 
     def get_context_help(self, line_before_q: str) -> str:
         """
@@ -1240,11 +1572,12 @@ class CS6200CLIEngine:
                     key = r.syntax
                     if key not in seen:
                         seen.add(key)
-                        lines.append(f"  {r.syntax:<46} {r.desc}")
+                        lines.append(f"  {r.syntax:<46} {self._format_desc(r.desc)}")
             return "\n".join(lines) if lines else "  No commands available in current mode."
 
         trailing_space = line_before_q.endswith(" ")
         words, _ = self._preprocess_input_tokens(line_before_q)
+        is_no_input = bool(words) and words[0].lower() == "no"
 
         # 情况 2：紧跟单词末尾输入 `?`（如 `conf?`）-> 补全当前词
         if not trailing_space:
@@ -1252,22 +1585,75 @@ class CS6200CLIEngine:
             prev_words = words[:-1]
             matches: Dict[str, str] = {}
 
+            # 输入为完整的 `no` 时，列出当前视图支持的全部 no 形式命令
+            if is_no_input and not prev_words:
+                lines: List[str] = []
+                seen_no: Set[str] = set()
+                for rules in rule_sets:
+                    for r in rules:
+                        tokens = self._no_form_tokens(r)
+                        if tokens is None:
+                            continue
+                        no_syntax = (r.no_cmd or "").strip()
+                        if not no_syntax.lower().startswith("no "):
+                            no_syntax = f"no {r.syntax}"
+                        if no_syntax in seen_no:
+                            continue
+                        seen_no.add(no_syntax)
+                        lines.append(f"  {no_syntax:<46} {self._format_desc(r.desc)}")
+                if lines:
+                    return "\n".join(lines)
+
             for rules in rule_sets:
                 for r in rules:
+                    tokens = r.tokens
+                    if is_no_input:
+                        tokens = self._no_form_tokens(r)
+                        if tokens is None:
+                            continue
                     if not prev_words:
-                        first_tok = r.tokens[0] if r.tokens else None
+                        first_tok = tokens[0] if tokens else None
                         if first_tok:
                             for cand in self._describe_token_candidates(first_tok):
                                 if not cand.startswith("<") and cand.lower().startswith(prefix):
-                                    matches[cand] = r.desc
+                                    matches[cand] = self._format_desc(r.desc)
                     else:
-                        ok, _, _, next_cands = self._match_rule_tokens(prev_words, r.tokens, allow_partial_tail=True)
+                        ok, _, _, next_cands = self._match_rule_tokens(prev_words, tokens, allow_partial_tail=True)
                         if ok:
                             for cand in next_cands:
                                 if not cand.startswith("<") and cand.lower().startswith(prefix):
-                                    matches[cand] = r.desc
+                                    matches[cand] = self._format_desc(r.desc)
+
+            if not prev_words and not is_no_input and "no".startswith(prefix):
+                if any(self._no_form_tokens(r) is not None for rules in rule_sets for r in rules):
+                    matches.setdefault("no", self._format_desc("取消已配置的命令"))
 
             if not matches:
+                # 参数值前缀（如 `interface ethernet 1/0/?`）：按 Tab 同一套取值展开
+                sink: Set[str] = set()
+                for rules in rule_sets:
+                    for r in rules:
+                        tokens = r.tokens
+                        if is_no_input:
+                            tokens = self._no_form_tokens(r)
+                            if tokens is None:
+                                continue
+                        if not prev_words:
+                            if tokens:
+                                for cand in self._describe_token_candidates(tokens[0]):
+                                    self._absorb_completion(cand, prefix, sink)
+                        else:
+                            ok_v, _, _, ncands = self._match_rule_tokens(
+                                prev_words, tokens, allow_partial_tail=True
+                            )
+                            if ok_v:
+                                for cand in ncands:
+                                    self._absorb_completion(cand, prefix, sink)
+                if sink:
+                    hint = self._format_desc("参数取值")
+                    return "\n".join(
+                        f"  {k:<32} {hint}" for k in sorted(sink, key=self._natural_sort_key)
+                    )
                 return "% Unrecognized command"
             return "\n".join(f"  {k:<32} {v}" for k, v in sorted(matches.items()))
 
@@ -1275,14 +1661,21 @@ class CS6200CLIEngine:
         next_options: Dict[str, str] = {}
         for rules in rule_sets:
             for r in rules:
-                ok, _, _, next_cands = self._match_rule_tokens(words, r.tokens, allow_partial_tail=True)
+                tokens = r.tokens
+                if is_no_input:
+                    tokens = self._no_form_tokens(r)
+                    if tokens is None:
+                        continue
+                ok, _, _, next_cands = self._match_rule_tokens(words, tokens, allow_partial_tail=True)
                 if ok:
+                    # 同一候选词常由多条规则提供（如 policy 的单桶/双桶/带动作变体），
+                    # 保留最先匹配到的规则说明，避免后加载的变体把提示文字覆盖成另一条命令的描述
                     if not next_cands:
-                        next_options["<cr>"] = r.desc
+                        next_options.setdefault("<cr>", self._format_desc(r.desc))
                     else:
                         for cand in next_cands:
                             param_hint = r.params.get(cand, r.desc)
-                            next_options[cand] = param_hint
+                            next_options.setdefault(cand, self._format_desc(param_hint))
 
         if not next_options:
             return "% Unrecognized command"
@@ -1297,16 +1690,22 @@ class CS6200CLIEngine:
         if not line.strip():
             # 空行按 Tab 返回当前视图（含可跳转的 global 视图）所有首关键字
             first_words = set()
+            has_no_form = False
             for rules in rule_sets:
                 for r in rules:
                     if r.tokens:
                         for c in self._describe_token_candidates(r.tokens[0]):
                             if not c.startswith("<"):
                                 first_words.add(c)
+                    if self._no_form_tokens(r) is not None:
+                        has_no_form = True
+            if has_no_form:
+                first_words.add("no")
             return sorted(first_words)
 
         trailing_space = line.endswith(" ")
         words, _ = self._preprocess_input_tokens(line)
+        is_no_input = bool(words) and words[0].lower() == "no"
 
         if trailing_space:
             prev_words = words
@@ -1316,21 +1715,31 @@ class CS6200CLIEngine:
             prefix = words[-1].lower()
 
         candidates = set()
+        has_no_form = any(
+            self._no_form_tokens(r) is not None
+            for rules in rule_sets
+            for r in rules
+        )
+        if not prev_words and not is_no_input and has_no_form and "no".startswith(prefix):
+            candidates.add("no")
         for rules in rule_sets:
             for r in rules:
+                tokens = r.tokens
+                if is_no_input:
+                    tokens = self._no_form_tokens(r)
+                    if tokens is None:
+                        continue
                 if not prev_words:
-                    if r.tokens:
-                        for c in self._describe_token_candidates(r.tokens[0]):
-                            if not c.startswith("<") and c.lower().startswith(prefix):
-                                candidates.add(c)
+                    if tokens:
+                        for c in self._describe_token_candidates(tokens[0]):
+                            self._absorb_completion(c, prefix, candidates)
                 else:
-                    ok, _, _, next_cands = self._match_rule_tokens(prev_words, r.tokens, allow_partial_tail=True)
+                    ok, _, _, next_cands = self._match_rule_tokens(prev_words, tokens, allow_partial_tail=True)
                     if ok:
                         for c in next_cands:
-                            if not c.startswith("<") and c.lower().startswith(prefix):
-                                candidates.add(c)
+                            self._absorb_completion(c, prefix, candidates)
 
-        return sorted(candidates)
+        return sorted(candidates, key=self._natural_sort_key)
 
     # ------------------------------------------------------------------------
     # 命令执行主入口 & `no` 命令统一分发
@@ -1371,6 +1780,36 @@ class CS6200CLIEngine:
         执行单行 CLI 输入（支持 Ctrl+Z、? 帮助、缩写匹配、歧义检查、no 路由与状态更新）
         """
         # 处理 Ctrl+Z (\x1a)
+        # PIPE_FILTER_PATCH: 支持 | include / exclude / begin（兼容 |include 无空格及正则）
+        if raw_input and '|' in raw_input and not raw_input.rstrip().endswith('?'):
+            _pipe_idx = raw_input.index('|')
+            _cmd_part = raw_input[:_pipe_idx]
+            _pipe_part = raw_input[_pipe_idx + 1:].strip()
+            _pipe_tokens = _pipe_part.split(None, 1)
+            if len(_pipe_tokens) < 2:
+                return self._format_invalid_marker(raw_input, _pipe_idx) if hasattr(self, '_format_invalid_marker') else '% Invalid input detected at ^'
+            _op, _pat = _pipe_tokens[0].lower(), _pipe_tokens[1]
+            if not any(_kw.startswith(_op) for _kw in ('include', 'exclude', 'begin')):
+                _err_col = raw_input.index(_pipe_tokens[0], _pipe_idx)
+                return self._format_invalid_marker(raw_input, _err_col) if hasattr(self, '_format_invalid_marker') else '% Invalid input detected at ^'
+            _base_out = self.execute_command(_cmd_part)
+            if not _base_out or '% Invalid input detected' in _base_out or _base_out.startswith('% ') or _base_out.startswith('> '):
+                return _base_out
+            _out_lines = _base_out.splitlines()
+            def _pipe_match(_s):
+                try:
+                    return re.search(_pat, _s) is not None
+                except re.error:
+                    return _pat in _s
+            if 'include'.startswith(_op):
+                return chr(10).join(_l for _l in _out_lines if _pipe_match(_l))
+            if 'exclude'.startswith(_op):
+                return chr(10).join(_l for _l in _out_lines if not _pipe_match(_l))
+            if 'begin'.startswith(_op):
+                for _i, _l in enumerate(_out_lines):
+                    if _pipe_match(_l):
+                        return chr(10).join(_out_lines[_i:])
+                return ''
         if "\x1a" in raw_input:
             if self.current_mode != "user":
                 self.return_to_priv()
@@ -1482,6 +1921,10 @@ class CS6200CLIEngine:
 
         # 2. 内置视图导航与系统基础动作
         if state_key == "builtin.exit":
+            if self.current_mode == "mstp-region":
+                pending = self.current_frame.meta.get("pending_region")
+                if isinstance(pending, dict):
+                    self.state.setdefault("spanning_tree", {})["region"] = copy.deepcopy(pending)
             self.pop_view()
             return ""
 
@@ -1596,10 +2039,42 @@ class CS6200CLIEngine:
             return ""
 
         if state_key == "router.rip":
+            rip = self.state.setdefault("rip", {})
             if is_no:
+                self.state["rip"] = {
+                    "enabled": False,
+                    "version": None,
+                    "networks": [],
+                    "redistribute": {},
+                    "vrfs": {},
+                }
                 self.return_to_global()
                 return ""
+            rip["enabled"] = True
+            rip.setdefault("version", None)
+            rip.setdefault("networks", [])
+            rip.setdefault("redistribute", {})
+            rip.setdefault("vrfs", {})
             self.push_view("router-rip", context_name="rip")
+            return ""
+
+        if state_key == "router.rip.address_family":
+            vrf_name = str(args.get("<vrf-name>") or "").strip()
+            rip = self.state.setdefault("rip", {})
+            rip.setdefault("vrfs", {})
+            if is_no:
+                rip["vrfs"].pop(vrf_name, None)
+                return ""
+            rip["vrfs"].setdefault(vrf_name, {
+                "networks": [],
+                "redistribute": {},
+            })
+            self.push_view("router-rip-af", context_name=vrf_name)
+            return ""
+
+        if state_key == "router.address_family.exit":
+            if self.current_mode == "router-rip-af":
+                self.pop_view()
             return ""
 
         if state_key == "router.bgp":
@@ -1627,6 +2102,18 @@ class CS6200CLIEngine:
                 peer, {"connect_source": None, "description": "", "remote_as": None, "mesh_group": None}
             )
             self.push_view("router-msdp-peer", context_name=peer)
+            return ""
+
+        if state_key == "builtin.language":
+            sys_cfg = self.state.setdefault("system", {})
+            if is_no:
+                sys_cfg["language"] = "english"
+                return ""
+            vals = [str(v).lower() for v in args.values()]
+            if any(v and "chinese".startswith(v) for v in vals):
+                sys_cfg["language"] = "chinese"
+            elif any(v and "english".startswith(v) for v in vals):
+                sys_cfg["language"] = "english"
             return ""
 
         if state_key == "route_map.create":
@@ -1683,11 +2170,23 @@ class CS6200CLIEngine:
 
         if state_key == "vrf.instance":
             vrf_name = args.get("<vrf-name>", "VRF1")
+            vrfs = self.state.setdefault("vrfs", {})
             if is_no:
-                self.state["system"]["vrfs"].pop(vrf_name, None)
-                return ""
-            self.state["system"]["vrfs"].setdefault(vrf_name, {"rd": None, "rt": []})
+                if vrf_name in vrfs:
+                    vrfs.pop(vrf_name, None)
+                    return ""
+                return f"% VRF {vrf_name} does not exist."
+            vrfs.setdefault(vrf_name, {"rd": None, "rt": []})
             self.push_view("vrf", context_name=vrf_name)
+            return ""
+
+        if state_key == "spanning_tree.mst_configuration":
+            stp = self.state.setdefault("spanning_tree", {})
+            if is_no:
+                stp["region"] = {"name": "", "revision": 0, "instances": {}}
+                return ""
+            region = stp.setdefault("region", {"name": "", "revision": 0, "instances": {}})
+            self.push_view("mstp-region", meta={"pending_region": copy.deepcopy(region)})
             return ""
 
         # 4. 典型状态树修改示例（其余由 handlers.py 精细接管）
@@ -1755,6 +2254,38 @@ class CS6200CLIEngine:
                 if vinfo.get("name"):
                     lines.append(f" name {vinfo['name']}")
                 lines.append("!")
+        for vrf_name, vrf_info in sorted((self.state.get("vrfs") or {}).items()):
+            lines.append(f"ip vrf {vrf_name}")
+            if vrf_info.get("rd"):
+                lines.append(f" rd {vrf_info['rd']}")
+            for rt_entry in vrf_info.get("rt", []):
+                if isinstance(rt_entry, dict):
+                    direction = rt_entry.get("direction", "both")
+                    value = rt_entry.get("value", "")
+                else:
+                    parts = str(rt_entry).split(None, 1)
+                    if len(parts) == 2 and parts[0] in ("import", "export", "both"):
+                        direction, value = parts[0], parts[1]
+                    else:
+                        direction, value = "both", str(rt_entry)
+                lines.append(f" route-target {direction} {value}")
+            lines.append("!")
+        rip = self.state.get("rip") or {}
+        if rip.get("enabled"):
+            lines.append("router rip")
+            if rip.get("version") is not None:
+                lines.append(f" version {rip['version']}")
+            for network in rip.get("networks", []):
+                lines.append(f" network {network}")
+            for vrf_name, af_state in sorted((rip.get("vrfs") or {}).items()):
+                lines.append(f" address-family ipv4 vrf {vrf_name}")
+                for network in af_state.get("networks", []):
+                    lines.append(f"  network {network}")
+                for protocol in ("connected", "static", "ospf", "bgp"):
+                    if (af_state.get("redistribute") or {}).get(protocol):
+                        lines.append(f"  redistribute {protocol}")
+                lines.append(" exit-address-family")
+            lines.append("!")
         for if_name, iinfo in self.state["interfaces"].items():
             lines.append(f"interface {if_name}")
             is_l3_logical = if_name.startswith(("Vlan", "Loopback", "Tunnel"))
@@ -1768,6 +2299,8 @@ class CS6200CLIEngine:
                         lines.append(f" switchport trunk native vlan {iinfo['trunk_native_vlan']}")
                 if iinfo.get("access_vlan") != 1:
                     lines.append(f" switchport access vlan {iinfo['access_vlan']}")
+            if iinfo.get("vrf"):
+                lines.append(f" ip vrf forwarding {iinfo['vrf']}")
             if iinfo.get("ip_address"):
                 ip, mask = iinfo["ip_address"].split("/")
                 lines.append(f" ip address {ip} {mask}")
