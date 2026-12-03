@@ -1,0 +1,128 @@
+# 第 8 章命令索引（108 条）
+# 自动抽取，仅供检索；命令与参数以手册原文为准。
+
+# 8.1.5
+show history all-users [detail]
+show tcp
+show tcp ipv6
+show udp
+show udp ipv6
+show telnet login
+# 8.4.2
+no cpu-rx-ratelimit protocol
+# 8.5.2
+ipv6 flowlabel <flowlabel-list> | vlan
+policy <bits_per_second>
+# 8.5.3
+copp-policy-map p1
+policy packets-per-second 10 normal-burst-packets
+access-list 1100 permit host-source-mac 00-00-11-22-33-44 any-destination-mac
+match access-group 1100
+# 8.6.2
+dcp disable
+# 8.6.3
+dcp enable
+dcp limit-rate 50
+dcp no-limit-ip 1.1.1.1
+show dcp limit-rate
+show cpu ip rate top10
+show dcp limited ip
+clear dcp speed limit rules
+debug dcp packet
+no debug dcp packet
+debug dcp event
+no debug dcp event
+# 8.7.1
+line printer subsystem 6
+network news subsystem 7
+clock daemon (note 2) 9
+NTP subsystem 12
+clock daemon (note 2) 15
+# 8.7.2
+info-center (logfile <1-4> | loghost <1-8>) output-enable
+no info-center (logfile <1-4> | loghost <1-8>) output-enable
+info-center (logfile <1-4> | loghost <1-8>) prefix (on|off)
+info-center (logfile <1-4> | loghost <1-8>) match level
+# 8.7.3
+info-center console output-enable
+info-center console prefix on
+info-center console match level debugging
+info-center monitor output-enable
+info-center monitor prefix off
+info-center monitor match level warnings exact
+info-center logbuffer output-enable
+info-center logbuffer prefix on
+info-center logbuffer match level debugging keyword DEVSM
+info-center trapbuffer output-enable
+info-center trapbuffer prefix on
+info-center trapbuffer match level warnings exact keyword DEVSM
+info-center loghost 1 output-enable member 1
+info-center loghost 1 prefix on member 1
+info-center loghost 1 match level debugging member 1
+info-center loghost 1 config 192.168.1.11 facility local0 member 1
+info-center loghost 1 output-enable
+info-center loghost 1 prefix on
+info-center loghost 1 match level debugging
+info-center loghost 1 config 192.168.1.11 facility local0
+info-center logfile 1 output-enable member 1
+info-center logfile 1 prefix on member 1
+info-center logfile 1 match level debugging member 1
+info-center logfile 1 config count 2000 flash file1.log member 1
+info-center logfile 1 output-enable
+info-center logfile 1 prefix on
+info-center logfile 1 match level debugging
+info-center logfile 1 config count 2000 flash file1.log
+info-center logbuffer record-cmd
+info-center clear logbuffer
+info-center clear trapbuffer
+info-center list all disk
+# 8.8.2
+monitor session <session> destination interface
+interface <interface-number>
+# 8.8.3
+monitor session 4 destination interface ethernet 1/0/1
+monitor session 4 source interface ethernet 1/0/7 rx Switch(config)#monitor
+access-list 120 rx
+# 8.9.2
+no monitor session <session> reflector-port
+# 8.9.3
+vlan 5 Switch(Config-Vlan5)#remote-span Switch(Config-Vlan5)#exit
+switchport mode trunk Switch(Config-If-Ethernet1/0/2)#exit
+monitor session 1 source interface ethernet1/0/1 rx Switch(config)#monitor
+interface ethernet 1/0/6-7 Switch(Config-If-Port-Range)#switchport mode trunk
+switchport mode trunk Switch(Config-If-Ethernet1/0/9)#exit
+switchport access vlan 5
+switchport mode trunk Switch(Config-If-Ethernet1/0/3)#exit
+exit Switch(config)#interface ethernet 1/0/9
+switchport access vlan 5 Switch(Config-If-Ethernet1/0/10)#exit
+# 8.10.2
+monitor session <session> destination tunnel
+# 8.10.3
+tunnel mode gre ip
+ip address 50.1.1.1 255.255.255.0
+tunnel source 10.1.1.1
+tunnel destination 40.1.1.1
+network 0.0.0.0/0 area 0
+monitor session 4 destination tunnel 1
+monitor session 4 source interface ethernet 1/0/1 both
+ip address 50.1.1.2 255.255.255.0
+tunnel source 40.1.1.1
+tunnel destination 10.1.1.1
+monitor session 1 destination interface ethernet 1/0/2
+monitor session 1 source interface ethernet 1/0/1 rx
+# 8.11.2
+no sflow agent-address
+no sflow rate [input | output]
+# 8.11.3
+SWITCH PC
+sflow agent-address 10.1.144.2
+sflow destination 192.168.1.200
+sflow priority 1
+in e1/0/1
+sflow rate input 10000
+sflow rate output 10000
+sflow counter-interval 20
+in e1/0/2
+sflow rate input 20000
+sflow rate output 20000
+sflow counter-interval 40

@@ -1,0 +1,62 @@
+# 第 9 章命令索引（52 条）
+# 自动抽取，仅供检索；命令与参数以手册原文为准。
+
+# 9.1.2
+ntp enable
+ntp disable
+ntp server {<ip-address>|<ipv6-address>}
+no ntp server {<ip-address>|<ipv6-address>}
+clock timezone WORD {add | subtract} <0-23>
+no clock timezone WORD
+ntp access-group server <acl>
+no ntp access-group server <acl>
+ntp authenticate
+no ntp authenticate
+ntp authentication-key <key-id> md5 <value>
+no ntp authentication-key <key-id>
+ntp trusted-key <key-id>
+no ntp trusted-key <key-id>
+ntp broadcast client
+no ntp broadcast client
+ntp multicast client
+no ntp multicast client
+no ntp disable
+show ntp session [ <ip-address> | <ipv6-address> ]
+debug ntp authentication
+no debug ntp authentication
+debug ntp packets [send | receive]
+no debug ntp packets [send | receive]
+debug ntp adjust
+no debug ntp adjust
+debug ntp sync
+no debug ntp sync
+debug ntp events
+no debug ntp events
+# 9.1.3
+ip address 192.168.1.12 255.255.255.0
+ip address 192.168.2.12 255.255.255.0
+ntp server 192.168.1.11
+ntp server 192.168.2.11
+# 9.2.2
+sntp server 10.1.1.1
+SWITCH SWITCH
+# 9.3.2
+ip domain-lookup
+no ip domain-lookup
+dns-server {<ip-address> | <ipv6-address>}
+ip domain-list <WORD>
+no ip domain-list <WORD>
+ip dns server queue timeout <1-100>
+# 9.3.3
+dns-server 219.240.250.101
+dns-server 2001::1
+ping host www.sina.com.cn
+traceroute host www.sina.com.cn
+telnet host www.sina.com.cn
+ip dns server
+# 9.4.2
+clock summer-time <word> recurring <HH:MM>
+no clock summer-time
+# 9.4.3
+clock summer-time 2012 absolute 23:00 2012.4.1 00:00 2012.10.1
+clock summer-time time_travel recurring 23:00 first sat apr 00:00 last sun oct 120

@@ -1,0 +1,297 @@
+# 第 14 章命令索引（267 条）
+# 自动抽取，仅供检索；命令与参数以手册原文为准。
+
+# 14.1.2
+service dhcpv6
+no service dhcpv6
+ipv6 dhcp pool <poolname>
+no ipv6 dhcp pool <poolname>
+network-address <ipv6-pool-start-address>
+dns-server <ipv6-address>
+no dns-server <ipv6-address>
+domain-name <domain-name>
+no domain-name <domain-name>
+excluded-address <ipv6-address>
+no excluded-address <ipv6-address>
+lifetime {<valid-time> | infinity}
+no lifetime
+ipv6 dhcp server <poolname>
+no ipv6 dhcp server <poolname>
+# 14.1.3
+ipv6 dhcp relay destination
+# 14.1.4
+ipv6 local pool <poolname>
+no ipv6 local pool <poolname>
+prefix-delegation pool <poolname>
+no prefix-delegation pool <poolname>
+no prefix-delegation
+# 14.1.5
+ipv6 dhcp client pd <prefix-name>
+no ipv6 dhcp client pd
+# 14.1.6
+ipv6 dhcp pool EastDormPool
+network-address 2001:da8:100:1::1 2001:da8:100:1::100
+excluded-address 2001:da8:100:1::1
+dns-server 2001:da8::20
+dns-server 2001:da8::21
+domain-name dhcpv6.com
+lifetime 1000 600
+ipv6 address 2001:da8:1:1::1/64
+ipv6 address 2001:da8:10:1::1/64
+ipv6 dhcp server EastDormPool preference 80
+ipv6 address 2001:da8:1:1::2/64
+ipv6 address 2001:da8:10:1::2/64
+ipv6 address 2001:da8:100:1::1/64
+ipv6 nd managed-config-flag
+ipv6 dhcp relay destination 2001:da8:10:1::1
+ipv6 address 2001:da8:1100::1/64
+ipv6 local pool client-prefix-pool 2001:da8:1800::/40 48
+ipv6 dhcp pool dhcp-pool
+prefix-delegation pool client-prefix-pool 1800 600
+ipv6 dhcp server dhcp-pool
+ipv6 dhcp client pd prefix-from-provider
+ipv6 address prefix-from-provider 0:0:0:1::1/64
+ipv6 dhcp pool foo
+dns-server 2001:4::1
+domain-name www.ipv6.org
+ipv6 dhcp server foo
+# 14.2.2
+ipv6 dhcp snooping remote-id option
+no ipv6 dhcp snooping remote-id option
+ipv6 dhcp snooping subscriber-id option
+no ipv6 dhcp snooping subscriber-id option
+ipv6 dhcp snooping subscriber-id select (sp|sv|pv|spv)
+delimiter WORD (delimiter WORD |)
+no ipv6 dhcp snooping subscriber-id select delimiter
+ipv6 dhcp relay subscriber-id select (sp|sv|pv|spv)
+no ipv6 dhcp relay subscriber-id select delimiter
+ipv6 dhcp relay remote-id <remote-id>
+no ipv6 dhcp relay remote-id
+ipv6 dhcp use class
+no ipv6 dhcp use class
+ipv6 dhcp server select relay-forw
+no ipv6 dhcp server select relay-forw
+# 14.2.3
+Interface E1/0/1
+Interface E1/0/2 Interface E1/0/3 Interface E1/0/4
+int e 1/0/1
+ipv6 dhcp snooping trust
+ipv6 address 2001:da8:100:1::1
+switchport access vlan 1
+ipv6 dhcp server remote-id option
+ipv6 dhcp server subscriber-id option
+network-address 2001:da8:100:1::2
+excluded-address 2001:da8:100:1::2
+ipv6 dhcp class CLASS1
+remote-id 00-03-0f-00-00-01 subscriber-id
+ipv6 dhcp class CLASS2
+ipv6 dhcp class CLASS3
+class CLASS1
+address range 2001:da8:100:1::3
+class CLASS2
+address range 2001:da8:100:1::31
+class CLASS3
+address range 2001:da8:100:1::61
+ipv6 address 2001:da8:100:1::2/64
+ipv6 dhcp server EastDormPool
+ipv6 dhcp relay remote-id option
+ipv6 dhcp relay subscriber-id option
+int vlan 10
+ipv6 address 2001:da8:1:::2/64
+# 14.3.2
+ipv6 nd-security updateprotect
+no ipv6 nd-security updateprotect
+ipv6 nd-security learnprotect
+no ipv6 nd-security learnprotect
+# 14.4.2
+IPv6 router rip
+neighbor <IPv6-address>
+IPv6 rip split-horizon [poisoned]
+timers basic <update> <invalid>
+no timers basic
+clear IPv6 rip route
+ipv6 rip aggregate-address X:X::X:X/M
+show ipv6 rip aggregate
+redistribute ospf [<process-tag>]
+no redistribute ospf [<process-tag>]
+show ipv6 rip redistribute
+debug ipv6 rip redistribute message
+no debug ipv6 rip redistribute route
+# 14.4.3
+router IPv6 rip
+IPv6 address 2000:1:1::1/64
+IPv6 address 2001:1:1::1/64
+passive-interface Vlan1
+IPv6 address 2001:1:1::2/64
+IPv6 address 2000:1:1::2/64
+ipv6 rip agg 2001:1::20:0/110
+# 14.5.2
+passive-interface<ifname>
+IPv6 ospf hello-interval <time>
+IPv6 ospf dead-interval <time>
+IPv6 ospf transit-delay <time>
+IPv6 ospf retransmit <time>
+ric<value>] [metric-type {1|2}] [route-m
+show ipv6 ospf [<process-id>] redistribute
+debug ipv6 ospf redistribute message send
+no debug ipv6 ospf redistribute message
+debug ipv6 ospf redistribute route receive
+no debug ipv6 ospf redistribute route
+area <id> default-cost <cost>
+no area <id> default-cost
+no area <id> virtual-link A.B.C.D [|INTERVAL]
+no IPv6 ospf priority [instance-id <id>]
+# 14.5.3
+router IPv6 ospf
+router-id 192.168.2.1
+IPv6 address 2010:1:1::1/64
+IPv6 router ospf area 0
+IPv6 address 2100:1:1::1/64
+router-id 192.168.2.2
+IPv6 address 2010:1:1::2/64
+IPv6 address 2020:1:1::1/64
+IPv6 router ospf area 1
+router-id 192.168.2.3
+IPv6 address 2020:1:1::2/64
+router-id 192.168.2.4
+IPv6 address 2030:1:1::2/64
+router-id 192.168.2.5
+IPv6 address 2100:1:1::2/64
+IPv6 address 2030:1:1::1/64
+# 14.6.2
+neighbor <X:X::X:X> activate
+no neighbor <X:X::X:X> activate
+debug ipv6 bgp redistribute message
+no debug ipv6 bgp redistribute route
+# 14.6.3
+bgp router-id 1.1.1.1
+neighbor 2001::2 remote-as 200
+address-family IPv6 unicast
+neighbor 2001::2 activate
+bgp router-id 2.2.2.2
+neighbor 2001::1 remote-as 100
+neighbor 2002::3 remote-as 200
+neighbor 2003::4 remote-as 200
+neighbor 2001::1 activate
+neighbor 2002::3 activate
+neighbor 2003::4 activate
+neighbor 2002::2 remote-as 200
+neighbor 2002::2 activate
+neighbor 2003::3 remote-as 200
+neighbor 2003::3 activate
+# 14.7.3
+ipv6 route 2004:1:2:3::/64 null0 50
+# 14.8.1
+ipv6 mroute <X:X::X:X> <X:X::X:X>
+ipv6 pim state-refresh
+ipv6 pim scope-border <500-599> |
+no ipv6 pim scope-border
+ipv6 pim multicast-routing
+ipv6 address 2000:10:1:1::1/64
+ipv6 pim dense-mode
+ipv6 address 2000:12:1:1::1/64
+ipv6 address 2000:12:1:1::2/64
+ipv6 address 2000:20:1:1::1/64
+# 14.8.2
+ipv6 pim sparse-mode [passive]
+ipv6 pim neighbor-filter
+no ipv6 pim neighbor-filter
+ipv6 pim rp-address <rp-address>
+no ipv6 pim rp-address <rp-address>
+ipv6 multicast unresolved-cache
+ipv6 pim sparse-mode
+ipv6 address 2000:13:1:1::1/64
+ipv6 address2000:24:1:1::2/64
+ipv6 pim rp-candidate vlan2
+ipv6 address 2000:34:1:1::3/64
+ipv6 address 2000:13:1:1::3/64
+ipv6 address 2000:30:1:1::1/64
+ipv6 pim bsr-candidate vlan2 30 10
+ipv6 address 2000:34:1:1::4/64
+ipv6 address 2000:24:1:1::4/64
+ipv6 address 2000:40:1:1::1/64
+# 14.8.3
+ipv6 pim anycast-rp self-rp-address A:B::C:D
+no ipv6 pim anycast-rp self-rp-address
+ipv6 address 2006::1/128
+ipv6 pim rp-candidate loopback1
+ipv6 pim bsr-candidate vlan 1
+ipv6 pim anycast-rp
+ipv6 pim anycast-rp self-rp-address 2003::1
+ipv6 pim anycast-rp 2006::1 2004::2
+ipv6 pim anycast-rp self-rp-address 2004::2
+ipv6 pim anycast-rp 2006::1 2003::1
+# 14.8.4
+no ipv6 pim ssm
+ipv6 access-list 500 permit ff1e::1/64
+ip multicast ssm range 500
+# 14.8.5
+ipv6 access-list <8000-8099>
+ipv6 access-list <9000-10099> {deny|permit}
+ipv6 multicast destination-control
+ipv6 access-list 8000 permit any-source ff1e::1
+ipv6 access-list 8001 permit any any
+ipv6 multicast source-control
+interface Ethernet1/0/4
+ipv6 multicast source-control access-group 8000
+interface Ethernet1/0/25
+ipv6 multicast source-control access-group 8001
+ipv6 mld snooping
+ipv6 mld snooping vlan 2
+ipv6 access-list 9000 deny any ff1e::1/64
+ipv6 access-list 9000 permit any any
+ipv6 multicast destination-control fe80::203:fff:fe01:228a/64 access-group 9000
+ipv6 multicast policy 2008::1/128 ff1e::1/128 cos 4
+# 14.8.6
+ipv6 mld join-group <address>
+no ipv6 mld join-group <address>
+ipv6 mld join-group <address> mode
+no ipv6 mld join-group <X:X::X:X>
+source <.X:X::X:X>
+ipv6 mld static-group <group_address>
+no ipv6 mld static-group
+no ipv6 mld query-max-response-time
+no ipv6 pim dense-mode | no ipv6 pim
+ipv6 pim rp-address 3FFE::1
+ipv6 address 3FFE::1/64
+ipv6 address 3FFE::2/64
+ipv6 address 3FFA::1/64
+ipv6 mld query-timeout 150
+# 14.8.7
+no ipv6 mld snooping vlan <vlan-id>
+no ipv6 mld snooping vlan <vlan-id> mrpt
+query-interval <value>
+interface [ethernet | port-channel]
+static-group <X:X::X:X> [source <X:X::X:X>]
+ipv6 mld snooping vlan 100
+ipv6 mld snooping vlan 100 mrouter-port interface ethernet 1/0/1
+ipv6 mld snooping vlan 60
+ipv6 mld snooping vlan 60 l2-general-querier
+ipv6 mld snooping vlan 100 mrouter interface ethernet 1/0/1
+# 14.9.2
+ipv6 security-ra enable
+no ipv6 security-ra enable
+debug ipv6 security-ra
+no debug ipv6 security-ra
+# 14.10.2
+no savi max-dad-prepare-delay
+no savi ipv6 check source
+# 14.10.3
+savi enable
+savi ipv6 dhcp-slaac enable
+savi check binding probe mode
+ipv6 nd snooping trust
+interface ethernet1/0/12-20
+savi ipv6 check source ip-address mac-address
+savi ipv6 binding num 4
+# 14.11.2
+router ipv6 vrrp <vrid>
+no router ipv6 vrrp <vrid>
+no virtual-ipv6 interface
+circuit-failover {vlan <ID>| IFNAME}
+# 14.11.3
+router ipv6 vrrp 1
+virtual-ipv6 fe80::2 interface vlan 1
+priority 150
+router ipv6 vrrp 2
+virtual-ipv6 fe80::3 interface vlan 1

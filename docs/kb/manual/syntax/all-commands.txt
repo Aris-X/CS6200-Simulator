@@ -1,0 +1,2412 @@
+# CS6200 手册命令索引（2168 条唯一命令行）
+# 自动抽取，仅供检索；命令与参数以手册原文为准。
+
+# 1.1.1
+interface vlan 1
+ip address 10.1.128.251 255.255.255.0
+no shutdown
+telnet-server enable
+username test privilege 15 password 0 test
+authentication line vty login local
+ip http server
+username admin privilege 15 password 0 admin
+authentication line web login local
+# 1.1.2
+cmdtxt <variable> {enum1 | … | enumN} [option1 | … | optionN]
+snmp-server community ro <string>
+snmp-server community rw <string>
+# 1.2.1
+enable [<1-15>]
+web-auth privilege <1-15>
+no web-auth privilege
+# 1.2.2
+no telnet-server enable
+authentication securityip <ip-addr>
+no authentication securityip <ip-addr>
+authentication securityipv6 <ipv6-addr>
+no authentication securityipv6 <ipv6-addr>
+authentication ip access-class {<num-std>|<name>}
+no authentication ip access-class
+authentication line {console | vty | web} login
+no authentication line {console | vty | web} login
+authentication enable method1 [method2 …]
+no authentication enable
+authorization line {console | vty | web} exec method1
+no authorization line {console | vty | web} exec
+accounting line {console | vty} command <1-15>
+no accounting line {console | vty} command <1-15>
+clear line vty <0-31>
+ssh-server authentication-retries
+no ssh-server authentication-retries
+ssh-server host-key create rsa modulus
+ssh-server enable
+ip address 100.100.100.200 255.255.255.0
+# 1.2.3
+interface vlan <vlan-id>
+no interface vlan <vlan-id>
+# 1.2.4
+no snmp-server community <string>
+no snmp-server engineid
+auth {md5 | sha} <word>] [access
+no snmp-server user <user-string>
+no snmp-server group <group-string>
+no snmp-server view <view-string>
+no snmp-server enable traps
+no rmon enable
+snmp-server enable
+snmp-server community rw private
+snmp-server community ro public
+snmp-server securityip 1.1.1.5
+snmp-server host 1.1.1.5 v1 usertrap
+snmp-server enable traps
+snmp-server user tester UserGroup authPriv auth md5 hellotst
+snmp-server group UserGroup AuthPriv read max write max notify max
+snmp-server view max 1 include
+snmp-server host 10.1.1.2 v3 authpriv tester
+snmp-server securityip 2004:1:2:3::2
+snmp-server host 2004:1:2:3::2 v1 usertrap
+# 1.2.5
+Host IP Address: [10.1.1.1] 192.168.1.2
+Server IP Address: [10.1.1.2] 192.168.1.66
+load boot.rom
+Load address: 0x300000
+write boot.rom
+Write flash:/boot.rom OK.
+copy <source-url> <destination-url>
+ftp-dir <ftpServerUrl>
+ip ftp username <username>
+password [0 | 7] <password>
+no ip ftp username <username>
+tftp-server transmission-timeout
+ip address 10.1.1.2 255.255.255.0
+no shut
+copy ftp://Switch:superuser@10.1.1.1/12_30_nos.img nos.img
+copy tftp://10.1.1.1/12_30_nos.img nos.im
+ftp-server enable
+ip ftp username Switch password 0 superuser
+tftp-server enable
+ftp-dir ftp://Switch:superuser@10.1.1.1
+write ok
+# 1.3.3
+copy flash:/nos.img flash:/nos-6.1.11.0.img
+Copy flash:/nos.img to flash:/nos-6.1.11.0.img? [Y:N] y
+# 1.4.2
+cluster commander [<cluster_name>]
+no cluster commander
+cluster member auto-to-user
+cluster keepalive interval <second>
+no cluster keepalive interval
+rcommand member <member-id>
+# 1.4.3
+cluster run
+cluster ip-pool 10.2.3.4
+cluster commander 5526
+cluster auto-add
+# 1.5.3
+delete source1.txt
+rename usb:/tt.txt usb:/tttt.txt
+mkdir sw1
+# 2.1.2
+description <string>
+no description
+no speed-duplex
+no bandwidth control
+no flow control
+no loopback
+# 2.1.3
+interface ethernet 1/0/7
+bandwidth control 5000 both
+interface ethernet 1/0/9
+speed-duplex force100-full
+interface ethernet 1/0/10
+speed-duplex force1g-full
+monitor session 1 source interface ethernet 1/0/8;1/0/9
+monitor session 1 destination interface ethernet 1/0/10
+interface ethernet 1/0/12
+# 2.2.3
+Vlan 100
+isolate-port group test
+isolate-port group test switchport interface ethernet 1/0/1;1/0/10
+# 2.3.2
+no loopback-detection interval-time
+no loopback-detection specified-vlan
+no loopback-detection control
+# 2.3.3
+loopback-detection interval-time 35 15
+int ethernet 1/0/1
+loopback-detection special-vlan 1-3
+loopback-detection control block
+spanning-tree mst configuration
+instance 1 vlan 1
+instance 2 vlan 2
+# 2.4.2
+uldp enable
+uldp disable
+uldp aggressive-mode
+no uldp aggressive-mode
+uldp manual-shutdown
+no uldp manual-shutdown
+uldp reset
+debug uldp fsm interface ethernet
+debug uldp error
+no debug uldp error
+debug uldp event
+no debug uldp event
+debug uldp packet {receive|send}
+no debug uldp packet {receive|send}
+debug uldp {hello|probe|echo| unidir|all}
+# 2.4.3
+interface ethernet 1/0/1
+interface ethernet 1/0/2
+interface ethernet 1/0/3
+interface ethernet 1/0/4
+# 2.5.2
+lldp enable
+lldp disable
+lldp transmit optional tlv [portDesc] [sysName]
+no lldp transmit optional tlv
+lldp tooManyNeighbors {discard|delete}
+show debugging lldp
+debug lldp
+no debug lldp
+debug lldp packets interface ethernet <IFNAME>
+no debug lldp packets interface ethernet
+# 2.5.3
+lldp transmit optional tlv portDesc sysCap
+interface ethernet1/0/1
+lldp mode receive
+# 2.6.2
+lldp transmit med tlv extendPoe
+no lldp transmit med tlv extendPoe
+lldp transmit med tlv location
+no lldp transmit med tlv location
+show lldp
+show lldp [interface ethernet <IFNAME>]
+show lldp neighbors [interface ethernet <IFNAME>]
+show lldp traffic
+# 2.6.3
+lldp transmit med tlv capability
+lldp transmit med tlv network policy
+lldp transmit med tlv inventory
+network policy voice tag tagged vid 10 cos 5 dscp 15
+interface ethernet1/0/2
+lldp mode both
+network policy voice tag tagged vid 10 cos 4
+show lldp neighbors interface ethernet 1/0/1
+Power Type : PD
+Power Source :Primary power source
+Power Priority :low
+Power Value :15.4 (Watts)
+show lldp neighbors interface ethernet 1/0/2
+Neighbor Index: 1
+# 2.7.4
+port-group <port-group-number>
+no port-group <port-group-number>
+no port-group
+lacp timeout {short | long}
+no lacp timeout
+# 2.7.5
+interface ethernet 1/0/1-4
+port-group 1 mode active
+interface port-channel 1
+port-group 2
+interface ethernet 1/0/6
+port-group 2 mode passive
+interface ethernet 1/0/8-10
+interface port-channel 2
+port-group 1 mode on
+port-group 2 mode on
+# 2.8.2
+mtu [<mtu-value>]
+# 2.9.2
+bpdu-tunnel dmac <mac>
+no bpdu-tunnel dmac
+bpdu-tunnel {stp|gvrp|uldp|lacp|dot1x}
+no bpdu-tunnel {stp|gvrp|uldp|lacp|dot1x}
+# 2.9.3
+bpdu-tunnel dmac 01-02-03-04-05-06
+bpdu-tunnel stp
+bpdu-tunnel lacp
+bpdu-tunnel uldp
+bpdu-tunnel gvrp
+bpdu-tunnel dot1x
+# 2.10.2
+transceiver-monitoring interval <minutes>
+no transceiver-monitoring interval
+# 2.10.3
+show transceiver
+Interface Temp（℃） Voltage（V） Bias（mA） RX Power（dBM） TX Power（dBM）
+show transceiver interface ethernet 1/0/21-22;23
+show transceiver interface ethernet 1/0/21-22;24 detail
+show transceiver interface ethernet 1/0/21 detail
+interface ethernet 1/0/21
+transceiver threshold tx-power low-warning -12
+transceiver threshold tx-power low-alarm -10.00
+show transceiver threshold-violation interface ethernet 1/0/21-22
+Transceiver monitor is disabled. Monitor interval is set to 30 minutes.
+transceiver-monitoring enable
+Transceiver monitor is enabled. Monitor interval is set to 30 minutes.
+# 2.11.1
+Network MAC
+# 2.11.2
+ethernet-oam mode {active | passive}
+no ethernet-oam
+ethernet-oam period <seconds>
+no ethernet-oam period
+ethernet-oam timeout <seconds>
+no ethernet-oam timeout
+ethernet-oam link-monitor
+no ethernet-oam link-monitor
+no ethernet-oam errored-symbol-period
+no ethernet-oam errored-frame-seconds
+ethernet-oam remote-failure
+no ethernet-oam remote-failure
+ethernet-oam errored-symbol-period threshold
+no ethernet-oam errored-symbol-period threshold
+ethernet-oam errored-frame-period threshold
+no ethernet-oam errored-frame-period threshold
+ethernet-oam errored-frame-seconds threshold
+ethernet-oam remote-loopback supported
+no ethernet-oam remote-loopback supported
+# 2.11.3
+ethernet-oam mode passive
+ethernet-oam remote-loopback
+no ethernet-oam remote-loopback
+# 2.12.2
+switchport port-security
+no switchport port-security
+switchport port-security mac-address <mac-address>
+no switchport port-security mac-address <mac-address>
+clear port-security {all | configured | dynamic | sticky}
+# 2.12.3
+HOST A
+HOST B
+switchport port-security maximum 10
+# 2.13.1
+Switch Switch Switch
+Server Server Server
+# 2.13.2
+name <vlan-name>
+no name
+switchport interface <interface-list>
+no switchport interface <interface-list>
+switchport mode {trunk | access | hybrid}
+no switchport trunk allowed vlan
+switchport trunk native vlan <vlan-id>
+no switchport trunk native vlan
+no switchport access vlan VLAN。
+no switchport hybrid allowed vlan
+switchport hybrid native vlan <vlan-id>
+no switchport hybrid native vlan
+vlan ingress enable
+no vlan ingress enable
+no private-vlan VLAN。
+# 2.13.3
+vlan 2
+switchport interface ethernet 1/0/2-4
+switchport interface ethernet 1/0/5-7
+vlan 200
+switchport interface ethernet 1/0/8-10
+interface ethernet 1/0/11
+switchport mode trunk
+# 2.13.4
+vlan 10
+switchport interface ethernet 1/0/10
+vlan 7;9;10
+switchport mode hybrid
+switchport hybrid native vlan 7
+switchport hybrid allowed vlan 7;10 untag
+switchport hybrid native vlan 9
+switchport hybrid allowed vlan 9;10 untag
+switchport hybrid native vlan 10
+switchport hybrid allowed vlan 7;9;10 untag
+# 2.14.2
+garp timer join <200-500>
+no garp timer (join | leave | leaveAll)
+no gvrp
+# 2.14.3
+switchport interface ethernet 1/0/2-6
+# 2.15.2
+dot1q-tunnel enable
+no dot1q-tunnel enable
+dot1q-tunnel tpid
+# 2.15.3
+vlan 3
+switchport interface ethernet 1/0/1
+dot1q-tunnel tpid 0x9100
+# 2.16.2
+vlan-translation enable
+no vlan-translation enable
+vlan-translation <old-vlan-id> to
+no vlan-translation <old-vlan-id> {in|out}
+# 2.16.3
+vlan-translation 20 to 3 in
+vlan-translation 3 to 20 out
+# 2.17.2
+switchport mac-vlan enable
+no switchport mac-vlan enable
+subnet-vlan ip-address <ipv4-addrss> mask
+# 2.17.3
+mac-vlan mac 00-03 -0f-11-22-33 vlan 100 priority 0
+swportport mode hybrid
+swportport hybrid allowed vlan 100 untagged
+mac-vlan mac 00-03-0f-11-22-33 vlan 100 priority 0
+# 2.17.4
+Ping 192.168.1.200 Ping 192.168.1.100
+# 2.18.2
+voice-vlan vlan <vlan-id>
+no voice-vlan
+voice-vlan mac <mac-address> mask
+switchport voice-vlan enable
+no switchport voice-vlan enable
+# 2.18.3
+voice-vlan vlan 100
+voice-vlan mac 00-03-0f-11-22-33 mask 255 priority 5 name company
+voice-vlan mac 00-03-0f-11-22-55 mask 255 priority 5 name company
+interface ethernet1/0/10
+switchport hybrid allowed vlan 100 untag
+# 2.19.2
+vlan-translation n-to-1 <WORD> to
+no vlan-translation n-to-1 <WORD>
+show vlan-translation n-to-1
+# 2.19.3
+VLAN Switch1、Switch2
+vlan 1-3;100
+vlan-translation n-to-1 1-3 to 100
+interface ethernet 1/0/5
+# 2.20.1
+VLAN IP Subnet
+Address Hosts Hosts Hosts
+# 2.20.2
+no supervlan
+subvlan WORD
+no subvlan {WORD | all}
+ip-addr-range <ipv4-addrss> to <ipv4-addrss>
+no ip-addr-range
+ip-addr-range subvlan <vlan-id> <ipv4-addrss> to
+no ip-addr-range subvlan <vlan-id>
+# 2.20.3
+VLAN 3 VLAN 4
+vlan 2-4
+subvlan 3;4
+interface vlan 2
+ip address 1.1.1.254 255.255.255.0
+arp-proxy subvlan all
+ip-addr-range subvlan 3 1.1.1.1 to 1.1.1.10
+ip-addr-range subvlan 4 1.1.1.20 to 1.1.1.30
+# 2.21.2
+no mac-address-table aging-time
+# 2.21.3
+mac-address-table blackhole address 00-01-11-11-11-11 vlan 1
+mac-address-table static address 00-01-22-22-22-22 vlan 1 interface ethernet
+mac-address-table static address 00-01-33-33-33-33 vlan 1 interface ethernet
+# 2.22.2
+mac-address-table notification history-size
+no mac-address-table notification history-size
+show mac-notification summary
+# 2.22.3
+snmp-server enable traps mac-notification
+mac-address-table notification
+mac-address-table notification interval 5
+mac-address-table notification history-size 100
+mac-notification both
+# 3.1.2
+interface loopback <loopback-id>
+no interface loopback <loopback-id>
+bandwidth <bandwidth>
+no bandwidth
+no ip vrf <vrf-name>
+no route-target {import | export | both}
+no ip vrf forwarding < vrf-name >
+no ip address <ip-address> <mask>
+# 3.2.2
+ip address <ip-address> <mask> [secondary]
+no ip address [<ip-address> <mask>]
+ipv6 address <ipv6-address/prefix-length>
+ipv6 route <ipv6-prefix/prefix-length>
+ipv6 nd dad attempts <value>
+no ipv6 nd dad attempts
+ipv6 nd prefix
+ipv6 neighbor <ipv6-address>
+ipv6 nd other-config-flag
+description <desc>
+no tunnel source
+no tunnel destination
+no tunnel mode
+ipv6 route
+# 3.2.3
+ip address 192.168.1.1 255.255.255.0
+ip address 192.168.2.1 255.255.255.0
+ip route 192.168.3.0 255.255.255.0 192.168.2.2
+ip address 192.168.2.2 255.255.255.0
+interface vlan 3
+ip address 192.168.3.1 255.255.255.0
+ip route 192.168.1.0 255.255.255.0 192.168.2.1
+ipv6 address 2003::1/64
+ipv6 route 2001::33/64 2002::1
+ping6 2003::33
+show run
+interface Vlan1
+ipv6 address 2001::1/64
+interface Vlan2
+ipv6 address 2002::2/64
+interface Loopback
+mtu 3924
+ipv6 route 2003::/64 2002::2
+no login
+interface Vlan3
+ipv6 route 2001::/64 2002::1
+ipv6 address 2002:caca:ca01:2::1/64
+no ipv6 nd suppress-ra
+ipv4 address 202.202.202.1 255.255.255.0
+interface tunnel 1
+tunnel source 202.202.202.1
+tunnel destination 203.203.203.1
+tunnel mode ipv6ip
+ipv6 route ::/0 tunnel1
+ipv6 address 2002:cbcb:cb01::2/64
+ipv4 address 203.203.203.1 255.255.255.0
+tunnel source 203.203.203.1
+tunnel destination 202.202.202.1
+# 3.4.1
+Router A Router B Router C
+# 3.4.2
+urpf enable
+no urpf enable
+# 3.5.2
+no arp <ip_address>
+# 3.6.2
+no l3-station-move
+# 3.8.2
+anti-arpscan enable [ip|port]
+no anti-arpscan enable [ip|port]
+anti-arpscan port-based threshold
+no anti-arpscan port-based threshold
+anti-arpscan trust ip <ip-address>
+no anti-arpscan trust ip <ip-address>
+anti-arpscan recovery enable
+no anti-arpscan recovery enable
+anti-arpscan recovery time <seconds>
+no anti-arpscan recovery time
+anti-arpscan log enable
+no anti-arpscan log enable
+anti-arpscan trap enable [level1|level2 ]
+anti-arpscan FFP max-num <num>
+debug anti-arpscan <port | ip>
+no debug anti-arpscan <port | ip>
+anti-arpscan ip-based arp-to-cpu
+no anti-arpscan ip-based arp-to-cpu speed
+# 3.8.3
+SWITCH B
+SWITCH A
+anti-arpscan enable
+anti-arpscan recovery time 3600
+anti-arpscan trust ip 192.168.1.100 255.255.255.0
+anti-arpscan trust port
+interface ethernet1/0/19
+anti-arpscan trust supertrust-port
+Switch A(Config-If-Ethernet1/0/19)#exit
+# 3.9.2
+ip arp-security updateprotect
+no ip arp-security updateprotect
+ip arp-security learnprotect
+no Ip arp-security learnprotect
+# 3.9.3
+switch IP:192.168.2.4; IP:192.168.1.4; mac: 00-00-00-00-00-04 1
+arp 192.168.2.1 00-00-00-00-00-01 interface eth 1/0/2
+arp 192.168.1.2 00-00-00-00-00-02 interface eth 1/0/2
+arp 192.168.2.3 00-00-00-00-00-03 interface eth 1/0/2
+ip arp-security convert
+# 3.10.2
+arp-guard ip <addr>
+no arp-guard ip <addr>
+# 3.11.2
+ip local proxy-arp
+no ip local proxy-arp
+# 3.11.3
+ip address192.168.1.1 255.255.255.0
+# 3.12.2
+ip gratuitous-arp <5-1200>
+no ip gratuitous-arp
+# 3.12.3
+Interface vlan10
+ip gratuitous-arp 300
+interface vlan 10
+# 3.13.2
+show keepalive gateway [interface-name]
+show ip interface [interface-name]
+# 3.13.3
+interface vlan 100
+keepalive gateway 1.1.1.1
+keepalive gateway 1.1.1.1 3 3
+# 3.14.1
+DHCP CLIENT
+# 3.14.2
+network-address <network-number>
+no network-address
+no default-router
+no dns-server
+no netbios-name-server
+no netbios-node-type
+no next-server
+no max-lease-time
+ip dhcp excluded-address <low-address>
+hardware-address <hardware-address>
+no hardware-address
+clear ip dhcp conflict <address | all>
+# 3.14.3
+DHCP CLIENT DHCP Relay DHCP SERVER
+ip forward-protocol udp bootps
+no ip forward-protocol udp bootps
+# 3.14.4
+service dhcp
+ip address 10.16.1.2 255.255.255.0
+ip dhcp pool A
+network 10.16.1.0 24
+lease 3
+default-router 10.16.1.200 10.16.1.201
+dns-server 10.16.1.202
+netbios-name-server 10.16.1.209
+netbios-node-type H-node
+ip dhcp excluded-address 10.16.1.200 10.16.1.201
+ip dhcp pool B
+network 10.16.2.0 24
+lease 1
+default-router 10.16.2.200 10.16.2.201
+dns-server 10.16.2.202
+option 72 ip 10.16.2.209
+ip dhcp excluded-address 10.16.2.200 10.16.2.201
+ip dhcp pool A1
+host 10.16.1.210
+hardware-address 00-03-22-33-dc-ab
+DHCP Client E1/0/1 E1/0/2
+DHCP Client DHCPRelay
+DHCP Server
+switchport access vlan 2
+ip address 10.1.1.1 255.255.255.0
+ip helper-address 10.1.1.10
+# 3.15.1
+DHCP Request DHCP Request Option82
+DHCP Reply
+DHCP Reply Option82
+# 3.15.2
+ip dhcp relay information option
+no ip dhcp relay information option
+subscriber-id {standard | <circuit-id>}
+ip dhcp relay information option remote-id
+ip dhcp server relay information enable
+no ip dhcp server relay information enable
+ip dhcp relay information option delimiter
+show ip dhcp relay information option
+# 3.15.3
+DHCP Relay Agent
+DHCP Client PC1
+DHCP Client PC2
+ip address 192.168.10.222 255.255.255.0
+ip address 192.168.102.2 255.255.255.0
+ip helper 192.168.10.88
+match if option agent.circuit-id = "Vlan2+Ethernet1/0/2" and option
+match if option agent.circuit-id = "Vlan2+Ethernet1/0/3" and option
+option routers 192.168.102.2;
+option subnet-mask 255.255.255.0;
+option domain-name "example.com.cn";
+option domain-name-servers 192.168.10.3;
+# 3.16.2
+ip dhcp snooping enable
+no ip dhcp snooping enable
+ip dhcp snooping binding enable
+no ip dhcp snooping binding enable
+ip dhcp snooping information enable
+no ip dhcp snooping information enable
+ip user private packet version two
+no ip user private packet version two
+no enable trustview key
+no ip user helper-address (secondary|)
+ip dhcp snooping binding arp
+no ip dhcp snooping binding arp
+ip dhcp snooping trust
+no Ip dhcp snooping trust
+ip dhcp snooping binding dot1x
+no ip dhcp snooping binding dot1x
+ip dhcp snooping binding user-control
+ip dhcp snooping binding user <mac>
+address <ipAddr> interface (ethernet|)
+no ip dhcp snooping binding user
+ip dhcp snooping action
+no ip dhcp snooping action
+ip dhcp snooping limit-rate <pps>
+no ip dhcp snooping limit-rate
+debug ip dhcp snooping packet
+debug ip dhcp snooping event
+debug ip dhcp snooping update
+debug ip dhcp snooping binding
+ip dhcp snooping information option
+delimiter [colon | dot | slash | space]
+no ip dhcp snooping information
+option delimiter
+option self-defined remote-id
+option type self-defined subscriber-id
+# 3.16.3
+interface ethernet 1/0/1-10
+ip dhcp snooping action shutdown
+# 3.17.2
+option 60 ascii LINE
+option 43 ascii LINE
+option 60 hex WORD
+option 43 hex WORD
+option 60 ip A.B.C.D
+option 43 ip A.B.C.D
+no option 60
+option 60。
+option 43。
+# 3.17.3
+option 60 ascii AP1000
+option 43 hex 0104C0A80A050104C0A80A06
+# 4.1.1
+OSPF 110
+RIP 120
+OSPF ASE 150
+# 4.1.2
+route-map <map_name> {deny | permit} <sequence_num>
+match as-path <list-name>
+no match as-path [<list-name>]
+set aggregator as <as-number> <ip_addr>
+no set aggregator as [<as-number> <ip_addr>]
+no set community [AA:NN] [internet] [local-AS]
+router bgp 1
+network 192.68.11.0 mask 255.255.255.0
+neighbor 172.16.20.2 remote-as 3
+neighbor 172.16.20.2 route-map AddAsNumbers out
+neighbor 192.68.6.1 remote-as 2
+route-map AddAsNumbers permit 10
+set as-path prepend 1 1
+# 4.2.4
+ip route 10.1.5.0 255.255.255.0 10.1.2.2
+ip route 10.1.1.0 255.255.255.0 10.1.2.1
+ip route 10.1.4.0 255.255.255.0 10.1.3.1
+ip route 0.0.0.0 0.0.0.0 10.1.3.2
+# 4.3.2
+router rip
+no router rip
+passive-interface<ifname|vlan>
+no passive-interface<ifname|vlan>
+no ip rip authentication mode [text| md5]
+ip rip authentication key-chain
+no ip rip authentication key-chain
+no accept-lifetime
+no send-lifetime
+ip rip split-horizon [poisoned]
+no ip rip split-horizon
+distance <number> [<A.B.C.D/M> ]
+no distance [<A.B.C.D/M> ]
+no maximum-prefix
+clear ip rip route
+ip rip aggregate-address A.B.C.D/M
+no ip rip aggregate-address A.B.C.D/M
+redistribute ospf [<process-id>]
+no redistribute ospf [<process-id>]
+# 4.3.3
+Interface Interface
+switchport interface ethernet 1/2
+Set the port Ethernet1/2 access vlan 2 successfully
+ip address 20.1.1.1 255.255.255.0
+network vlan 1
+network vlan 2
+passive-interface vlan 2
+ip address 20.1.1.2 255.255.255.0
+ip vrf vpnb
+ip vrf vpnc
+in vlan1
+ip vrf forwarding vpnb
+in vlan2
+ip vrf forwarding vpnc
+address-family ipv4 vrf vpnb
+redistribute bgp
+network Vlan1
+address-family ipv4 vrf vpnc
+network Vlan2
+in vlan 1
+ip rip agg 192.168.20.0/22
+# 4.4.2
+ip ospf authentication
+no ip ospf authentication
+ip ospf [<ip-address>]
+no ip ospf [<ip-address>]
+ip ospf retransmit <time>
+no ip ospf retransmit
+etric<value>] [metric-type {1|2}][route
+no debug ospf redistribute route receive
+filter-list {access | prefix} <WORD> {in | out} |
+log-adjacency-changes detail
+no log-adjacency-changes detail
+# 4.4.3
+ip address 100.1.1.1 255.255.255.0
+router ospf
+network 10.1.1.0/24 area 0
+network 100.1.1.0/24 area 0
+network 20.1.1.0/24 area 1
+ip address30.1.1.2 255.255.255.0
+network 30.1.1.0/24 area 0
+ip address 100.1.1.2 255.255.255.0
+ip address 30.1.1.1 255.255.255.0
+area 1 stub no-summary
+network 10.1.1.0/24 area 1
+ip ospf authentication-key test
+ip address 20.1.2.1 255.255.255.0
+network 20.1.2.0/24 area 1
+ip address 10.1.1.3 255.255.255.0
+ip address 20.1.3.1 255.255.255.0
+network 20.1.3.0/24 area 1
+ip address 10.1.5.1 255.255.255.0
+network 10.1.5.0/24 area 0
+ip ospf authentication message-digest
+ip address 10.1.1.4 255.255.255.0
+ip address 10.1.6.1 255.255.255.0
+network 10.1.6.0/24 area 0
+ip address 1.1.1.1 255.255.255.0
+ip address 2.2.2.2 255.255.255.0
+router ospf 10
+network 2.2.2.0/24 area 1
+router ospf 20
+network 1.1.1.0/24 area 1
+redistribute ospf 10
+router ospf 100 vpnb
+router ospf 200 vpnc
+network 20.1.1.0/24 area 0
+# 4.5.2
+router bgp <as-id>
+no router bgp <as-id>
+neighbor {<ip-address>|<TAG>} remote-as
+neighbor { <ip-address> | <TAG> }
+no neighbor { <ip-address> | <TAG> }
+neighbor {<ip-address> | <TAG>} weight <weight>
+no neighbor {<ip-address> | <TAG>} weight
+neighbor {<ip-address>|<TAG>} distribute-list
+neighbor {<ip-address> | <TAG>}
+neighbor {<ip-address>|<TAG>} ebgp-multihop
+no neighbor {<ip-address>|<TAG>} ebgp-multihop
+neighbor {<ip-address> | <TAG>} version <value>
+no neighbor {<ip-address> | <TAG>} version
+neighbor {<ip-address> | <TAG>} route-map
+no neighbor {<ip-address> | <TAG>} route-map
+aggregate-address <ip-address/M>
+bgp confederation identifier <as-id>
+no bgp confederation identifier <as-id>
+bgp confederation peers <as-id> [<as-id>..]
+no bgp confederation peers <as-id> [<as-id>..]
+neighbor <ip-address> route-reflector-client
+no neighbor <ip-address> route-reflector-client
+bgp cluster-id <cluster-id>
+no bgp cluster-id
+bgp client-to-client reflection
+neighbor <ip-address> peer-group <TAG>
+no neighbor <ip-address> peer-group
+neighbor {<ip-address> | <TAG>} remote-as <as-id>
+no neighbor {<ip-address> | <TAG>}
+remote-as <as-id>
+neighbor {<ip-address> | <TAG>} default-originate
+default-originate [route-map <NAME>]
+advertisement-interval <seconds>
+neighbor {<ip-address> | <TAG>} distribute-list
+neighbor {<ip-address> | <TAG>} shutdown
+no neighbor {<ip-address> | <TAG>} shutdown
+neighbor {<ip-address> | <TAG>} timers <keepalive>
+no neighbor {<ip-address> | <TAG>} timers
+no bgp always-compare-med
+no bgp dampening
+neighbor {<ip-address>|<TAG>} capability
+no neighbor {<ip-address>|<TAG>}
+orf prefix-list {<both>|<send>|<receive>}
+neighbor {<ip-address>|<TAG>}
+bgp always-compare-med
+bgp bestpath as-path ignore
+show ip bgp redistribute
+debug bgp redistribute message send
+no debug bgp redistribute message send
+debug bgp redistribute route receive
+no debug bgp redistribute route receive
+# 4.5.3
+router bgp 100
+neighbor 11.1.1.2 remote-as 200
+router bgp 200
+network 11.0.0.0
+network 12.0.0.0
+network 13.0.0.0
+neighbor 11.1.1.1 remote-as 100
+neighbor 12.1.1.3 remote-as 200
+neighbor 13.1.1.4 remote-as 200
+neighbor 12.1.1.2 remote-as 200
+neighbor 13.1.1.3 remote-as 200
+ip route 193.0.0.0/24 11.1.1.1
+redistribute static
+aggregate 193.0.0.0/16
+aggregate 193.0.0.0/16 summary-only
+neighbor 16.1.1.6 remote-as 200
+neighbor 16.1.1.6 route-map set-community out
+route-map set-community permit 10
+match ip address 1
+set community 1111
+route-map set-community permit 20
+match ip address 2
+access-list 1 permit 11.1.0.0 0.0.255.255
+access-list 2 permit 0.0.0.0 255.255.255.255
+clear ip bgp 16.1.1.6 soft out
+neighbor 16.1.1.6 route-map match-community in
+route-map match-community permit 10
+match community com1
+set metric 2000
+route-map match-community permit 20
+match community com2
+set local-preference 500
+ip community-list com1 permit 100 200 300
+ip community-list com1 permit 900 901
+ip community-list com2 permit 88
+ip community-list com2 permit 90
+router bgp 10
+bgp confederation identifier 200
+bgp confederation peers 20
+neighbor 12.1.1.3 remote-as 10
+neighbor 13.1.1.4 remote-as 20
+neighbor 12.1.1.2 remote-as 10
+router bgp 20
+bgp confederation peers 10
+neighbor 13.1.1.2 remote-as 10
+neighbor 1.1.1.1 remote-as 100
+neighbor 1.1.1.1 route-reflector-client
+neighbor 2.2.2.2 remote-as 100
+neighbor 2.2.2.2 route-reflector-client
+neighbor 7.7.7.7 remote-as 100
+neighbor 3.3.3.4 remote-as 100
+neighbor 8.8.8.8 remote-as 200
+neighbor 5.5.5.5 remote-as 100
+neighbor 5.5.5.5 route-reflector-client
+neighbor 6.6.6.6 remote-as 100
+neighbor 6.6.6.6 route-reflector-client
+neighbor 3.3.3.3 remote-as 100
+neighbor 1.1.1.2 remote-as 100
+neighbor 9.9.9.9 remote-as 300
+neighbor 2.2.2.1 remote-as 300
+neighbor 3.3.3.2 remote-as 300
+neighbor 4.4.4.3 remote-as 400
+router bgp 300
+neighbor 2.2.2.2 route-map set-metric out
+neighbor 1.1.1.2 remote-as 300
+route-map set-metric permit 10
+set metric 120
+neighbor 3.3.3.3 route-map set-metric out
+neighbor 1.1.1.1 remote-as 300
+set metric 200
+router bgp 400
+neighbor 4.4.4.4 remote-as 100
+neighbor 4.4.4.4 route-map set-metric out
+set metric 50
+ip address 192.168.101.2 255.255.255.0
+router bgp 60101
+neighbor 192.168.101.1 remote-as 100
+ip address 10.1.2.1 255.255.255.0
+router bgp 60102
+neighbor 192.168.102.1 remote-as 100
+ip address 192.168.201.2 255.255.255.0
+router bgp 60201
+neighbor 192.168.201.1 remote-as 100
+ip address 192.168.202.2 255.255.255.0
+router bgp 60202
+neighbor 192.168.202.1 remote-as 100
+ip vrf VRF-A
+rd 100:10
+route-target both 100:10
+ip vrf VRF-B
+rd 100:20
+route-target both 100:20
+ip vrf forwarding VRF-A
+ip address 192.168.101.1 255.255.255.0
+ip vrf forwarding VRF-B
+ip address 192.168.201.1 255.255.255.0
+ip address 202.200.1.2 255.255.255.0
+interface loopback 1
+ip address 200.200.1.1 255.255.255.255
+neighbor 200.200.1.2 remote-as 100
+neighbor 200.200.1.2 update-source 200.200.1.1
+address-family vpnv4 unicast
+neighbor 200.200.1.2 activate
+address-family ipv4 vrf VRF-A
+neighbor 192.168.101.2 remote-as 60101
+address-family ipv4 vrf VRF-B
+neighbor 192.168.201.2 remote-as 60201
+ip address 192.168.102.1 255.255.255.0
+ip address 192.168.202.1 255.255.255.0
+ip address 202.200.2.2 255.255.255.0
+ip address 200.200.1.2 255.255.255.255
+neighbor 200.200.1.1 remote-as 100
+neighbor 200.200.1.1 activate
+neighbor 192.168.102.2 remote-as 60102
+neighbor 192.168.202.2 remote-as 60202
+# 4.6.3
+ip route 192.168.0.0/21 null0 50
+# 4.7.2
+maximum-paths <1-32>
+no maximum-paths
+# 4.7.3
+ip route 5.5.5.5/32 100.1.1.2
+ip route 5.5.5.5/32 100.1.2.2
+show ip route
+interface Vlan100
+interface Vlan200
+ip address 100.1.2.1 255.255.255.0
+ip address 1.1.1.1 255.255.255.255
+router ospf 1
+ospf router-id 1.1.1.1
+network 100.1.2.0/24 area 0
+ip address 100.2.1.2 255.255.255.0
+ip address 2.2.2.2 255.255.255.255
+ospf router-id 2.2.2.2
+network 100.2.1.0/24 area 0
+ip address 100.1.2.2 255.255.255.0
+ip address 100.2.2.2 255.255.255.0
+ip address 3.3.3.3 255.255.255.255
+ospf router-id 3.3.3.3
+network 100.2.2.0/24 area 0
+ip address 100.2.1.1 255.255.255.0
+ip address 100.2.2.1 255.255.255.0
+ip address 5.5.5.5 255.255.255.255
+ospf router-id 4.4.4.4
+# 4.8.2
+bfd authentication key <1-255> text <WORD>
+no bfd authentication key <1-255>
+bfd authentication key <1-255> md5 <WORD>
+no bfd authentication key
+bfd interval <value1> min_rx <value2> multiplier
+no bfd interval
+bfd min-echo-receive-interval <value>
+no bfd min-echo-receive-interval
+bfd authentication key <1-255>
+ip route {vrf <name> <ipv4-address> | <ipv4-address>}
+mask <nexthop> bfd
+# 4.8.3
+interface vlan 12
+ip address 12.1.1.1 255.255.255.0
+interface vlan 15
+ip address 15.1.1.1 255.255.255.0
+ip route 14.1.1.0 255.255.255.0 12.1.1.2 bfd
+ip address 12.1.1.2 255.255.255.0
+interface vlan 14
+ip address 14.1.1.1 255.255.255.0
+ip route 15.1.1.0 255.255.255.0 12.1.1.1 bfd
+bfd mode active
+interface vlan 200
+network vlan 100
+network vlan 200
+rip bfd enable
+bfd mode passive
+interface vlan 300
+network vlan 300
+ip address 192.16.0.101 255.255.255.0
+router vrrp 1
+virtual-ip 192.168.0.10
+bfd enable
+ip address 192.16.0.102 255.255.255.0
+# 4.9.2
+bgp graceful-restart
+no bgp graceful-restart
+neighbor (A.B.C.D | X:X::X:X | WORD)
+restart-time <1-3600>
+# 4.9.3
+vlan 12
+int vlan 12
+neighbor 12.1.1.2 remote-as 2
+neighbor 12.1.1.2 capability graceful-restart
+bgp selection-deferral-time 120
+bgp graceful-restart restart-time 60
+bgp graceful-restart stale-path-time 180
+router bgp 2
+neighbor 12.1.1.1 remote-as 1
+neighbor 12.1.1.1 capability graceful-restart
+# 4.10.2
+ospf graceful-restart helper
+max-grace-period <integer>
+no ospf graceful-restart helper
+# 4.10.3
+ospf graceful-restart grace-period 120
+ospf graceful-restart helper never
+ospf graceful-restart helper max-grace-period 120
+# 5.2.2
+ip pim multicast-routing
+no ip pim multicast-routing
+ip mroute <A.B.C.D> <A.B.C.D>
+ip pim state-refresh
+# 5.2.3
+ip pim dense-mode
+# 5.3.2
+ip pim neighbor-filter
+no ip pim neighbor-filter
+ip pim scope-border <1-99> |
+no ip pim scope-border
+ip pim rp-address <A.B.C.D>
+ip multicast unresolved-cache
+no ip pim sparse-mode | no ip pim
+# 5.3.3
+ip pim sparse-mode
+ip address 13.1.1.1 255.255.255.0
+ip address 24.1.1.2 255.255.255.0
+ip pim rp-candidate vlan2
+ip address 34.1.1.3 255.255.255.0
+ip address 13.1.1.3 255.255.255.0
+ip pim bsr-candidate vlan2 30 10
+ip address 34.1.1.4 255.255.255.0
+ip address 24.1.1.4 255.255.255.0
+ip address 40.1.1.1 255.255.255.0
+# 5.4.3
+connect-source <interface-type>
+no connect-source
+no default-rpf-peer
+originating-rp <interface-type>
+no originating-rp
+# 5.4.4
+mesh-group <name>
+no mesh-group <name>
+# 5.4.7
+router msdp
+peer 10.1.1.2
+peer 10.1.1.1
+peer 20.1.1.1
+peer 20.1.1.2
+peer 30.1.1.2
+ip address 30.1.1.2 255.255.255.0
+interface vlan 4
+ip address 40.1.1.2 255.255.255.0
+peer 30.1.1.1
+peer 40.1.1.1
+peer 40.1.1.2
+config RA RD
+interface vlan 1 Peer
+ip address 10.1.1.1 255.255.255.0 Peer
+interface vlan 2 RC
+ip address 20.1.1.1 255.255.255.0 RB
+Peer Peer
+interface vlan 3 Peer
+mesh-group test-1
+peer 20.1.1.4
+peer 30.1.1.3
+interface vlan 6
+ip address 60.1.1.2 255.255.255.0
+peer 40.1.1.4
+peer 60.1.1.3
+ip address 40.1.1.4 255.255.255.0
+interface vlan 5
+ip address 50.1.1.4 255.255.255.0
+ip address 60.1.1.4 255.255.255.0
+peer 60.1.1.2
+ip address 20.1.1.4 255.255.255.0
+peer 50.1.1.3
+# 5.5.2
+ip pim anycast-rp self-rp-address A.B.C.D
+no ip pim anycast-rp self-rp-address
+# 5.5.3
+Multicast Server
+ip pim rp-candidate loopback1
+ip pim bsr-candidate vlan 1
+ip pim anycast-rp
+ip pim anycast-rp self-rp-address 192.168.2.1
+ip pim anycast-rp 1.1.1.1 192.168.3.2
+ip pim anycast-rp self-rp-address 192.168.3.2
+ip pim anycast-rp 1.1.1.1 192.168.2.1
+# 5.6.2
+no ip multicast ssm
+# 5.6.3
+SWITCH A SWITCH B
+vlan 1
+vlan 2 vlan 1 vlan 2 rp
+SWITCH C SWITCH D
+vlan 2 bsr vlan 2
+vlan 3 vlan 1 vlan 3
+access-list 1 permit 224.1.1.1 0.0.0.255
+ip multicast ssm range 1
+# 5.7.2
+ip dvmrp multicast-routing
+ip dvmrp reject-non-pruners
+no ip dvmrp reject-non-pruners
+ip dvmrp tunnel <index> <src-ip>
+# 5.7.3
+ip dvmrp enable
+# 5.8.2
+no ip multicast source-control
+access-list <5000-5099> {deny|permit}
+no access-list <5000-5099>
+ip multicast source-control
+access-group <5000-5099>
+profile-id <1-50> {deny|permit}
+no profile-id <1-50>
+profile-id WORD} | {{deny|permit} (ip)
+ip multicast destination-control access-group
+access-group <6000-7999>
+ip multicast destination-control <1-4094>
+no ip multicast destination-control <1-4094>
+ip multicast destination-control
+no ip multicast destination-control
+# 5.8.3
+access-list 5000 permit ip any host 225.1.2.3
+access-list 5001 permit ip any any
+interface ethernet1/0/5
+ip multicast source-control access-group 5000
+ip multicast source-control access-group 5001
+ip igmp snooping
+ip igmp snooping vlan 2
+access-list 6000 deny ip any 238.0.0.0 0.255.255.255
+access-list 6000 permit ip any any
+multicast destination-control
+ip multicast destination-control 10.0.0.0/8 access-group 6000
+profile-id 1 deny ip any 238.0.0.0 0.255.255.255
+access-list 6000 add profile-id 1
+ip multicast policy 210.1.1.1/32 239.1.2.3/32 cos 4
+# 5.9.2
+ip dvmrp multicast-routing | ip pim
+no ip igmp access-group
+no ip igmp query-max-response-time
+no ip dvmrp enable | no ip pim
+# 5.9.3
+ip igmp version 3
+# 5.10.2
+no ip igmp snooping vlan <1-4094> interface
+no ip igmp snooping vlan < vlan-id > limit
+no ip igmp snooping vlan <vlan-id>
+mrouter-port interface <interface –name>
+query-robustness <value>
+suppression-query-time <value>
+static-group <A.B.C.D> [source< A.B.C.D>]
+interface [ethernet | port-channel] <IFNAME>
+no ip igmp snooping vlan <vlan-id> report
+# 5.10.3
+Multicast router
+Multicast Server 1 Multicast Server 2
+Multicast port
+ip igmp snooping vlan 100
+ip igmp snooping vlan 100 mrouter-port interface ethernet 1/0/1
+ip igmp snooping vlan 60
+ip igmp snooping vlan 60 l2-general-querier
+ip igmp snooping vlan 100 mrouter interface ethernet 1/0/1
+# 5.11.2
+no ip igmp proxy unsolicited-report
+# 5.11.3
+ip igmp proxy
+ip igmp proxy upstream
+ip igmp proxy downstream
+ip igmp proxy multicast-source
+ip pim multicast
+ip pim bsr-border
+# 5.11.4
+ip igmp proxy downstream）；
+# 5.12.3
+vlan 20
+interface vlan 20
+switchport interface ethernet 1/0/15
+vlan 101
+switchport interface ethernet 1/0/20
+multicast-vlan association 100,101
+ip igmp snooping vlan 20
+# 6.1.2
+no access-list <num>
+mac-ip-access-list extended <name>
+no mac-ip-access-list extended <name>
+no ipv6 access-list <num>
+ipv6 access-list extended <name>
+no ipv6 access-list extended <name>
+to <end_time>
+absolute start <start_time>
+clear access-group (in | out) statistic
+# 6.1.3
+access-list 110 deny tcp 10.0.0.0 0.0.0.255 any-destination d-port 21
+firewall enable
+ip access-group 110 in
+show firewall
+Firewall Status: Enable.
+show access-lists
+access-list 110(used 1 time(s)) 1 rule(s)
+show access-group interface ethernet 1/0/10
+interface name:Ethernet1/0/10
+IP Ingress access-list used is 110, traffic-statistics Disable.
+access-list 1100 deny 00-12-11-23-00-00 00-00-00-00-ff-ff any-destination-mac
+access-list 1100 deny 00-12-11-23-00-00 00-00-00-00-ff-ff any tagged-802
+mac access-group 1100 in
+access-list 1100(used 1 time(s))
+access-list 1100 deny 00-12-11-23-00-00 00-00-00-00-ff-ff
+MAC Ingress access-list used is 1100,traffic-statistics Disable.
+access-list 3110 deny 00-12-11-23-00-00 00-00-00-00-ff-ff any-destination-mac
+access-list 3110 deny any-source-mac 00-12-11-23-00-00 00-00-00-00-ff-ff icmp
+mac-ip access-group 3110 in
+access-list 3110(used 1 time(s))
+access-list 3110 deny 00-12-11-23-00-00 00-00-00-00-ff-ff
+interface name: Ethernet1/0/10
+MAC-IP Ingress access-list used is 3110, traffic-statistics Disable.
+ipv6 access-list 600 permit 2003:1:1:1:66::0/80 any-destination
+ipv6 access-list 600 deny 2003:1:1:1::0/64 any-destination
+ipv6 access-group 600 in
+show ipv6 access-lists
+Ipv6 access-list 600(used 1 time(s))
+ipv6 access-list 600 deny 2003:1:1:1::0/64 any-source
+ipv6 access-list 600 permit 2003:1:1:1:66::0/80 any-source
+IPv6 Ingress access-list used is 600, traffic-statistics Disable.
+switchport interface ethernet 1/0/1;2;5;7
+access-list 1 deny host-source 192.168.0.1
+interface ethernet1/0/1;2;5;7
+ip access-group 1 in
+show access-group interface vlan 100
+# 6.2.2
+no dot1x port-control
+no dot1x port-method
+dot1x max-user macbased <number>
+no dot1x max-user macbased
+dot1x macfilter enable
+no dot1x macfilter enable
+no dot1x accept-mac <mac-address>
+dot1x eapor enable
+no dot1x eapor enable
+dot1x timeout tx-period <seconds>
+no dot1x timeout tx-period
+# 6.2.3
+radius-server authentication host 10.1.1.3
+radius-server accounting host 10.1.1.3
+radius-server key test
+aaa enable
+aaa-accounting enable
+dot1x enable
+switch-port mode access
+dot1x port-method portbased
+dot1x port-control auto
+dot1x guest-vlan 100
+ipv6 address 2004:1:2:3::2/64
+radius-server authentication host 2004:1:2:3::3
+radius-server accounting host 2004:1:2:3::3
+# 6.3.2
+switchport mac-address dynamic
+maximum <value>
+no switchport mac-address dynamic
+switchport arp dynamic maximum
+no switchport arp dynamic maximum
+switchport nd dynamic maximum
+no switchport nd dynamic maximum
+no vlan mac-address dynamic maximum
+ip arp dynamic maximum <value>
+no ip arp dynamic maximum
+mac-address query timeout <seconds>
+no switchport mac-address violation
+show arp-dynamic count
+show nd-dynamic count
+debug switchport mac count
+no debug switchport mac count
+debug switchport arp count
+no debug switchport arp count
+no debug vlan mac count
+debug ip arp count
+no debug ip arp count
+debug ipv6 nd count
+no debug ipv6 nd count
+# 6.3.3
+switchport mac-address dynamic maximum 20
+switchport arp dynamic maximum 20
+switchport nd dynamic maximum 10
+vlan mac-address dynamic maximum 30
+# 6.4.2
+am enable
+no am enable
+am port
+no am port
+am ip-pool <ip-address> <num>
+no am ip-pool <ip-address> <num>
+am mac-ip-pool <mac-address>
+no am mac-ip-pool <mac-address>
+no am all [ip-pool|mac-ip-pool]
+show am [interface <interface-name>]
+# 6.4.3
+am ip-pool 10.10.10.1 10
+# 6.5.2
+tacacs-server authentication host
+# 6.5.3
+tacacs-server authentication host 10.1.1.3
+tacacs-server key test
+authentication line vty login tacacs
+# 6.6.2
+radius-server authentication host
+radius-server accounting host
+radius-server accounting-interim-update
+# 6.7.2
+ip http secure-server
+no ip http secure-server
+no ip http secure-ciphersuite
+debug ssl
+no debug ssl
+# 6.7.3
+ip http secure-port 1025
+ip http secure-ciphersuite rc4-128-sha
+# 6.8.2
+vacl mac access-group {<700-1199> | WORD}
+vacl ipv6 access-group (<500-699> | WORD)
+# 6.8.3
+time-range t1
+periodic weekdays 9:00:00 to 12:00:00
+periodic weekdays 13:00:00 to 18:00:00
+ip access-list extended vacl_a
+permit ip any-source 192.168.0.0 0.0.0.255 time-range t1
+deny ip any-source any-destination time-range t1
+ip access-list extended vacl_b
+permit ip any-source 192.168.1.0 0.0.0.255
+deny ip any-source any-destination
+vacl ip access-group vacl_a in vlan 1
+vacl ip access-group vacl_b in vlan 2
+# 6.9.1
+configuration <cp-id>
+no configuration <cp-id>
+radius-auth-server <server-name>
+no radius-auth-server
+portal-server {ipv4 | ipv6} <name>
+no portal-server {ipv4 | ipv6}
+no aaa enable
+radius-server key <word>
+no radius-server key
+vlan-pool <1-255> <WORD>
+no vlan-pool <1-255>
+radius-server key 0 test
+aaa group server radius radius_aaa_1
+server 192.168.40.100
+ip address 192.168.40.50 255.255.255.0
+free-resource 1 destination ipv4 192.168.40.99/32
+vlan-pool 1 2-10
+nas-ipv4 192.168.40.50
+external portal-server server-name abc ipv4 192.168.40.99
+configuration 1
+name helix4
+radius-auth-server abc99
+redirect attribute nas-ip enable
+redirect attribute nas-ip name kk
+ac-name helix4
+redirect url-head http://192.168.40.99/a70.htm
+portal-server ipv4 abc
+portal enable configuration 1 vlan-pool 1
+# 6.9.2
+radius-server accounting host <A.B.C.D>
+no radius-server accounting host <A.B.C.D>
+no aaa-accounting
+no block
+switch 1(config)# aaa enable
+switch 1(config)# aaa-accounting enable
+switch 1(config)# radius-server accounting host 192.168.40.100
+aaa group server radius abc99
+Switch 1(config)#captive-portal
+Switch 1(config-cp)#enable
+radius accounting
+radius-acct-server abc99
+# 6.9.3
+free-resource destination ipv4 3.1.1.0/24
+# 6.9.4
+free mac < MACADD><MACMASK>
+no free mac < MACADD><MACMASK>
+free-mac 68-74-7f-29-76-04 ff-ff-ff-ff-ff-ff
+free-mac 00-03-0f-11-11-11 ff-ff-ff-ff-ff-ff
+# 6.9.5
+redirect attribute url-after-login enable
+redirect attribute url-after-login encode plain-text
+redirect attribute url-after-login name ad
+redirect attribute url-after-login value http://www.test.com
+# 6.9.6
+no http-redirect-filter (<1-32>|all)
+radius-server authentication host 192.168.1.252
+radius-server accounting host 192.168.1.252
+interface vlan 192
+ip address 192.16.1.254 255.255.255.0
+free-resource 1 destination ipv4 192.168.1.252/32
+nas-ipv4 192.168.1.254
+external portal-server server-name abc ipv4 192.168.1.253
+redirect url-head http://192.168.1.253/a70.htm
+http-redirect-filter 1 domain test.permit.com
+http-redirect-filter 1
+portal enable configuration 1
+# 6.9.7
+no fast-mac-auth
+radius-server authentication host 192.16.1.26
+radius-server accounting host 192.16.1.26
+ip address 192.16.1.50 255.255.255.0
+free-resource 1 destination ipv4 192.16.1.26/32
+nas-ipv4 192.168.1.50
+external portal-server server-name abc ipv4 172.16.1.26
+redirect url-head http://172.16.1.26/a70.htm
+# 6.9.8
+no portal-server-detect server-name <name>
+server-name <name> status
+portal-server-detect server-name abc interval 600 retry 2 action log permit-all
+radius-server escape enable
+radius-server escape detection-interval 120
+# 6.10.2
+mac-authentication-bypass enable
+no mac-authentication-bypass enable
+mac-authentication-bypass username-format
+mac-authentication-bypass guest-vlan <1-4094>
+no mac-authentication-bypass guest-vlan
+mac-authentication-bypass timeout reauth-period
+mac-authentication-bypass timeout offline-detect
+no mac-authentication-bypass timeout
+mac-authentication-bypass timeout quiet-period
+mac-authentication-bypass timeout stale-period
+mac-authentication-bypass timeout linkup-period
+authentication mab {radius|local} (none|)
+no authentication mab
+# 6.10.3
+mac-authentication-bypass username-format fixed username mabuser
+vlan 8-10
+interface vlan 9
+radius-server authentication host 192.168.61.10
+radius-server accounting host 192.168.61.10
+dot1x guest-vlan 8
+switchport hybrid native vlan 1
+switchport hybrid allowed vlan 1;8;10 untag
+mac-authentication-bypass enable guest-vlan 8
+switchport mode access
+# 6.11.2
+pppoe intermediate-agent
+no pppoe intermediate-agent
+pppoe intermediate-agent type tr-101
+circuit-id identifier-string <string> option
+no pppoe intermediate-agent type tr-101
+pppoe intermediate-agent type self-defined
+no pppoe intermediate-agent type
+pppoe intermediate-agent delimiter
+no pppoe intermediate-agent delimiter
+no pppoe intermediate-agent format
+pppoe intermediate-agent vendor-tag strip
+pppoe intermediate-agent trust
+no pppoe intermediate-agent trust
+pppoe intermediate-agent circuit-id <string>
+no pppoe intermediate-agent circuit-id
+pppoe intermediate-agent remote-id
+no pppoe intermediate-agent remote-id
+# 6.11.3
+pppoe intermediate-agent type tr-101 circuit-id access-node-id abcd
+pppoe intermediate-agent circuit-id aaaa
+pppoe intermediate-agent remote-id xyz
+pppoe intermediate-agent type tr-101 circuit-id identifier-string efgh option spv
+delimiter /
+pppoe intermediate-agent circuit-id bbbb
+# 6.12.1
+Set Int-Prio；
+dscp <dscp-list>| ip precedence ACL、CoS、VLAN ID、IPV4 Precedent、
+drop | transmit | set-internal-priority
+no policy
+no accounting
+no transmit
+intp-dscp <intp list> to <out-dscp>| intp-intp
+intp-dp | intp-dscp | intp-intp <color> |
+show mls qos aggregate-policy
+mls qos queue weight 1 1 2 2 4 4 8 8
+mls qos trust cos
+mls qos cos 5
+access-list 1 permit 192.168.1.0 0.0.0.255
+class-map c1
+match access-group 1
+policy-map p1
+class c1
+policy 10000 4000 exceed-action drop
+service-policy input p1
+QoS area
+set ip precedence 40
+mls qos trust dscp
+# 6.13.2
+match vlan <1-4096> redirect interface (ethernet|)
+no match vlan <1-4096> redirect
+port-redirect match vlan <1-4094> source-port interface
+no port-redirect match vlan <1-bn4094> source-port
+interface (ethernet|) IFNAME destination-port interface
+# 6.13.3
+access-list 1 permit host 192.168.1.111
+access-group 1 redirect to interface ethernet 1/0/6
+# 6.14.1
+Set cos/dscp
+# 6.14.2
+dscp <dscp-list> | ip precedence ACL、CoS、VLAN ID、IPv4 Precedence、
+# 6.14.3
+match ip dscp 0
+set cos 4
+in e 1/0/1
+service-policy output p1
+match ipv6 dscp 7
+service-policy output p1 vlan 10
+match ip dscp 1
+policy 1000 1000 4000 action
+mls qos map dscp-dscp green 1 to 10
+mls qos map dscp-dscp yellow 1 to 9
+mls qos egress green remark
+# 6.15.2
+vlan <vlan-list> | c-vlan <vlan-list> | cos
+# 6.15.3
+match vlan 1001
+class-map c2
+match vlan 2001
+class-map c3
+match vlan 3001
+set s-vid 1001
+class c2
+set s-vid 2001
+class c3
+set s-vid 3001
+set s-vid 1002
+set s-vid 2002
+set s-vid 3002
+# 7.1.2
+no spanning-tree
+spanning-tree mode {mstp | stp | rstp}
+no spanning-tree mode
+spanning-tree mst <instance-id> priority
+no spanning-tree mst <instance-id> priority
+spanning-tree priority <bridge-priority>
+no spanning-tree priority
+spanning-tree mst <instance-id> port-priority
+no spanning-tree mst <instance-id> port-priority
+spanning-tree mst <instance-id> rootguard
+no spanning-tree mst <instance-id> rootguard
+spanning-tree [mst <instance-id>] loopguard
+no spanning-tree [mst <instance-id>] loopguard
+no spanning-tree mst configuration
+name <name>
+revision-level <level>
+no revision-level
+spanning-tree forward-time <time>
+no spanning-tree forward-time
+no spanning-tree link-type
+spanning-tree portfast [bpdufilter | bpduguard]
+no spanning-tree portfast
+no spanning-tree cost
+no spanning-tree port-priority
+no spanning-tree rootguard
+no spanning-tree transmit-hold-count
+spanning-tree digest-snooping
+no spanning-tree digest-snooping
+spanning-tree tcflush {enable| disable| protect}
+no spanning-tree tcflush
+# 7.1.3
+vlan 30
+vlan 40
+vlan 50
+name mstp
+instance 3 vlan 20;30
+instance 4 vlan 40;50
+interface ethernet 1/0/1-7
+spanning-tree mst 3 priority 0
+spanning-tree mst 4 priority 0
+# 7.2.2
+router vrrp <vrid>
+no router vrrp <vrid>
+virtual-ip < ip >
+no virtual-ip
+interface {IFNAME | Vlan <ID>}
+no interface
+circuit-failover {IFNAME | Vlan <ID>}
+no circuit-failover
+# 7.2.3
+Interface vlan1 Interface vlan1
+virtual-ip 10.1.1.5
+ip address 10.1.1.7 255.255.255.0
+# 7.3.1
+SWITCH A SWITCH B SWITCH F
+SWITCH E SWITCH G
+SWITCH C SWITCH D SWITCH H
+# 7.3.2
+mrpp enable
+no mrpp enable
+node-mode {master | transit}
+hello-timer <timer>
+no hello-timer
+fail-timer <timer>
+no fail-timer
+mrpp ring <ring-id> primary-port
+no mrpp ring <ring-id> primary-port
+mrpp ring <ring-id> secondary-port
+no mrpp ring <ring-id> secondary-port
+# 7.3.3
+MRPP Ring 4000
+control-vlan 4000
+fail-timer 18
+hello-timer 5
+node-mode master
+mrpp ring 4000 primary-port
+mrpp ring 4000 secondary-port
+# 7.4.2
+ulpp group <integer>
+no ulpp group <integer>
+preemption delay <integer>
+no preemption delay
+protect vlan-reference-instance
+no protect vlan-reference-instance
+ulpp group <integer> master
+no ulpp group <integer> master
+ulpp group <integer> slave
+no ulpp group <integer> slave
+debug ulpp flush {send | receive} interface
+interface <name>
+debug ulpp flush content interface <name>
+no debug ulpp flush content interface
+# 7.4.3
+switchport interface ethernet 1/0/1; 1/0/2
+instance 1 vlan 10
+ulpp group 1
+protect vlan-reference-instance 1
+control vlan 10
+ulpp group 1 master
+ulpp group 1 slave
+ulpp flush enable mac
+ulpp flush enable arp
+ulpp control vlan 10
+switchport interface ethernet 1/0/2
+Vlan 1-100 Vlan 101-200
+instance 1 vlan 1-100
+instance 2 vlan 101-200
+preemption mode
+ulpp group 2
+protect vlan-reference-instance 2
+ulpp group 2 slave
+ulpp group 2 master
+# 7.5.2
+ulsm group <group-id>
+no ulsm group <group-id>
+ulsm group <group-id> {uplink | downlink}
+# 7.5.3
+ulsm group 1
+ulsm group 1 downlink
+ulsm group 1 uplink
+# 8.1.5
+show history all-users [detail]
+show tcp
+show tcp ipv6
+show udp
+show udp ipv6
+show telnet login
+# 8.4.2
+no cpu-rx-ratelimit protocol
+# 8.5.2
+ipv6 flowlabel <flowlabel-list> | vlan
+policy <bits_per_second>
+# 8.5.3
+copp-policy-map p1
+policy packets-per-second 10 normal-burst-packets
+access-list 1100 permit host-source-mac 00-00-11-22-33-44 any-destination-mac
+match access-group 1100
+# 8.6.2
+dcp disable
+# 8.6.3
+dcp enable
+dcp limit-rate 50
+dcp no-limit-ip 1.1.1.1
+show dcp limit-rate
+show cpu ip rate top10
+show dcp limited ip
+clear dcp speed limit rules
+debug dcp packet
+no debug dcp packet
+debug dcp event
+no debug dcp event
+# 8.7.1
+line printer subsystem 6
+network news subsystem 7
+clock daemon (note 2) 9
+NTP subsystem 12
+clock daemon (note 2) 15
+# 8.7.2
+info-center (logfile <1-4> | loghost <1-8>) output-enable
+no info-center (logfile <1-4> | loghost <1-8>) output-enable
+info-center (logfile <1-4> | loghost <1-8>) prefix (on|off)
+info-center (logfile <1-4> | loghost <1-8>) match level
+# 8.7.3
+info-center console output-enable
+info-center console prefix on
+info-center console match level debugging
+info-center monitor output-enable
+info-center monitor prefix off
+info-center monitor match level warnings exact
+info-center logbuffer output-enable
+info-center logbuffer prefix on
+info-center logbuffer match level debugging keyword DEVSM
+info-center trapbuffer output-enable
+info-center trapbuffer prefix on
+info-center trapbuffer match level warnings exact keyword DEVSM
+info-center loghost 1 output-enable member 1
+info-center loghost 1 prefix on member 1
+info-center loghost 1 match level debugging member 1
+info-center loghost 1 config 192.168.1.11 facility local0 member 1
+info-center loghost 1 output-enable
+info-center loghost 1 prefix on
+info-center loghost 1 match level debugging
+info-center loghost 1 config 192.168.1.11 facility local0
+info-center logfile 1 output-enable member 1
+info-center logfile 1 prefix on member 1
+info-center logfile 1 match level debugging member 1
+info-center logfile 1 config count 2000 flash file1.log member 1
+info-center logfile 1 output-enable
+info-center logfile 1 prefix on
+info-center logfile 1 match level debugging
+info-center logfile 1 config count 2000 flash file1.log
+info-center logbuffer record-cmd
+info-center clear logbuffer
+info-center clear trapbuffer
+info-center list all disk
+# 8.8.2
+monitor session <session> destination interface
+interface <interface-number>
+# 8.8.3
+monitor session 4 destination interface ethernet 1/0/1
+monitor session 4 source interface ethernet 1/0/7 rx Switch(config)#monitor
+access-list 120 rx
+# 8.9.2
+no monitor session <session> reflector-port
+# 8.9.3
+vlan 5 Switch(Config-Vlan5)#remote-span Switch(Config-Vlan5)#exit
+switchport mode trunk Switch(Config-If-Ethernet1/0/2)#exit
+monitor session 1 source interface ethernet1/0/1 rx Switch(config)#monitor
+interface ethernet 1/0/6-7 Switch(Config-If-Port-Range)#switchport mode trunk
+switchport mode trunk Switch(Config-If-Ethernet1/0/9)#exit
+switchport access vlan 5
+switchport mode trunk Switch(Config-If-Ethernet1/0/3)#exit
+exit Switch(config)#interface ethernet 1/0/9
+switchport access vlan 5 Switch(Config-If-Ethernet1/0/10)#exit
+# 8.10.2
+monitor session <session> destination tunnel
+# 8.10.3
+tunnel mode gre ip
+ip address 50.1.1.1 255.255.255.0
+tunnel source 10.1.1.1
+tunnel destination 40.1.1.1
+network 0.0.0.0/0 area 0
+monitor session 4 destination tunnel 1
+monitor session 4 source interface ethernet 1/0/1 both
+ip address 50.1.1.2 255.255.255.0
+tunnel source 40.1.1.1
+tunnel destination 10.1.1.1
+monitor session 1 destination interface ethernet 1/0/2
+monitor session 1 source interface ethernet 1/0/1 rx
+# 8.11.2
+no sflow agent-address
+no sflow rate [input | output]
+# 8.11.3
+SWITCH PC
+sflow agent-address 10.1.144.2
+sflow destination 192.168.1.200
+sflow priority 1
+in e1/0/1
+sflow rate input 10000
+sflow rate output 10000
+sflow counter-interval 20
+in e1/0/2
+sflow rate input 20000
+sflow rate output 20000
+sflow counter-interval 40
+# 9.1.2
+ntp enable
+ntp disable
+ntp server {<ip-address>|<ipv6-address>}
+no ntp server {<ip-address>|<ipv6-address>}
+clock timezone WORD {add | subtract} <0-23>
+no clock timezone WORD
+ntp access-group server <acl>
+no ntp access-group server <acl>
+ntp authenticate
+no ntp authenticate
+ntp authentication-key <key-id> md5 <value>
+no ntp authentication-key <key-id>
+ntp trusted-key <key-id>
+no ntp trusted-key <key-id>
+ntp broadcast client
+no ntp broadcast client
+ntp multicast client
+no ntp multicast client
+no ntp disable
+show ntp session [ <ip-address> | <ipv6-address> ]
+debug ntp authentication
+no debug ntp authentication
+debug ntp packets [send | receive]
+no debug ntp packets [send | receive]
+debug ntp adjust
+no debug ntp adjust
+debug ntp sync
+no debug ntp sync
+debug ntp events
+no debug ntp events
+# 9.1.3
+ip address 192.168.1.12 255.255.255.0
+ip address 192.168.2.12 255.255.255.0
+ntp server 192.168.1.11
+ntp server 192.168.2.11
+# 9.2.2
+sntp server 10.1.1.1
+SWITCH SWITCH
+# 9.3.2
+ip domain-lookup
+no ip domain-lookup
+dns-server {<ip-address> | <ipv6-address>}
+ip domain-list <WORD>
+no ip domain-list <WORD>
+ip dns server queue timeout <1-100>
+# 9.3.3
+dns-server 219.240.250.101
+dns-server 2001::1
+ping host www.sina.com.cn
+traceroute host www.sina.com.cn
+telnet host www.sina.com.cn
+ip dns server
+# 9.4.2
+clock summer-time <word> recurring <HH:MM>
+no clock summer-time
+# 9.4.3
+clock summer-time 2012 absolute 23:00 2012.4.1 00:00 2012.10.1
+clock summer-time time_travel recurring 23:00 first sat apr 00:00 last sun oct 120
+# 10.1.1
+MPLS Core LSR
+MPLS Edge LSR
+# 10.2.1
+LDP PDU
+Address List 0x0101
+IPv4 Transport Address 0x0401
+Configuration Sequence Number 0x0402
+IPv6 Transport Address 0x0403
+MPLS LSR
+MPLS LER
+LDP Session
+# 10.2.2
+router ldp
+no router ldp
+ldp {enable|disable}
+targeted-peer <ip-addr>
+no targeted-peer <ip-addr>
+no targeted-peer-Hello-interval
+ldp targeted-peer-Hello-interval
+no ldp targeted-peer-Hello-interval
+router-id <ip-addr>
+no router-id
+no multicast-Hellos
+clear ldp adjacency {<ip-addr>|*}
+# 10.2.3
+mpls enable
+ldp enable
+network 200.200.1.1/32 area 0
+network 202.200.1.0/24 area 0
+ip address 202.200.1.1 255.255.255.0
+ip address 202.200.2.1 255.255.255.0
+network 202.200.2.0/24 area 0
+network 200.200.1.2/32 area 0
+# 10.3.2
+ip vrf <vrf-name>
+route-target {import | export | both}
+ip vrf forwarding < vrf-name >
+ip address <ip-address> <mask>
+neighbor <ip-address> update-source
+address-family vpnv4 [unicast]
+neighbor <ip-address> remote-as
+address-family vpnv4 [unicast|]
+neighbor <ip-address> active
+no neighbor <ip-address> active
+router ospf [<process_id> [<vrf-nam>]]
+no router ospf [<process_id> [<vrf-nam>]]
+address-family ipv4 vrf <vrf-name>
+no address-family ipv4 vrf <vrf-name>
+# 10.3.3
+MPLS backbone
+router bgp 65001
+neighbor 10.1.1.2 remote-as 100
+redistribute connect
+ip vrf vpna
+rd 100:1
+route-target both 100:1
+rd 100:2
+route-target both 100:2
+ip vrf forwarding vpna
+ip address 10.2.1.2 255.255.255.0
+ip address 172.1.1.1 255.255.255.255
+ospf router-id 172.1.1.1
+redistribute connected
+neighbor 172.2.2.2 remote-as 100
+neighbor 172.2.2.2 update-source 172.1.1.1
+address-family vpnv4
+neighbor 172.2.2.2 activate
+address-family ipv4 vrf vpna
+neighbor 10.1.1.1 remote-as 65001
+neighbor 10.2.1.1 remote-as 65002
+ip address 172.3.3.3 255.255.255.255
+ip address 200.1.1.2 255.255.255.0
+ospf router-id 172.3.3.3
+ip address 10.3.1.2 255.255.255.0
+ip address 10.4.1.2 255.255.255.0
+ip address 172.2.2.2 255.255.255.255
+ip address 200.1.1.1 255.255.255.0
+ospf router-id 172.2.2.2
+neighbor 172.1.1.1 remote-as 100
+neighbor 172.1.1.1 update-source 172.2.2.2
+neighbor 172.1.1.1 activate
+neighbor 10.3.1.1 remote-as 65003
+neighbor 10.4.1.1 remote-as 65004
+router ospf 1 vpna
+router ospf 1 vpnb
+redistribute ospf
+network 0.0.0.0/0
+ip route vrf vpna 192.168.2.1/24 10.1.1.2
+ip route vrf vpna 192.168.1.1/24 10.1.1.2
+ip route vrf vpnb 192.168.2.1/24 10.1.1.2
+# 10.4.1
+MPLS Domain CE1
+match any route in the VRF
+import a:a
+import i:i import i:i
+import b:b Internet PE
+import b:b Internet import a:a
+# 10.4.3
+access-list 1 deny 100.100.1.0 0.0.0.255
+access-list 1 deny 100.200.1.0 0.0.0.255
+access-list 1 permit any-source
+access-list 2 permit 10.1.1.0 0.0.0.255
+access-list 2 permit 10.1.2.0 0.0.0.255
+access-list 2 deny any-source
+ip address 100.200.1.2 255.255.255.0
+ip address 10.1.2.2 255.255.255.0
+network 120.1.1.0/24
+network 120.1.2.0/24
+network 10.1.2.0/24
+neighbor 100.100.1.1 remote-as 100
+neighbor 100.100.1.1 distribute-list 2 out
+neighbor 192.168.102.1 default-originate
+neighbor 192.168.102.1 distribute-list 1 out
+ip route 100.100.1.1 255.255.255.0 100.200.1.1
+ip route 0.0.0.0/0 100.200.1.1
+access-list 100 deny ip 10.1.2.0 0.0.0.255 any-destination
+access-list 100 deny ip 10.1.3.0 0.0.0.255 any-destination
+access-list 100 deny ip anysource 200.200.1.0 0.0.0.255
+access-list 100 deny ip anysource 202.200.0.0 0.0.255.255
+ip address 100.100.1.1 255.255.255.0
+interface Loopback1
+neighbor 100.200.1.2 remote-as 60102
+neighbor 202.200.3.2 remote-as 100
+neighbor 202.200.3.2 next-hop-self
+no neighbor 192.168.102.2 send-community extended
+ip route 100.200.1.2 255.255.255.0 100.100.1.2
+ip address 202.200.3.1 255.255.255.0
+network 202.200.3.0/24 area 0
+no neighbor 192.168.101.2 send-community extended
+network 10.1.3.0/24
+ip address 202.200.3.2 255.255.255.0
+network 202.200.3.0 0.0.0.255 area 0
+neighbor 202.200.2.2 remote-as 100
+neighbor 202.200.2.2 default-originate
+ip address 192.168.0.2 255.255.255.0
+ip address 11.11.11.11 255.255.255.255
+ip route 0.0.0.0/0 192.168.0.1
+network 192.168.0.0/24
+ip address 120.1.1.2 255.255.255.0
+ip address 120.1.3.1 255.255.255.0
+interface Vlan4
+network 1.1.1.1/32 area 0
+network 120.1.2.0/24 area 0
+network 120.1.3.0/24 area 0
+neighbor 2.2.2.2 update-source 1.1.1.1
+neighbor 2.2.2.2 activate
+neighbor 10.1.1.1 remote-as 60101
+no neighbor 10.1.1.1 send-community extended
+ip route 120.1.1.0/24 vlan 2 120.1.1.1
+ip address 120.1.2.2 255.255.255.0
+ip address 120.1.4.1 255.255.255.0
+ip address 120.1.4.2 255.255.255.0
+ip address 120.1.5.1 255.255.255.0
+ip vrf forwarding VPNA fallback global
+ip address 120.1.7.2 255.255.255.0
+network 2.2.2.2/32 area 0
+network 120.1.4.0/24 area 0
+network 120.1.5.0/24 area 0
+neighbor 1.1.1.1 update-source 2.2.2.2
+neighbor 1.1.1.1 activate
+network 120.1.7.0/24
+neighbor 10.1.2.1 remote-as 60102
+no neighbor 10.2.1.1 send-community extended
+ip route 120.1.7.0/24 vlan 4 120.1.7.1
+ip address 120.1.5.2 255.255.255.0
+ip address 120.1.3.2 255.255.255.0
+ip address 180.1.6.1 255.255.255.0
+default-information originate
+network 120.1.1.0 mask 255.255.255.0
+network 120.1.7.0 mask 255.255.255.0
+neighbor 180.1.6.2 remote-as 200
+ip route 0.0.0.0/0 180.1.6.2
+ip address 192.168.1.3 255.255.255.0
+ip address 22.22.22.22 255.255.255.255
+ip route 0.0.0.0/0 192.168.1.4
+neighbor 10.1.2.2 remote-as 100
+network 192.168.1.0/24
+ip address 180.1.5.2 255.255.255.0
+ip address 180.1.6.2 255.255.255.0
+neighbor 180.1.6.1 remote-as 100
+# 11.1.1
+VSF SM
+Vlan 3000/192.168.1.1 Vlan 3000/192.168.1.2
+# 11.1.2
+vsf member <member-id>
+no vsf member <member-id>
+vsf priority <priority>
+no vsf priority
+vsf port-group <port-number>
+no vsf port-group <port-number>
+vsf port-group interface Ethernet
+no vsf port-group interface Ethernet
+switch convert mode ( stand-alone | vsf )
+vsf non-wait port-inactive
+no vsf non-wait port-inactive
+port-group <port-group id>
+no Port-group <port-group id>
+lacp timeout <long | short>
+vlan <vlan-id>
+no vlan <vlan-id>
+switchport interface ethernet <port-num>
+vsf mad ip address <ip-addr> <ip-mask>
+member <member-id>
+no vsf mad ip address <ip-addr> <ip-mask>
+# 11.1.3
+vsf member 1
+vsf port-group 1
+vsf port-group interface ethernet 1/1
+vsf port-group 2
+vsf port-group interface ethernet 1/2
+switch convert mode vsf
+vsf member 2
+vsf priority 32
+vsf port-group interface ethernet 2/1
+vsf port-group interface ethernet 2/2
+VSF 1
+VSF 2
+vsf domain 1
+port-group 1
+interface ethernet 1/1/1
+interface ethernet 1/1/2
+interface ethernet 2/1/1
+interface ethernet 2/1/2
+vsf mad lacp enable
+vsf domain 2
+vlan 3000
+switchport access vlan 3000
+interface vlan 3000
+vsf mad bfd enable
+vsf mad ip add 192.168.1.1 255.255.255.0 member 2
+vsf mad ip add 192.168.1.2 255.255.255.0 member 1
+# 12.1.2
+openflow vlan <1-4094>
+no openflow vlan
+openflow enable
+no openflow enable
+openflow packet rate limit <1-800>
+# 12.1.3
+interface ethernet
+switchport access vlan 100
+interface ethernet0
+openflow mode
+openflow tcp 100.1.1.2 6633
+openflow vlan 10
+openflow-connnect slot 2 vlan 10
+# 12.2.1
+openflow tcp 6.6.6.6 6633
+import pox.openflow.libopenflow_01 as of
+# 13.1.2
+power inline enable
+no power inline enable
+power inline max <max-wattage>
+no power inline max
+power inline police enable
+no power inline police enable
+power inline legacy enable
+no power inline legacy enable
+no power inline power-up mode
+# 13.1.3
+power inline max 370
+power inline priority critical
+power inline max 9000
+# 14.1.2
+service dhcpv6
+no service dhcpv6
+ipv6 dhcp pool <poolname>
+no ipv6 dhcp pool <poolname>
+network-address <ipv6-pool-start-address>
+dns-server <ipv6-address>
+no dns-server <ipv6-address>
+domain-name <domain-name>
+no domain-name <domain-name>
+excluded-address <ipv6-address>
+no excluded-address <ipv6-address>
+lifetime {<valid-time> | infinity}
+no lifetime
+ipv6 dhcp server <poolname>
+no ipv6 dhcp server <poolname>
+# 14.1.3
+ipv6 dhcp relay destination
+# 14.1.4
+ipv6 local pool <poolname>
+no ipv6 local pool <poolname>
+prefix-delegation pool <poolname>
+no prefix-delegation pool <poolname>
+no prefix-delegation
+# 14.1.5
+ipv6 dhcp client pd <prefix-name>
+no ipv6 dhcp client pd
+# 14.1.6
+ipv6 dhcp pool EastDormPool
+network-address 2001:da8:100:1::1 2001:da8:100:1::100
+excluded-address 2001:da8:100:1::1
+dns-server 2001:da8::20
+dns-server 2001:da8::21
+domain-name dhcpv6.com
+lifetime 1000 600
+ipv6 address 2001:da8:1:1::1/64
+ipv6 address 2001:da8:10:1::1/64
+ipv6 dhcp server EastDormPool preference 80
+ipv6 address 2001:da8:1:1::2/64
+ipv6 address 2001:da8:10:1::2/64
+ipv6 address 2001:da8:100:1::1/64
+ipv6 nd managed-config-flag
+ipv6 dhcp relay destination 2001:da8:10:1::1
+ipv6 address 2001:da8:1100::1/64
+ipv6 local pool client-prefix-pool 2001:da8:1800::/40 48
+ipv6 dhcp pool dhcp-pool
+prefix-delegation pool client-prefix-pool 1800 600
+ipv6 dhcp server dhcp-pool
+ipv6 dhcp client pd prefix-from-provider
+ipv6 address prefix-from-provider 0:0:0:1::1/64
+ipv6 dhcp pool foo
+dns-server 2001:4::1
+domain-name www.ipv6.org
+ipv6 dhcp server foo
+# 14.2.2
+ipv6 dhcp snooping remote-id option
+no ipv6 dhcp snooping remote-id option
+ipv6 dhcp snooping subscriber-id option
+no ipv6 dhcp snooping subscriber-id option
+ipv6 dhcp snooping subscriber-id select (sp|sv|pv|spv)
+delimiter WORD (delimiter WORD |)
+no ipv6 dhcp snooping subscriber-id select delimiter
+ipv6 dhcp relay subscriber-id select (sp|sv|pv|spv)
+no ipv6 dhcp relay subscriber-id select delimiter
+ipv6 dhcp relay remote-id <remote-id>
+no ipv6 dhcp relay remote-id
+ipv6 dhcp use class
+no ipv6 dhcp use class
+ipv6 dhcp server select relay-forw
+no ipv6 dhcp server select relay-forw
+# 14.2.3
+Interface E1/0/1
+Interface E1/0/2 Interface E1/0/3 Interface E1/0/4
+int e 1/0/1
+ipv6 dhcp snooping trust
+ipv6 address 2001:da8:100:1::1
+switchport access vlan 1
+ipv6 dhcp server remote-id option
+ipv6 dhcp server subscriber-id option
+network-address 2001:da8:100:1::2
+excluded-address 2001:da8:100:1::2
+ipv6 dhcp class CLASS1
+remote-id 00-03-0f-00-00-01 subscriber-id
+ipv6 dhcp class CLASS2
+ipv6 dhcp class CLASS3
+class CLASS1
+address range 2001:da8:100:1::3
+class CLASS2
+address range 2001:da8:100:1::31
+class CLASS3
+address range 2001:da8:100:1::61
+ipv6 address 2001:da8:100:1::2/64
+ipv6 dhcp server EastDormPool
+ipv6 dhcp relay remote-id option
+ipv6 dhcp relay subscriber-id option
+int vlan 10
+ipv6 address 2001:da8:1:::2/64
+# 14.3.2
+ipv6 nd-security updateprotect
+no ipv6 nd-security updateprotect
+ipv6 nd-security learnprotect
+no ipv6 nd-security learnprotect
+# 14.4.2
+IPv6 router rip
+neighbor <IPv6-address>
+IPv6 rip split-horizon [poisoned]
+timers basic <update> <invalid>
+no timers basic
+clear IPv6 rip route
+ipv6 rip aggregate-address X:X::X:X/M
+show ipv6 rip aggregate
+redistribute ospf [<process-tag>]
+no redistribute ospf [<process-tag>]
+show ipv6 rip redistribute
+debug ipv6 rip redistribute message
+no debug ipv6 rip redistribute route
+# 14.4.3
+router IPv6 rip
+IPv6 address 2000:1:1::1/64
+IPv6 address 2001:1:1::1/64
+passive-interface Vlan1
+IPv6 address 2001:1:1::2/64
+IPv6 address 2000:1:1::2/64
+ipv6 rip agg 2001:1::20:0/110
+# 14.5.2
+passive-interface<ifname>
+IPv6 ospf hello-interval <time>
+IPv6 ospf dead-interval <time>
+IPv6 ospf transit-delay <time>
+IPv6 ospf retransmit <time>
+ric<value>] [metric-type {1|2}] [route-m
+show ipv6 ospf [<process-id>] redistribute
+debug ipv6 ospf redistribute message send
+no debug ipv6 ospf redistribute message
+debug ipv6 ospf redistribute route receive
+no debug ipv6 ospf redistribute route
+area <id> default-cost <cost>
+no area <id> default-cost
+no area <id> virtual-link A.B.C.D [|INTERVAL]
+no IPv6 ospf priority [instance-id <id>]
+# 14.5.3
+router IPv6 ospf
+router-id 192.168.2.1
+IPv6 address 2010:1:1::1/64
+IPv6 router ospf area 0
+IPv6 address 2100:1:1::1/64
+router-id 192.168.2.2
+IPv6 address 2010:1:1::2/64
+IPv6 address 2020:1:1::1/64
+IPv6 router ospf area 1
+router-id 192.168.2.3
+IPv6 address 2020:1:1::2/64
+router-id 192.168.2.4
+IPv6 address 2030:1:1::2/64
+router-id 192.168.2.5
+IPv6 address 2100:1:1::2/64
+IPv6 address 2030:1:1::1/64
+# 14.6.2
+neighbor <X:X::X:X> activate
+no neighbor <X:X::X:X> activate
+debug ipv6 bgp redistribute message
+no debug ipv6 bgp redistribute route
+# 14.6.3
+bgp router-id 1.1.1.1
+neighbor 2001::2 remote-as 200
+address-family IPv6 unicast
+neighbor 2001::2 activate
+bgp router-id 2.2.2.2
+neighbor 2001::1 remote-as 100
+neighbor 2002::3 remote-as 200
+neighbor 2003::4 remote-as 200
+neighbor 2001::1 activate
+neighbor 2002::3 activate
+neighbor 2003::4 activate
+neighbor 2002::2 remote-as 200
+neighbor 2002::2 activate
+neighbor 2003::3 remote-as 200
+neighbor 2003::3 activate
+# 14.7.3
+ipv6 route 2004:1:2:3::/64 null0 50
+# 14.8.1
+ipv6 mroute <X:X::X:X> <X:X::X:X>
+ipv6 pim state-refresh
+ipv6 pim scope-border <500-599> |
+no ipv6 pim scope-border
+ipv6 pim multicast-routing
+ipv6 address 2000:10:1:1::1/64
+ipv6 pim dense-mode
+ipv6 address 2000:12:1:1::1/64
+ipv6 address 2000:12:1:1::2/64
+ipv6 address 2000:20:1:1::1/64
+# 14.8.2
+ipv6 pim sparse-mode [passive]
+ipv6 pim neighbor-filter
+no ipv6 pim neighbor-filter
+ipv6 pim rp-address <rp-address>
+no ipv6 pim rp-address <rp-address>
+ipv6 multicast unresolved-cache
+ipv6 pim sparse-mode
+ipv6 address 2000:13:1:1::1/64
+ipv6 address2000:24:1:1::2/64
+ipv6 pim rp-candidate vlan2
+ipv6 address 2000:34:1:1::3/64
+ipv6 address 2000:13:1:1::3/64
+ipv6 address 2000:30:1:1::1/64
+ipv6 pim bsr-candidate vlan2 30 10
+ipv6 address 2000:34:1:1::4/64
+ipv6 address 2000:24:1:1::4/64
+ipv6 address 2000:40:1:1::1/64
+# 14.8.3
+ipv6 pim anycast-rp self-rp-address A:B::C:D
+no ipv6 pim anycast-rp self-rp-address
+ipv6 address 2006::1/128
+ipv6 pim rp-candidate loopback1
+ipv6 pim bsr-candidate vlan 1
+ipv6 pim anycast-rp
+ipv6 pim anycast-rp self-rp-address 2003::1
+ipv6 pim anycast-rp 2006::1 2004::2
+ipv6 pim anycast-rp self-rp-address 2004::2
+ipv6 pim anycast-rp 2006::1 2003::1
+# 14.8.4
+no ipv6 pim ssm
+ipv6 access-list 500 permit ff1e::1/64
+ip multicast ssm range 500
+# 14.8.5
+ipv6 access-list <8000-8099>
+ipv6 access-list <9000-10099> {deny|permit}
+ipv6 multicast destination-control
+ipv6 access-list 8000 permit any-source ff1e::1
+ipv6 access-list 8001 permit any any
+ipv6 multicast source-control
+interface Ethernet1/0/4
+ipv6 multicast source-control access-group 8000
+interface Ethernet1/0/25
+ipv6 multicast source-control access-group 8001
+ipv6 mld snooping
+ipv6 mld snooping vlan 2
+ipv6 access-list 9000 deny any ff1e::1/64
+ipv6 access-list 9000 permit any any
+ipv6 multicast destination-control fe80::203:fff:fe01:228a/64 access-group 9000
+ipv6 multicast policy 2008::1/128 ff1e::1/128 cos 4
+# 14.8.6
+ipv6 mld join-group <address>
+no ipv6 mld join-group <address>
+ipv6 mld join-group <address> mode
+no ipv6 mld join-group <X:X::X:X>
+source <.X:X::X:X>
+ipv6 mld static-group <group_address>
+no ipv6 mld static-group
+no ipv6 mld query-max-response-time
+no ipv6 pim dense-mode | no ipv6 pim
+ipv6 pim rp-address 3FFE::1
+ipv6 address 3FFE::1/64
+ipv6 address 3FFE::2/64
+ipv6 address 3FFA::1/64
+ipv6 mld query-timeout 150
+# 14.8.7
+no ipv6 mld snooping vlan <vlan-id>
+no ipv6 mld snooping vlan <vlan-id> mrpt
+query-interval <value>
+interface [ethernet | port-channel]
+static-group <X:X::X:X> [source <X:X::X:X>]
+ipv6 mld snooping vlan 100
+ipv6 mld snooping vlan 100 mrouter-port interface ethernet 1/0/1
+ipv6 mld snooping vlan 60
+ipv6 mld snooping vlan 60 l2-general-querier
+ipv6 mld snooping vlan 100 mrouter interface ethernet 1/0/1
+# 14.9.2
+ipv6 security-ra enable
+no ipv6 security-ra enable
+debug ipv6 security-ra
+no debug ipv6 security-ra
+# 14.10.2
+no savi max-dad-prepare-delay
+no savi ipv6 check source
+# 14.10.3
+savi enable
+savi ipv6 dhcp-slaac enable
+savi check binding probe mode
+ipv6 nd snooping trust
+interface ethernet1/0/12-20
+savi ipv6 check source ip-address mac-address
+savi ipv6 binding num 4
+# 14.11.2
+router ipv6 vrrp <vrid>
+no router ipv6 vrrp <vrid>
+no virtual-ipv6 interface
+circuit-failover {vlan <ID>| IFNAME}
+# 14.11.3
+router ipv6 vrrp 1
+virtual-ipv6 fe80::2 interface vlan 1
+priority 150
+router ipv6 vrrp 2
+virtual-ipv6 fe80::3 interface vlan 1

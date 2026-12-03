@@ -1,0 +1,348 @@
+# 第 6 章命令索引（310 条）
+# 自动抽取，仅供检索；命令与参数以手册原文为准。
+
+# 6.1.2
+no access-list <num>
+mac-ip-access-list extended <name>
+no mac-ip-access-list extended <name>
+no ipv6 access-list <num>
+ipv6 access-list extended <name>
+no ipv6 access-list extended <name>
+to <end_time>
+absolute start <start_time>
+clear access-group (in | out) statistic
+# 6.1.3
+access-list 110 deny tcp 10.0.0.0 0.0.0.255 any-destination d-port 21
+firewall enable
+ip access-group 110 in
+show firewall
+Firewall Status: Enable.
+show access-lists
+access-list 110(used 1 time(s)) 1 rule(s)
+show access-group interface ethernet 1/0/10
+interface name:Ethernet1/0/10
+IP Ingress access-list used is 110, traffic-statistics Disable.
+access-list 1100 deny 00-12-11-23-00-00 00-00-00-00-ff-ff any-destination-mac
+access-list 1100 deny 00-12-11-23-00-00 00-00-00-00-ff-ff any tagged-802
+mac access-group 1100 in
+access-list 1100(used 1 time(s))
+access-list 1100 deny 00-12-11-23-00-00 00-00-00-00-ff-ff
+MAC Ingress access-list used is 1100,traffic-statistics Disable.
+access-list 3110 deny 00-12-11-23-00-00 00-00-00-00-ff-ff any-destination-mac
+access-list 3110 deny any-source-mac 00-12-11-23-00-00 00-00-00-00-ff-ff icmp
+mac-ip access-group 3110 in
+access-list 3110(used 1 time(s))
+access-list 3110 deny 00-12-11-23-00-00 00-00-00-00-ff-ff
+interface name: Ethernet1/0/10
+MAC-IP Ingress access-list used is 3110, traffic-statistics Disable.
+ipv6 access-list 600 permit 2003:1:1:1:66::0/80 any-destination
+ipv6 access-list 600 deny 2003:1:1:1::0/64 any-destination
+ipv6 access-group 600 in
+show ipv6 access-lists
+Ipv6 access-list 600(used 1 time(s))
+ipv6 access-list 600 deny 2003:1:1:1::0/64 any-source
+ipv6 access-list 600 permit 2003:1:1:1:66::0/80 any-source
+IPv6 Ingress access-list used is 600, traffic-statistics Disable.
+switchport interface ethernet 1/0/1;2;5;7
+access-list 1 deny host-source 192.168.0.1
+interface ethernet1/0/1;2;5;7
+ip access-group 1 in
+show access-group interface vlan 100
+# 6.2.2
+no dot1x port-control
+no dot1x port-method
+dot1x max-user macbased <number>
+no dot1x max-user macbased
+dot1x macfilter enable
+no dot1x macfilter enable
+no dot1x accept-mac <mac-address>
+dot1x eapor enable
+no dot1x eapor enable
+dot1x timeout tx-period <seconds>
+no dot1x timeout tx-period
+# 6.2.3
+radius-server authentication host 10.1.1.3
+radius-server accounting host 10.1.1.3
+radius-server key test
+aaa enable
+aaa-accounting enable
+dot1x enable
+switch-port mode access
+dot1x port-method portbased
+dot1x port-control auto
+dot1x guest-vlan 100
+ipv6 address 2004:1:2:3::2/64
+radius-server authentication host 2004:1:2:3::3
+radius-server accounting host 2004:1:2:3::3
+# 6.3.2
+switchport mac-address dynamic
+maximum <value>
+no switchport mac-address dynamic
+switchport arp dynamic maximum
+no switchport arp dynamic maximum
+switchport nd dynamic maximum
+no switchport nd dynamic maximum
+no vlan mac-address dynamic maximum
+ip arp dynamic maximum <value>
+no ip arp dynamic maximum
+mac-address query timeout <seconds>
+no switchport mac-address violation
+show arp-dynamic count
+show nd-dynamic count
+debug switchport mac count
+no debug switchport mac count
+debug switchport arp count
+no debug switchport arp count
+no debug vlan mac count
+debug ip arp count
+no debug ip arp count
+debug ipv6 nd count
+no debug ipv6 nd count
+# 6.3.3
+switchport mac-address dynamic maximum 20
+switchport arp dynamic maximum 20
+switchport nd dynamic maximum 10
+vlan mac-address dynamic maximum 30
+# 6.4.2
+am enable
+no am enable
+am port
+no am port
+am ip-pool <ip-address> <num>
+no am ip-pool <ip-address> <num>
+am mac-ip-pool <mac-address>
+no am mac-ip-pool <mac-address>
+no am all [ip-pool|mac-ip-pool]
+show am [interface <interface-name>]
+# 6.4.3
+am ip-pool 10.10.10.1 10
+# 6.5.2
+tacacs-server authentication host
+# 6.5.3
+tacacs-server authentication host 10.1.1.3
+tacacs-server key test
+authentication line vty login tacacs
+# 6.6.2
+radius-server authentication host
+radius-server accounting host
+radius-server accounting-interim-update
+# 6.7.2
+ip http secure-server
+no ip http secure-server
+no ip http secure-ciphersuite
+debug ssl
+no debug ssl
+# 6.7.3
+ip http secure-port 1025
+ip http secure-ciphersuite rc4-128-sha
+# 6.8.2
+vacl mac access-group {<700-1199> | WORD}
+vacl ipv6 access-group (<500-699> | WORD)
+# 6.8.3
+time-range t1
+periodic weekdays 9:00:00 to 12:00:00
+periodic weekdays 13:00:00 to 18:00:00
+ip access-list extended vacl_a
+permit ip any-source 192.168.0.0 0.0.0.255 time-range t1
+deny ip any-source any-destination time-range t1
+ip access-list extended vacl_b
+permit ip any-source 192.168.1.0 0.0.0.255
+deny ip any-source any-destination
+vacl ip access-group vacl_a in vlan 1
+vacl ip access-group vacl_b in vlan 2
+# 6.9.1
+configuration <cp-id>
+no configuration <cp-id>
+radius-auth-server <server-name>
+no radius-auth-server
+portal-server {ipv4 | ipv6} <name>
+no portal-server {ipv4 | ipv6}
+no aaa enable
+radius-server key <word>
+no radius-server key
+vlan-pool <1-255> <WORD>
+no vlan-pool <1-255>
+radius-server key 0 test
+aaa group server radius radius_aaa_1
+server 192.168.40.100
+ip address 192.168.40.50 255.255.255.0
+free-resource 1 destination ipv4 192.168.40.99/32
+vlan-pool 1 2-10
+nas-ipv4 192.168.40.50
+external portal-server server-name abc ipv4 192.168.40.99
+configuration 1
+name helix4
+radius-auth-server abc99
+redirect attribute nas-ip enable
+redirect attribute nas-ip name kk
+ac-name helix4
+redirect url-head http://192.168.40.99/a70.htm
+portal-server ipv4 abc
+portal enable configuration 1 vlan-pool 1
+# 6.9.2
+radius-server accounting host <A.B.C.D>
+no radius-server accounting host <A.B.C.D>
+no aaa-accounting
+no block
+switch 1(config)# aaa enable
+switch 1(config)# aaa-accounting enable
+switch 1(config)# radius-server accounting host 192.168.40.100
+aaa group server radius abc99
+Switch 1(config)#captive-portal
+Switch 1(config-cp)#enable
+radius accounting
+radius-acct-server abc99
+# 6.9.3
+free-resource destination ipv4 3.1.1.0/24
+# 6.9.4
+free mac < MACADD><MACMASK>
+no free mac < MACADD><MACMASK>
+free-mac 68-74-7f-29-76-04 ff-ff-ff-ff-ff-ff
+free-mac 00-03-0f-11-11-11 ff-ff-ff-ff-ff-ff
+# 6.9.5
+redirect attribute url-after-login enable
+redirect attribute url-after-login encode plain-text
+redirect attribute url-after-login name ad
+redirect attribute url-after-login value http://www.test.com
+# 6.9.6
+no http-redirect-filter (<1-32>|all)
+radius-server authentication host 192.168.1.252
+radius-server accounting host 192.168.1.252
+interface vlan 192
+ip address 192.16.1.254 255.255.255.0
+free-resource 1 destination ipv4 192.168.1.252/32
+nas-ipv4 192.168.1.254
+external portal-server server-name abc ipv4 192.168.1.253
+redirect url-head http://192.168.1.253/a70.htm
+http-redirect-filter 1 domain test.permit.com
+http-redirect-filter 1
+portal enable configuration 1
+# 6.9.7
+no fast-mac-auth
+radius-server authentication host 192.16.1.26
+radius-server accounting host 192.16.1.26
+ip address 192.16.1.50 255.255.255.0
+free-resource 1 destination ipv4 192.16.1.26/32
+nas-ipv4 192.168.1.50
+external portal-server server-name abc ipv4 172.16.1.26
+redirect url-head http://172.16.1.26/a70.htm
+# 6.9.8
+no portal-server-detect server-name <name>
+server-name <name> status
+portal-server-detect server-name abc interval 600 retry 2 action log permit-all
+radius-server escape enable
+radius-server escape detection-interval 120
+# 6.10.2
+mac-authentication-bypass enable
+no mac-authentication-bypass enable
+mac-authentication-bypass username-format
+mac-authentication-bypass guest-vlan <1-4094>
+no mac-authentication-bypass guest-vlan
+mac-authentication-bypass timeout reauth-period
+mac-authentication-bypass timeout offline-detect
+no mac-authentication-bypass timeout
+mac-authentication-bypass timeout quiet-period
+mac-authentication-bypass timeout stale-period
+mac-authentication-bypass timeout linkup-period
+authentication mab {radius|local} (none|)
+no authentication mab
+# 6.10.3
+mac-authentication-bypass username-format fixed username mabuser
+vlan 8-10
+interface vlan 9
+radius-server authentication host 192.168.61.10
+radius-server accounting host 192.168.61.10
+dot1x guest-vlan 8
+switchport hybrid native vlan 1
+switchport hybrid allowed vlan 1;8;10 untag
+mac-authentication-bypass enable guest-vlan 8
+switchport mode access
+# 6.11.2
+pppoe intermediate-agent
+no pppoe intermediate-agent
+pppoe intermediate-agent type tr-101
+circuit-id identifier-string <string> option
+no pppoe intermediate-agent type tr-101
+pppoe intermediate-agent type self-defined
+no pppoe intermediate-agent type
+pppoe intermediate-agent delimiter
+no pppoe intermediate-agent delimiter
+no pppoe intermediate-agent format
+pppoe intermediate-agent vendor-tag strip
+pppoe intermediate-agent trust
+no pppoe intermediate-agent trust
+pppoe intermediate-agent circuit-id <string>
+no pppoe intermediate-agent circuit-id
+pppoe intermediate-agent remote-id
+no pppoe intermediate-agent remote-id
+# 6.11.3
+pppoe intermediate-agent type tr-101 circuit-id access-node-id abcd
+pppoe intermediate-agent circuit-id aaaa
+pppoe intermediate-agent remote-id xyz
+pppoe intermediate-agent type tr-101 circuit-id identifier-string efgh option spv
+delimiter /
+pppoe intermediate-agent circuit-id bbbb
+# 6.12.1
+Set Int-Prio；
+dscp <dscp-list>| ip precedence ACL、CoS、VLAN ID、IPV4 Precedent、
+drop | transmit | set-internal-priority
+no policy
+no accounting
+no transmit
+intp-dscp <intp list> to <out-dscp>| intp-intp
+intp-dp | intp-dscp | intp-intp <color> |
+show mls qos aggregate-policy
+mls qos queue weight 1 1 2 2 4 4 8 8
+mls qos trust cos
+mls qos cos 5
+access-list 1 permit 192.168.1.0 0.0.0.255
+class-map c1
+match access-group 1
+policy-map p1
+class c1
+policy 10000 4000 exceed-action drop
+service-policy input p1
+QoS area
+set ip precedence 40
+mls qos trust dscp
+# 6.13.2
+match vlan <1-4096> redirect interface (ethernet|)
+no match vlan <1-4096> redirect
+port-redirect match vlan <1-4094> source-port interface
+no port-redirect match vlan <1-bn4094> source-port
+interface (ethernet|) IFNAME destination-port interface
+# 6.13.3
+access-list 1 permit host 192.168.1.111
+access-group 1 redirect to interface ethernet 1/0/6
+# 6.14.1
+Set cos/dscp
+# 6.14.2
+dscp <dscp-list> | ip precedence ACL、CoS、VLAN ID、IPv4 Precedence、
+# 6.14.3
+match ip dscp 0
+set cos 4
+in e 1/0/1
+service-policy output p1
+match ipv6 dscp 7
+service-policy output p1 vlan 10
+match ip dscp 1
+policy 1000 1000 4000 action
+mls qos map dscp-dscp green 1 to 10
+mls qos map dscp-dscp yellow 1 to 9
+mls qos egress green remark
+# 6.15.2
+vlan <vlan-list> | c-vlan <vlan-list> | cos
+# 6.15.3
+match vlan 1001
+class-map c2
+match vlan 2001
+class-map c3
+match vlan 3001
+set s-vid 1001
+class c2
+set s-vid 2001
+class c3
+set s-vid 3001
+set s-vid 1002
+set s-vid 2002
+set s-vid 3002

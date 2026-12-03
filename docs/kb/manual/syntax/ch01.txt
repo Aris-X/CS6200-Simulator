@@ -1,0 +1,108 @@
+# 第 1 章命令索引（94 条）
+# 自动抽取，仅供检索；命令与参数以手册原文为准。
+
+# 1.1.1
+interface vlan 1
+ip address 10.1.128.251 255.255.255.0
+no shutdown
+telnet-server enable
+username test privilege 15 password 0 test
+authentication line vty login local
+ip http server
+username admin privilege 15 password 0 admin
+authentication line web login local
+# 1.1.2
+cmdtxt <variable> {enum1 | … | enumN} [option1 | … | optionN]
+snmp-server community ro <string>
+snmp-server community rw <string>
+# 1.2.1
+enable [<1-15>]
+web-auth privilege <1-15>
+no web-auth privilege
+# 1.2.2
+no telnet-server enable
+authentication securityip <ip-addr>
+no authentication securityip <ip-addr>
+authentication securityipv6 <ipv6-addr>
+no authentication securityipv6 <ipv6-addr>
+authentication ip access-class {<num-std>|<name>}
+no authentication ip access-class
+authentication line {console | vty | web} login
+no authentication line {console | vty | web} login
+authentication enable method1 [method2 …]
+no authentication enable
+authorization line {console | vty | web} exec method1
+no authorization line {console | vty | web} exec
+accounting line {console | vty} command <1-15>
+no accounting line {console | vty} command <1-15>
+clear line vty <0-31>
+ssh-server authentication-retries
+no ssh-server authentication-retries
+ssh-server host-key create rsa modulus
+ssh-server enable
+ip address 100.100.100.200 255.255.255.0
+# 1.2.3
+interface vlan <vlan-id>
+no interface vlan <vlan-id>
+# 1.2.4
+no snmp-server community <string>
+no snmp-server engineid
+auth {md5 | sha} <word>] [access
+no snmp-server user <user-string>
+no snmp-server group <group-string>
+no snmp-server view <view-string>
+no snmp-server enable traps
+no rmon enable
+snmp-server enable
+snmp-server community rw private
+snmp-server community ro public
+snmp-server securityip 1.1.1.5
+snmp-server host 1.1.1.5 v1 usertrap
+snmp-server enable traps
+snmp-server user tester UserGroup authPriv auth md5 hellotst
+snmp-server group UserGroup AuthPriv read max write max notify max
+snmp-server view max 1 include
+snmp-server host 10.1.1.2 v3 authpriv tester
+snmp-server securityip 2004:1:2:3::2
+snmp-server host 2004:1:2:3::2 v1 usertrap
+# 1.2.5
+Host IP Address: [10.1.1.1] 192.168.1.2
+Server IP Address: [10.1.1.2] 192.168.1.66
+load boot.rom
+Load address: 0x300000
+write boot.rom
+Write flash:/boot.rom OK.
+copy <source-url> <destination-url>
+ftp-dir <ftpServerUrl>
+ip ftp username <username>
+password [0 | 7] <password>
+no ip ftp username <username>
+tftp-server transmission-timeout
+ip address 10.1.1.2 255.255.255.0
+no shut
+copy ftp://Switch:superuser@10.1.1.1/12_30_nos.img nos.img
+copy tftp://10.1.1.1/12_30_nos.img nos.im
+ftp-server enable
+ip ftp username Switch password 0 superuser
+tftp-server enable
+ftp-dir ftp://Switch:superuser@10.1.1.1
+write ok
+# 1.3.3
+copy flash:/nos.img flash:/nos-6.1.11.0.img
+Copy flash:/nos.img to flash:/nos-6.1.11.0.img? [Y:N] y
+# 1.4.2
+cluster commander [<cluster_name>]
+no cluster commander
+cluster member auto-to-user
+cluster keepalive interval <second>
+no cluster keepalive interval
+rcommand member <member-id>
+# 1.4.3
+cluster run
+cluster ip-pool 10.2.3.4
+cluster commander 5526
+cluster auto-add
+# 1.5.3
+delete source1.txt
+rename usb:/tt.txt usb:/tttt.txt
+mkdir sw1

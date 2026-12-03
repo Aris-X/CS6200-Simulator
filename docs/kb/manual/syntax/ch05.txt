@@ -1,0 +1,177 @@
+# 第 5 章命令索引（151 条）
+# 自动抽取，仅供检索；命令与参数以手册原文为准。
+
+# 5.2.2
+ip pim multicast-routing
+no ip pim multicast-routing
+ip mroute <A.B.C.D> <A.B.C.D>
+ip pim state-refresh
+# 5.2.3
+ip pim dense-mode
+# 5.3.2
+ip pim neighbor-filter
+no ip pim neighbor-filter
+ip pim scope-border <1-99> |
+no ip pim scope-border
+ip pim rp-address <A.B.C.D>
+ip multicast unresolved-cache
+no ip pim sparse-mode | no ip pim
+# 5.3.3
+ip pim sparse-mode
+ip address 13.1.1.1 255.255.255.0
+ip address 24.1.1.2 255.255.255.0
+ip pim rp-candidate vlan2
+ip address 34.1.1.3 255.255.255.0
+ip address 13.1.1.3 255.255.255.0
+ip pim bsr-candidate vlan2 30 10
+ip address 34.1.1.4 255.255.255.0
+ip address 24.1.1.4 255.255.255.0
+ip address 40.1.1.1 255.255.255.0
+# 5.4.3
+connect-source <interface-type>
+no connect-source
+no default-rpf-peer
+originating-rp <interface-type>
+no originating-rp
+# 5.4.4
+mesh-group <name>
+no mesh-group <name>
+# 5.4.7
+router msdp
+peer 10.1.1.2
+peer 10.1.1.1
+peer 20.1.1.1
+peer 20.1.1.2
+peer 30.1.1.2
+ip address 30.1.1.2 255.255.255.0
+interface vlan 4
+ip address 40.1.1.2 255.255.255.0
+peer 30.1.1.1
+peer 40.1.1.1
+peer 40.1.1.2
+config RA RD
+interface vlan 1 Peer
+ip address 10.1.1.1 255.255.255.0 Peer
+interface vlan 2 RC
+ip address 20.1.1.1 255.255.255.0 RB
+Peer Peer
+interface vlan 3 Peer
+mesh-group test-1
+peer 20.1.1.4
+peer 30.1.1.3
+interface vlan 6
+ip address 60.1.1.2 255.255.255.0
+peer 40.1.1.4
+peer 60.1.1.3
+ip address 40.1.1.4 255.255.255.0
+interface vlan 5
+ip address 50.1.1.4 255.255.255.0
+ip address 60.1.1.4 255.255.255.0
+peer 60.1.1.2
+ip address 20.1.1.4 255.255.255.0
+peer 50.1.1.3
+# 5.5.2
+ip pim anycast-rp self-rp-address A.B.C.D
+no ip pim anycast-rp self-rp-address
+# 5.5.3
+Multicast Server
+ip pim rp-candidate loopback1
+ip pim bsr-candidate vlan 1
+ip pim anycast-rp
+ip pim anycast-rp self-rp-address 192.168.2.1
+ip pim anycast-rp 1.1.1.1 192.168.3.2
+ip pim anycast-rp self-rp-address 192.168.3.2
+ip pim anycast-rp 1.1.1.1 192.168.2.1
+# 5.6.2
+no ip multicast ssm
+# 5.6.3
+SWITCH A SWITCH B
+vlan 1
+vlan 2 vlan 1 vlan 2 rp
+SWITCH C SWITCH D
+vlan 2 bsr vlan 2
+vlan 3 vlan 1 vlan 3
+access-list 1 permit 224.1.1.1 0.0.0.255
+ip multicast ssm range 1
+# 5.7.2
+ip dvmrp multicast-routing
+ip dvmrp reject-non-pruners
+no ip dvmrp reject-non-pruners
+ip dvmrp tunnel <index> <src-ip>
+# 5.7.3
+ip dvmrp enable
+# 5.8.2
+no ip multicast source-control
+access-list <5000-5099> {deny|permit}
+no access-list <5000-5099>
+ip multicast source-control
+access-group <5000-5099>
+profile-id <1-50> {deny|permit}
+no profile-id <1-50>
+profile-id WORD} | {{deny|permit} (ip)
+ip multicast destination-control access-group
+access-group <6000-7999>
+ip multicast destination-control <1-4094>
+no ip multicast destination-control <1-4094>
+ip multicast destination-control
+no ip multicast destination-control
+# 5.8.3
+access-list 5000 permit ip any host 225.1.2.3
+access-list 5001 permit ip any any
+interface ethernet1/0/5
+ip multicast source-control access-group 5000
+ip multicast source-control access-group 5001
+ip igmp snooping
+ip igmp snooping vlan 2
+access-list 6000 deny ip any 238.0.0.0 0.255.255.255
+access-list 6000 permit ip any any
+multicast destination-control
+ip multicast destination-control 10.0.0.0/8 access-group 6000
+profile-id 1 deny ip any 238.0.0.0 0.255.255.255
+access-list 6000 add profile-id 1
+ip multicast policy 210.1.1.1/32 239.1.2.3/32 cos 4
+# 5.9.2
+ip dvmrp multicast-routing | ip pim
+no ip igmp access-group
+no ip igmp query-max-response-time
+no ip dvmrp enable | no ip pim
+# 5.9.3
+ip igmp version 3
+# 5.10.2
+no ip igmp snooping vlan <1-4094> interface
+no ip igmp snooping vlan < vlan-id > limit
+no ip igmp snooping vlan <vlan-id>
+mrouter-port interface <interface –name>
+query-robustness <value>
+suppression-query-time <value>
+static-group <A.B.C.D> [source< A.B.C.D>]
+interface [ethernet | port-channel] <IFNAME>
+no ip igmp snooping vlan <vlan-id> report
+# 5.10.3
+Multicast router
+Multicast Server 1 Multicast Server 2
+Multicast port
+ip igmp snooping vlan 100
+ip igmp snooping vlan 100 mrouter-port interface ethernet 1/0/1
+ip igmp snooping vlan 60
+ip igmp snooping vlan 60 l2-general-querier
+ip igmp snooping vlan 100 mrouter interface ethernet 1/0/1
+# 5.11.2
+no ip igmp proxy unsolicited-report
+# 5.11.3
+ip igmp proxy
+ip igmp proxy upstream
+ip igmp proxy downstream
+ip igmp proxy multicast-source
+ip pim multicast
+ip pim bsr-border
+# 5.11.4
+ip igmp proxy downstream）；
+# 5.12.3
+vlan 20
+interface vlan 20
+switchport interface ethernet 1/0/15
+vlan 101
+switchport interface ethernet 1/0/20
+multicast-vlan association 100,101
+ip igmp snooping vlan 20

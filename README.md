@@ -131,16 +131,41 @@ CS6200-Core# show running-config current-mode
 ├── config/
 │   └── startup-config.json    # write 保存的本地启动配置（不入库）
 ├── docs/
-│   ├── all_rules.txt          # 11 份规则文件的汇总快照（不含本地配置）
-│   ├── qos_task6_example.txt  # 赛题第 6 题完整答案脚本与排错注释
-│   ├── redirect_task7_example.txt
-│   └── manuals/               # CS6200 操作手册 PDF（git 忽略，不入库）
+│   ├── CS6200-28X-pro_3.1.5_操作手册.pdf   # 源手册（git 忽略，不入库）
+│   ├── 楚怡杯 GZ032 信息安全管理与评估/      # 10 套赛题 + 规程（git 忽略）
+│   ├── kb-spec/               # 任务书、拓扑视觉提示词
+│   └── kb/                    # 生成的知识库（入库）
+│       ├── manual/            # 688 页手册 → 467 个三级节 + syntax/
+│       ├── exam/sets/         # 10 套赛题（README/IP/VLAN/tasks/raw/assets）
+│       ├── exam/patterns/     # 22 个题型索引 + coverage/mapping
+│       └── BUILD_REPORT.md    # 构建统计、抽检、已知差异
+├── tools/
+│   └── kb.py                  # 知识库构建/检索单一入口
 ├── tests/
 │   ├── run_all.py             # 统一测试入口
 │   └── test_*.py              # 11 个验收/回归测试
 ├── README.md
+├── AGENTS.md                  # 给 AI/接手者的项目规则与检索协议
 └── .gitignore
 ```
+
+## 知识库
+
+手册与 10 套赛题已构建为 `docs/kb/`，回答命令/赛题问题前先读 `AGENTS.md` 与 `docs/kb/INDEX.md`：
+
+```bash
+.venv/bin/python tools/kb.py stats
+.venv/bin/python tools/kb.py find "重定向"
+.venv/bin/python tools/kb.py show 6.13.2
+.venv/bin/python tools/kb.py set 3
+.venv/bin/python tools/kb.py task 3 6
+.venv/bin/python tools/kb.py check
+```
+
+- 手册：14 章、121 个二级节、467 个三级节文件，带 PDF 页序/印刷页码/tokens；
+- 赛题：10 套自包含，模块一任务 55–57 条/套，含拓扑图与视觉摘要；
+- 覆盖矩阵与缺口见 `docs/kb/exam/coverage.md`；
+- 源 PDF/docx 不入库，重建需把原始资料放回 `docs/` 原路径。
 
 ## 规则文件格式
 

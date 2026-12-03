@@ -20,9 +20,12 @@ env/
 .DS_Store
 Thumbs.db
 
-# 大体积参考资料（如需纳入版本管理，删除下面两行）
-CS6200_part1.pdf
-CS6200_part2.pdf
+# 原始资料（版权受限：PDF / docx / 赛项规程，不入库）
+docs/CS6200-28X-pro_3.1.5_操作手册.pdf
+docs/楚怡杯 GZ032 信息安全管理与评估/
+
+# 构建期缓存（可重新生成）
+docs/kb/.cache/
 
 # 运行时生成 / 日志
 *.log

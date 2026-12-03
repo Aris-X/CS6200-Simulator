@@ -1,0 +1,53 @@
+---
+id: ipv6-addressing
+device: SW
+manual: 3.2.2
+rules: ["core_03_l3.json", "03_system.json"]
+handlers: ["handlers.py:_handle_if_ipv6_address", "handlers.py:_handle_if_ipv6_enable", "handlers.py:_handle_ipv6_enable"]
+tests: ["test_001sw.py", "test_loopback.py"]
+sets: ["set01#T18", "set02#T19", "set03#T19", "set04#T18", "set05#T19", "set06#T19", "set07#T18", "set08#T18", "set09#T19", "set10#T17"]
+status: partial
+---
+
+# pattern: ipv6-addressing
+
+## 典型题面（原文）
+
+### set01#T18
+
+> 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。
+
+### set02#T19
+
+> 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:192:168:31:1::100。
+
+## 可变参数（各套差异）
+
+| 套#题 | 原文摘录（完整原文见对应 tasks.md） |
+|---|---|
+| set01#T18 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
+| set02#T19 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:19… |
+| set03#T19 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
+| set04#T18 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:19… |
+| set05#T19 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
+| set06#T19 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:19… |
+| set07#T18 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
+| set08#T18 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:19… |
+| set09#T19 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
+| set10#T17 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:50::2-2001:da8:50::100。 |
+
+## 实现要点与手册依据
+
+- 手册：`manual 3.2.2` [IP 配置](../../manual/ch03/3.2.2-IP-配置.md)。
+- 规则文件：`core_03_l3.json`, `03_system.json`；处理器：`handlers.py:_handle_if_ipv6_address`, `handlers.py:_handle_if_ipv6_enable`, `handlers.py:_handle_ipv6_enable`；测试：`test_001sw.py`, `test_loopback.py`。
+- 接口 `ipv6 enable` + `ipv6 address <prefix>/<len>`；SVI/物理口/Loopback 都按本套 `ipv6-plan.md`。
+- 题面还要求 RA 生存期 2 小时、IPv6 DHCP Server 地址范围；当前规则库没有 `ipv6 nd`/`ipv6 dhcp` 命令，属缺口。
+
+## 验收点（show 回显、状态字段）
+
+- `show ipv6 interface`/`show running-config` 显示地址与 enable 状态；RA/DHCPv6 暂不能验收。
+
+## 覆盖与缺口
+
+- 状态：**partial**；涉及 10 套。
+- 溯源：`set01#T18`、`set02#T19`、`set03#T19`、`set04#T18`、`set05#T19`、`set06#T19`、`set07#T18`、`set08#T18`、`set09#T19`、`set10#T17`。

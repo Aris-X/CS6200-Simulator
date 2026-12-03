@@ -1,0 +1,54 @@
+# 第 11 章命令索引（48 条）
+# 自动抽取，仅供检索；命令与参数以手册原文为准。
+
+# 11.1.1
+VSF SM
+Vlan 3000/192.168.1.1 Vlan 3000/192.168.1.2
+# 11.1.2
+vsf member <member-id>
+no vsf member <member-id>
+vsf priority <priority>
+no vsf priority
+vsf port-group <port-number>
+no vsf port-group <port-number>
+vsf port-group interface Ethernet
+no vsf port-group interface Ethernet
+switch convert mode ( stand-alone | vsf )
+vsf non-wait port-inactive
+no vsf non-wait port-inactive
+port-group <port-group id>
+no Port-group <port-group id>
+lacp timeout <long | short>
+vlan <vlan-id>
+no vlan <vlan-id>
+switchport interface ethernet <port-num>
+vsf mad ip address <ip-addr> <ip-mask>
+member <member-id>
+no vsf mad ip address <ip-addr> <ip-mask>
+# 11.1.3
+vsf member 1
+vsf port-group 1
+vsf port-group interface ethernet 1/1
+vsf port-group 2
+vsf port-group interface ethernet 1/2
+switch convert mode vsf
+vsf member 2
+vsf priority 32
+vsf port-group interface ethernet 2/1
+vsf port-group interface ethernet 2/2
+VSF 1
+VSF 2
+vsf domain 1
+port-group 1
+interface ethernet 1/1/1
+interface ethernet 1/1/2
+interface ethernet 2/1/1
+interface ethernet 2/1/2
+vsf mad lacp enable
+vsf domain 2
+vlan 3000
+switchport access vlan 3000
+interface vlan 3000
+vsf mad bfd enable
+vsf mad ip add 192.168.1.1 255.255.255.0 member 2
+vsf mad ip add 192.168.1.2 255.255.255.0 member 1

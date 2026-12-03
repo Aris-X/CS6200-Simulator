@@ -1,0 +1,124 @@
+# 第 7 章命令索引（110 条）
+# 自动抽取，仅供检索；命令与参数以手册原文为准。
+
+# 7.1.2
+no spanning-tree
+spanning-tree mode {mstp | stp | rstp}
+no spanning-tree mode
+spanning-tree mst <instance-id> priority
+no spanning-tree mst <instance-id> priority
+spanning-tree priority <bridge-priority>
+no spanning-tree priority
+spanning-tree mst <instance-id> port-priority
+no spanning-tree mst <instance-id> port-priority
+spanning-tree mst <instance-id> rootguard
+no spanning-tree mst <instance-id> rootguard
+spanning-tree [mst <instance-id>] loopguard
+no spanning-tree [mst <instance-id>] loopguard
+no spanning-tree mst configuration
+name <name>
+revision-level <level>
+no revision-level
+spanning-tree forward-time <time>
+no spanning-tree forward-time
+no spanning-tree link-type
+spanning-tree portfast [bpdufilter | bpduguard]
+no spanning-tree portfast
+no spanning-tree cost
+no spanning-tree port-priority
+no spanning-tree rootguard
+no spanning-tree transmit-hold-count
+spanning-tree digest-snooping
+no spanning-tree digest-snooping
+spanning-tree tcflush {enable| disable| protect}
+no spanning-tree tcflush
+# 7.1.3
+vlan 30
+vlan 40
+vlan 50
+name mstp
+instance 3 vlan 20;30
+instance 4 vlan 40;50
+interface ethernet 1/0/1-7
+spanning-tree mst 3 priority 0
+spanning-tree mst 4 priority 0
+# 7.2.2
+router vrrp <vrid>
+no router vrrp <vrid>
+virtual-ip < ip >
+no virtual-ip
+interface {IFNAME | Vlan <ID>}
+no interface
+circuit-failover {IFNAME | Vlan <ID>}
+no circuit-failover
+# 7.2.3
+Interface vlan1 Interface vlan1
+virtual-ip 10.1.1.5
+ip address 10.1.1.7 255.255.255.0
+# 7.3.1
+SWITCH A SWITCH B SWITCH F
+SWITCH E SWITCH G
+SWITCH C SWITCH D SWITCH H
+# 7.3.2
+mrpp enable
+no mrpp enable
+node-mode {master | transit}
+hello-timer <timer>
+no hello-timer
+fail-timer <timer>
+no fail-timer
+mrpp ring <ring-id> primary-port
+no mrpp ring <ring-id> primary-port
+mrpp ring <ring-id> secondary-port
+no mrpp ring <ring-id> secondary-port
+# 7.3.3
+MRPP Ring 4000
+control-vlan 4000
+fail-timer 18
+hello-timer 5
+node-mode master
+mrpp ring 4000 primary-port
+mrpp ring 4000 secondary-port
+# 7.4.2
+ulpp group <integer>
+no ulpp group <integer>
+preemption delay <integer>
+no preemption delay
+protect vlan-reference-instance
+no protect vlan-reference-instance
+ulpp group <integer> master
+no ulpp group <integer> master
+ulpp group <integer> slave
+no ulpp group <integer> slave
+debug ulpp flush {send | receive} interface
+interface <name>
+debug ulpp flush content interface <name>
+no debug ulpp flush content interface
+# 7.4.3
+switchport interface ethernet 1/0/1; 1/0/2
+instance 1 vlan 10
+ulpp group 1
+protect vlan-reference-instance 1
+control vlan 10
+ulpp group 1 master
+ulpp group 1 slave
+ulpp flush enable mac
+ulpp flush enable arp
+ulpp control vlan 10
+switchport interface ethernet 1/0/2
+Vlan 1-100 Vlan 101-200
+instance 1 vlan 1-100
+instance 2 vlan 101-200
+preemption mode
+ulpp group 2
+protect vlan-reference-instance 2
+ulpp group 2 slave
+ulpp group 2 master
+# 7.5.2
+ulsm group <group-id>
+no ulsm group <group-id>
+ulsm group <group-id> {uplink | downlink}
+# 7.5.3
+ulsm group 1
+ulsm group 1 downlink
+ulsm group 1 uplink
