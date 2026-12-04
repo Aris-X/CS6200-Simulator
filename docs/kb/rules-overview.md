@@ -47,7 +47,7 @@
 | 21 | global | `authorization line {console \| vty \| web} exec {local \| radius \| tacacs}` | 配置远程登录授权方法列表 | `system.authorization_line` | `no authorization line {console \| vty \| web} exec` |
 | 22 | global | `accounting line {console \| vty} command <1-15> {start-stop \| stop-only \| none} {radius \| tacacs}` | 配置登录记账方法列表 | `system.accounting_line` | `no accounting line {console \| vty} command <1-15>` |
 | 23 | global | `snmp-server engineid <engine-string>` | 配置交换机本地 SNMP 引擎号（用于 v3） | `snmp.engineid` | `no snmp-server engineid` |
-| 24 | global | `snmp-server user <user-string> <group-string> [{authPriv \| authNoPriv} auth {md5 \| sha} <word>]` | 为 SNMP v3 组添加用户并配置 USM 认证 | `snmp.user` | `no snmp-server user <user-string>` |
+| 24 | global | `snmp-server user <user-string> <group-string> [{authPriv [3des <word>] \| authNoPriv} auth {md5 \| sha} <word>]` | 为 SNMP v3 组添加用户并配置 USM 认证与 3DES 加密 | `snmp.user` | `no snmp-server user <user-string>` |
 | 25 | global | `snmp-server group <group-string> {noauthnopriv \| authnopriv \| authpriv} [[read <read-string>] [write <write-string>] [notify <notify-string>]]` | 配置 SNMP v3 组及读写视图（VACM） | `snmp.group` | `no snmp-server group <group-string> {noauthnopriv \| authnopriv \| authpriv}` |
 | 26 | global | `snmp-server view <view-string> <oid-string> {include \| exclude}` | 配置 SNMP v3 视图 | `snmp.view` | `no snmp-server view <view-string> [<oid-string>]` |
 | 27 | global | `snmp-server enable traps` | 允许设备发送 Trap 消息（v1/v2c/v3） | `snmp.enable_traps` | `no snmp-server enable traps` |

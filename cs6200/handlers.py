@@ -3404,19 +3404,27 @@ class CS6200CommandHandlers:
         text = " ".join(words)
         m = re.fullmatch(
             r"snmp-server user (\S+) (\S+)"
-            r"(?: (authPriv|authNoPriv) auth (md5|sha) (\S+))?",
+            r"(?: (authPriv|authNoPriv)(?: (3des) (\S+))? auth (md5|sha) (\S+))?",
             text,
             re.IGNORECASE,
         )
         if not m:
             return None
-        return {
+        level = (m.group(3) or "").lower() or None
+        if level == "authnopriv" and m.group(4):
+            # authNoPriv 不允许携带隐私参数
+            return None
+        parsed: Dict[str, Any] = {
             "name": m.group(1),
             "group": m.group(2),
-            "level": (m.group(3) or "").lower() or None,
-            "auth": (m.group(4) or "").lower() or None,
-            "key": m.group(5),
+            "level": level,
+            "auth": (m.group(6) or "").lower() or None,
+            "key": m.group(7),
         }
+        if m.group(4):
+            parsed["priv"] = m.group(4).lower()
+            parsed["priv_key"] = m.group(5)
+        return parsed
 
     def _handle_snmp_user(self, args: Dict[str, Any], is_no: bool) -> str:
         snmp = self._snmp()
@@ -3576,9 +3584,14 @@ class CS6200CommandHandlers:
         if not snmp.get("users"):
             lines.append("    (none)")
         for name, info in sorted(snmp["users"].items()):
-            auth = (
-                f"  {info.get('level')} auth {info.get('auth')}" if info.get("auth") else ""
-            )
+            parts: List[str] = []
+            if info.get("level"):
+                parts.append(info["level"])
+            if info.get("priv"):
+                parts.append(info["priv"])
+            if info.get("auth"):
+                parts.extend(["auth", info["auth"]])
+            auth = f"  {' '.join(parts)}" if parts else ""
             lines.append(f"    {name}  group {info.get('group')}{auth}")
         lines.append("  Trap hosts:")
         if not snmp.get("hosts"):
@@ -4485,10 +4498,14 @@ class CS6200CommandHandlers:
         for user_name, info in sorted((snmp.get("users") or {}).items()):
             line = f"snmp-server user {user_name} {info.get('group')}"
             if info.get("auth"):
-                line += (
-                    f" {info.get('level') or 'authPriv'} auth "
-                    f"{info['auth']} {info['key']}"
-                )
+                level = info.get("level") or "authPriv"
+                if info.get("priv"):
+                    line += (
+                        f" {level} {info['priv']} {info['priv_key']} "
+                        f"auth {info['auth']} {info['key']}"
+                    )
+                else:
+                    line += f" {level} auth {info['auth']} {info['key']}"
             lines.append(line)
         for community, info in sorted((snmp.get("community") or {}).items()):
             lines.append(

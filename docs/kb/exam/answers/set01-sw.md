@@ -325,7 +325,8 @@ end
 引擎 ID、读写视图、最高安全级别组、SHA 认证用户、v3 Trap 目的与源地址（Loopback1）；
 财务部门接口（1/0/10~12）关闭端口 UP/DOWN Trap 通知。
 手册 1.2.4 的 `snmp-server user` 命令表只列出 `authPriv | authNoPriv` 与 `auth {md5 | sha} <word>`，
-未给出 privacy（AES/DES）密钥的独立参数；题面要求的 AES 密钥在手册文本层无对应语法，标 `[待核对]`。
+未给出 privacy（AES/DES）密钥的独立参数；题面要求的 AES 密钥在手册文本层无对应语法，标 `[待核对]`
+（模拟器已按真机/赛题答案支持 `authPriv 3des <word> auth {md5|sha} <word>`，AES 仍缺依据）。
 引擎 ID 的字符串格式手册未规定（题面写“引擎 id 分别为 1”），本答案按常见 24 位十六进制形式书写；
 若考试环境按题面字面接受 `snmp-server engineid 1`，模拟器同样接受任意 `<engine-string>`。
 

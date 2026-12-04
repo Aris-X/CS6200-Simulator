@@ -40,16 +40,17 @@ status: implemented
 
 - 手册：`manual 1.2.4` [SNMP 配置](../../manual/ch01/1.2.4-SNMP-配置.md)。
 - 规则文件：`core_01_base.json`（v3 命令）+ `01_system.json`（enable/community）；处理器：`handlers.py:_handle_snmp_*`、`_render_show_snmp_status`；测试：`test_set01_sw.py`。
-- 已实现：`snmp-server engineid`、`view`、`group`、`user ... authPriv auth {md5|sha} <word>`、`enable traps`、
+- 已实现：`snmp-server engineid`、`view`、`group`、`user ... [authPriv [3des <word>] | authNoPriv] auth {md5|sha} <word>`、`enable traps`、
   `host <ip> v3 {noauthnopriv|authnopriv|authpriv} <user>`、`trap-source`、`securityip`、端口 `switchport updown notification enable`；
   `show snmp`/`show snmp status` 与 `show running-config` 均有回显。
-- 手册 1.2.4 的命令表只列出 `authPriv | authNoPriv` 与 `auth {md5 | sha} <word>`，**没有** privacy（AES/DES）密钥参数；
-  题面要求的 AES 密钥无法按手册写成独立参数，标 `[待核对]`（set01 答案用 `auth sha <key>`）。
+- 手册 1.2.4 的命令表只列出 `authPriv | authNoPriv` 与 `auth {md5 | sha} <word>`，**没有** privacy（3DES/AES/DES）参数；
+  真机与赛题答案使用 `authPriv 3des <word> auth {md5|sha} <word>`，模拟器已按此支持 3DES；
+  AES/DES 仍缺手册依据，标 `[待核对]`（set01 答案用 `auth sha <key>`）。
 
 ## 验收点（show 回显、状态字段）
 
 - `show snmp status` 显示 engineid、视图、组、用户、Trap 目的与 Trap 源地址；`show running-config` 回显全部 v3 配置。
-- 已由 `test_set01_sw.py`（set01#T16）覆盖；AES privacy 密钥缺手册依据，暂不验收。
+- 已由 `test_set01_sw.py`（set01#T16）覆盖；3DES 隐私参数已支持，AES 隐私密钥缺手册依据，暂不验收。
 
 ## 覆盖与缺口
 

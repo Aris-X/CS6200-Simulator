@@ -19,7 +19,7 @@
 - **二层业务**：VLAN、Access / Trunk / Hybrid、LACP、STP/MSTP、端口安全、端口环路检测、LLDP、BPDU Tunnel、EFM OAM
 - **端口镜像（手册 8.8.2）**：`monitor session <n> destination interface ethernet ...` / `source ... {rx|tx|both}` / `source ... access-list <num> ...`，running-config 回显源/目的端口与方向
 - **端口速率违背（手册 2.1.2）**：`rate-violation <200-2000000> [recovery <0-86400>]`，超限关闭端口并可配置恢复时间；`show interface` 显示阈值/恢复时间
-- **SNMPv3（手册 1.2.4）**：`snmp-server engineid / view / group / user ... authPriv auth {md5|sha} <word> / enable traps / host ... v3 ... / trap-source`，`show snmp`、`show snmp status` 与 running-config 回显
+- **SNMPv3（手册 1.2.4）**：`snmp-server engineid / view / group / user ... {authPriv [3des <word>] | authNoPriv} auth {md5|sha} <word> / enable traps / host ... v3 ... / trap-source`，`show snmp`、`show snmp status` 与 running-config 回显
 - **ARP GUARD / DHCP Snooping（手册 3.10.2 / 3.16.2）**：接口 `arp-guard ip <addr>`、全局 `ip dhcp snooping enable|binding enable`、信任端口与 `ip dhcp snooping action {shutdown|blackhole} [recovery]`
 - **DHCP 中继 / 服务器（手册 3.14.3）**：`service dhcp`、`ip forward-protocol udp bootps`、接口 `ip helper-address <ip>`，running-config 回显
 - **IPv6 RA / DHCPv6 服务器（手册 3.2.2 / 14.1.2）**：`ipv6 nd ra-lifetime / prefix / managed-config-flag / suppress-ra ...`、`service dhcpv6`、`ipv6 dhcp pool`（network-address/dns-server/excluded-address/lifetime）、接口 `ipv6 dhcp server <pool>`
@@ -232,5 +232,5 @@ python tests/test_qos.py
 - 个别协议（RIP/BGP/MSDP）以视图与命令可执行性为主，协议状态机为简化实现
 - QoS 仿真配置与 show 回显，不产生真实限速/丢包统计（`clear mls qos statistics` 仅占位）
 - 基于流的重定向只仿真配置与 show 回显，不实际改写报文转发路径（`show flow-based-redirect` 表头为模拟格式）
-- 手册 1.2.4 未给出 SNMPv3 privacy（AES/DES）密钥的独立参数，`snmp-server user` 暂只支持 `authPriv | authNoPriv` + `auth {md5|sha}`；题面 AES 密钥标 `[待核对]`
+- 手册 1.2.4 的 `snmp-server user` 未列出 privacy 密钥参数；按真机/赛题答案补了 `authPriv 3des <word> auth {md5|sha} <word>`，AES/DES 等其他隐私算法仍缺手册依据，标 `[待核对]`
 - 端口镜像/OSPFv3/DHCPv6 的手册章节未收录对应 `show` 命令，验收以 `show running-config` 为主；DHCPv6 中继（14.1.3）尚未实现

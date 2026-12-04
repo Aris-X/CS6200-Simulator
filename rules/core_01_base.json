@@ -355,15 +355,16 @@
     "mode": [
       "global"
     ],
-    "syntax": "snmp-server user <user-string> <group-string> [{authPriv | authNoPriv} auth {md5 | sha} <word>]",
+    "syntax": "snmp-server user <user-string> <group-string> [{authPriv [3des <word>] | authNoPriv} auth {md5 | sha} <word>]",
     "params": {
       "<user-string>": "SNMP v3 用户名",
       "<group-string>": "所属组名",
-      "{authPriv | authNoPriv}": "安全级别",
+      "{authPriv | authNoPriv}": "安全级别（authPriv=认证+加密）",
+      "3des": "隐私加密算法 3DES（仅 authPriv）",
       "{md5 | sha}": "认证哈希算法",
-      "<word>": "认证密钥"
+      "<word>": "隐私密钥（3des 后）/认证密钥（auth 后）"
     },
-    "desc": "为 SNMP v3 组添加用户并配置 USM 认证",
+    "desc": "为 SNMP v3 组添加用户并配置 USM 认证与 3DES 加密",
     "requires": "",
     "state_key": "snmp.user",
     "no_cmd": "no snmp-server user <user-string>",
