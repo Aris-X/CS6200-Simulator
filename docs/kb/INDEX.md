@@ -51,7 +51,9 @@
 
 - 构建统计/抽检/已知差异：[BUILD_REPORT.md](BUILD_REPORT.md)
 - 规则命令总览：[rules-overview.md](rules-overview.md)
-- 答案脚本：[exam/answers/qos-task6.md](exam/answers/qos-task6.md)、[exam/answers/redirect-task7.md](exam/answers/redirect-task7.md)
+- 答案脚本：[exam/answers/qos-task6.md](exam/answers/qos-task6.md)、[exam/answers/redirect-task7.md](exam/answers/redirect-task7.md)、
+  [exam/answers/set01-sw.md](exam/answers/set01-sw.md)（set01 全部 SW 题，由 `tests/test_set01_sw.py` 回放校验）、
+  [exam/answers/set01-device-basics.md](exam/answers/set01-device-basics.md)（set01 第 1/3/4/5 题的非交换机设备地址核对表）
 
 ## 五、检索命令
 

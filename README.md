@@ -7,7 +7,7 @@
 ## 功能特性
 
 - **完整视图栈**：用户模式 / 特权模式 / 全局配置 / 接口 / VLAN / 路由协议 / DHCP 地址池 / ACL / time-range / VRF / route-map / MSDP Peer 等
-- **316 条规则、314 条唯一语法**，来源于 11 份规则文件（另有内置命令 9 条，注册后共 325 条）
+- **371 条规则、368 条唯一语法**，来源于 11 份规则文件（另有内置命令 9 条，注册后共 380 条）
 - **交互增强**：
   - `Tab` 真机风格补全：关键字唯一匹配自动补全并补空格，多匹配按终端宽度分栏列出；
     参数槽位同样可补全（`<IFNAME>` → `1/0/1`~`1/0/24`、`<aclname>` → 已配置 ACL、
@@ -17,6 +17,13 @@
 - **配置持久化**：`write` 保存到 `config/startup-config.json`，下次启动自动恢复
 - **状态导出**：`export-json [file]` 导出完整状态树，便于调试与自动化断言
 - **二层业务**：VLAN、Access / Trunk / Hybrid、LACP、STP/MSTP、端口安全、端口环路检测、LLDP、BPDU Tunnel、EFM OAM
+- **端口镜像（手册 8.8.2）**：`monitor session <n> destination interface ethernet ...` / `source ... {rx|tx|both}` / `source ... access-list <num> ...`，running-config 回显源/目的端口与方向
+- **端口速率违背（手册 2.1.2）**：`rate-violation <200-2000000> [recovery <0-86400>]`，超限关闭端口并可配置恢复时间；`show interface` 显示阈值/恢复时间
+- **SNMPv3（手册 1.2.4）**：`snmp-server engineid / view / group / user ... authPriv auth {md5|sha} <word> / enable traps / host ... v3 ... / trap-source`，`show snmp`、`show snmp status` 与 running-config 回显
+- **ARP GUARD / DHCP Snooping（手册 3.10.2 / 3.16.2）**：接口 `arp-guard ip <addr>`、全局 `ip dhcp snooping enable|binding enable`、信任端口与 `ip dhcp snooping action {shutdown|blackhole} [recovery]`
+- **DHCP 中继 / 服务器（手册 3.14.3）**：`service dhcp`、`ip forward-protocol udp bootps`、接口 `ip helper-address <ip>`，running-config 回显
+- **IPv6 RA / DHCPv6 服务器（手册 3.2.2 / 14.1.2）**：`ipv6 nd ra-lifetime / prefix / managed-config-flag / suppress-ra ...`、`service dhcpv6`、`ipv6 dhcp pool`（network-address/dns-server/excluded-address/lifetime）、接口 `ipv6 dhcp server <pool>`
+- **OSPFv3 / OSPF MD5（手册 14.5.2 / 4.4.2）**：`router ipv6 ospf <tag>`、接口 `ipv6 router ospf area <id>`、`ip ospf authentication message-digest` + `ip ospf authentication-key`、`router-id`
 - **本地用户与登录审计**：`username` 本地账号、`enable password`、`authentication line`、`show users`、`show telnet login`、`clear line vty <0-31>` 强制下线
 - **三层业务**：SVI / Loopback / Tunnel、IPv4 / IPv6、静态路由与黑洞路由、DHCP、OSPF / RIP / BGP / MSDP、VRF、ACL、route-map、prefix-list、time-range
 - **QoS（手册 6.12）**：`class-map` / `policy-map` / `class` / `policy`（单桶与双桶监管、exceed/violate action）/ `accounting` / `set internal priority` / `service-policy input`（端口与 VLAN 两种绑定）/ `mls qos trust|cos|internal-priority` / `pass-through-cos|dscp` / 队列算法与 WDRR 权重 / `show class-map`、`show policy-map`、`show mls qos interface|vlan`
@@ -143,7 +150,7 @@ CS6200-Core# show running-config current-mode
 │   └── kb.py                  # 知识库构建/检索单一入口
 ├── tests/
 │   ├── run_all.py             # 统一测试入口
-│   └── test_*.py              # 11 个验收/回归测试
+│   └── test_*.py              # 12 个验收/回归测试
 ├── README.md
 ├── AGENTS.md                  # 给 AI/接手者的项目规则与检索协议
 └── .gitignore
@@ -216,6 +223,7 @@ python tests/test_qos.py
 | `test_qos.py` | QoS 全链路：ACL→class-map→policy-map→policy→service-policy、单位与范围校验、show/running-config、write/reload |
 | `test_redirect.py` | 基于流的重定向：8 口源 IP 10.0.41.111→9 口、`show flow-based-redirect`、ACL permit/time-range/端口范围校验、同端口与跨 VLAN 分支、VLAN 重定向上限、write/reload |
 | `test_tab_completion.py` | Tab 补全：视图隔离、唯一前缀补全、参数槽位、数值序与分栏渲染、第 7 题整链 |
+| `test_set01_sw.py` | set01 交换机题全量回放：T02/T06/T07/T08/T09/T10/T11/T12/T13/T14/T16/T17/T18/T20/T22/T47，含 show/running-config/write-reload 与反例 |
 
 ## 已知限制
 
@@ -224,3 +232,5 @@ python tests/test_qos.py
 - 个别协议（RIP/BGP/MSDP）以视图与命令可执行性为主，协议状态机为简化实现
 - QoS 仿真配置与 show 回显，不产生真实限速/丢包统计（`clear mls qos statistics` 仅占位）
 - 基于流的重定向只仿真配置与 show 回显，不实际改写报文转发路径（`show flow-based-redirect` 表头为模拟格式）
+- 手册 1.2.4 未给出 SNMPv3 privacy（AES/DES）密钥的独立参数，`snmp-server user` 暂只支持 `authPriv | authNoPriv` + `auth {md5|sha}`；题面 AES 密钥标 `[待核对]`
+- 端口镜像/OSPFv3/DHCPv6 的手册章节未收录对应 `show` 命令，验收以 `show running-config` 为主；DHCPv6 中继（14.1.3）尚未实现

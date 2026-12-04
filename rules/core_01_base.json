@@ -336,5 +336,166 @@
     "state_key": "system.accounting_line",
     "no_cmd": "no accounting line {console | vty} command <1-15>",
     "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "snmp-server engineid <engine-string>",
+    "params": {
+      "<engine-string>": "SNMP v3 本地引擎号（十六进制字符串）"
+    },
+    "desc": "配置交换机本地 SNMP 引擎号（用于 v3）",
+    "requires": "",
+    "state_key": "snmp.engineid",
+    "no_cmd": "no snmp-server engineid",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "snmp-server user <user-string> <group-string> [{authPriv | authNoPriv} auth {md5 | sha} <word>]",
+    "params": {
+      "<user-string>": "SNMP v3 用户名",
+      "<group-string>": "所属组名",
+      "{authPriv | authNoPriv}": "安全级别",
+      "{md5 | sha}": "认证哈希算法",
+      "<word>": "认证密钥"
+    },
+    "desc": "为 SNMP v3 组添加用户并配置 USM 认证",
+    "requires": "",
+    "state_key": "snmp.user",
+    "no_cmd": "no snmp-server user <user-string>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "snmp-server group <group-string> {noauthnopriv | authnopriv | authpriv} [[read <read-string>] [write <write-string>] [notify <notify-string>]]",
+    "params": {
+      "<group-string>": "SNMP v3 组名",
+      "{noauthnopriv | authnopriv | authpriv}": "安全级别",
+      "<read-string>": "读视图名",
+      "<write-string>": "写视图名",
+      "<notify-string>": "告警视图名"
+    },
+    "desc": "配置 SNMP v3 组及读写视图（VACM）",
+    "requires": "",
+    "state_key": "snmp.group",
+    "no_cmd": "no snmp-server group <group-string> {noauthnopriv | authnopriv | authpriv}",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "snmp-server view <view-string> <oid-string> {include | exclude}",
+    "params": {
+      "<view-string>": "视图名",
+      "<oid-string>": "MIB OID 或子树",
+      "{include | exclude}": "包含或排除"
+    },
+    "desc": "配置 SNMP v3 视图",
+    "requires": "",
+    "state_key": "snmp.view",
+    "no_cmd": "no snmp-server view <view-string> [<oid-string>]",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "snmp-server enable traps",
+    "params": {},
+    "desc": "允许设备发送 Trap 消息（v1/v2c/v3）",
+    "requires": "",
+    "state_key": "snmp.enable_traps",
+    "no_cmd": "no snmp-server enable traps",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "snmp-server host <host-ipv4-address> {v1 | v2c | {v3 {Noauthnopriv | Authnopriv | Authpriv}}} <user-string>",
+    "params": {
+      "<host-ipv4-address>": "Trap 目的网管站地址",
+      "{v1 | v2c | {v3 {Noauthnopriv | Authnopriv | Authpriv}}}": "Trap 版本与 v3 安全级别",
+      "<user-string>": "v3 用户名或 v1/v2c 团体字符串"
+    },
+    "desc": "配置接收 Trap 的网管站",
+    "requires": "",
+    "state_key": "snmp.host",
+    "no_cmd": "no snmp-server host <host-ipv4-address> {v1 | v2c | {v3 {Noauthnopriv | Authnopriv | Authpriv}}} <user-string>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "snmp-server trap-source <ipv4-address>",
+    "params": {
+      "<ipv4-address>": "发送 Trap 使用的源地址"
+    },
+    "desc": "配置发送 Trap 时使用的源地址（常用 Loopback 地址）",
+    "requires": "",
+    "state_key": "snmp.trap_source",
+    "no_cmd": "no snmp-server trap-source <ipv4-address>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "snmp-server securityip {<ipv4-address> | <ipv6-address>}",
+    "params": {
+      "<ipv4-address>": "允许访问的 NMS IPv4 地址",
+      "<ipv6-address>": "允许访问的 NMS IPv6 地址"
+    },
+    "desc": "配置允许访问本交换机的 NMS 安全地址",
+    "requires": "",
+    "state_key": "snmp.securityip",
+    "no_cmd": "no snmp-server securityip {<ipv4-address> | <ipv6-address>}",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "snmp-server securityip {enable | disable}",
+    "params": {
+      "{enable | disable}": "打开或关闭安全 IP 检查"
+    },
+    "desc": "打开/关闭 NMS 管理站安全 IP 地址检查",
+    "requires": "",
+    "state_key": "snmp.securityip_mode",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show snmp status",
+    "params": {},
+    "desc": "显示 SNMP 配置信息",
+    "requires": "",
+    "state_key": "show.snmp.status",
+    "no_cmd": "",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "any"
+    ],
+    "syntax": "show snmp",
+    "params": {},
+    "desc": "显示 SNMP 收发报文统计信息",
+    "requires": "",
+    "state_key": "show.snmp",
+    "no_cmd": "",
+    "output_example": ""
   }
 ]

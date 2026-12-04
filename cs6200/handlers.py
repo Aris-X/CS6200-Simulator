@@ -52,6 +52,8 @@ class CS6200CommandHandlers:
         "time_range.create",
         "vrf.instance",
         "spanning_tree.mst_configuration",
+        "ipv6_dhcp.pool",
+        "ospfv3.router",
     }
 
     @staticmethod
@@ -274,6 +276,7 @@ class CS6200CommandHandlers:
             "ip.route.static": self._handle_ip_route_static,
             "ip.route.blackhole": self._handle_ip_route_blackhole,
             "router.ospf.network": self._handle_ospf_network,
+            "ospf.router_id": self._handle_ospf_router_id,
             "router.rip.network": self._handle_rip_network,
             "router.rip.version": self._handle_rip_version,
             "router.rip.redistribute.ospf": self._handle_rip_redistribute,
@@ -375,6 +378,52 @@ class CS6200CommandHandlers:
             "show.mac_address_table": self._render_show_mac_table,
             "show.ip_dhcp_binding": self._render_show_dhcp_binding,
             "show.ip.interface": self._render_show_ip_interface,
+            # SNMP（手册 1.2.4）
+            "snmp.enable": self._handle_snmp_enable,
+            "snmp.community": self._handle_snmp_community,
+            "snmp.engineid": self._handle_snmp_engineid,
+            "snmp.user": self._handle_snmp_user,
+            "snmp.group": self._handle_snmp_group,
+            "snmp.view": self._handle_snmp_view,
+            "snmp.enable_traps": self._handle_snmp_enable_traps,
+            "snmp.host": self._handle_snmp_host,
+            "snmp.trap_source": self._handle_snmp_trap_source,
+            "snmp.securityip": self._handle_snmp_securityip,
+            "snmp.securityip_mode": self._handle_snmp_securityip_mode,
+            "show.snmp": self._render_show_snmp,
+            "show.snmp.status": self._render_show_snmp_status,
+            # 端口镜像（手册 8.8.2）
+            "monitor.destination": self._handle_monitor_destination,
+            "monitor.source": self._handle_monitor_source,
+            "monitor.source_acl": self._handle_monitor_source_acl,
+            # 端口速率违背 / UP-DOWN Trap（手册 2.1.2 / 1.2.4）
+            "interface.rate_violation": self._handle_if_rate_violation,
+            "interface.updown_notification": self._handle_if_updown_notification,
+            # ARP GUARD（手册 3.10.2）
+            "interface.arp_guard": self._handle_if_arp_guard,
+            # DHCP Snooping（手册 3.16.2）
+            "dhcp.snooping.enable": self._handle_dhcp_snooping_enable,
+            "dhcp.snooping.binding_enable": self._handle_dhcp_snooping_binding_enable,
+            "interface.dhcp_snooping_trust": self._handle_if_dhcp_snooping_trust,
+            "interface.dhcp_snooping_action": self._handle_if_dhcp_snooping_action,
+            "dhcp.snooping.binding_arp": self._handle_dhcp_snooping_binding_arp,
+            "interface.dhcp_snooping_binding_dot1x": self._handle_if_dhcp_snooping_binding_dot1x,
+            # IPv6 RA / ND（手册 3.2.2）
+            "interface.ipv6_nd": self._handle_if_ipv6_nd,
+            # DHCPv6 服务器（手册 14.1.2）
+            "ipv6_dhcp.service": self._handle_ipv6_dhcp_service,
+            "dhcpv6_pool.command": self._handle_dhcpv6_pool_command,
+            "interface.ipv6_dhcp_server": self._handle_if_ipv6_dhcp_server,
+            # DHCP 服务器/中继（手册 3.14.3）
+            "dhcp.service": self._handle_service_dhcp,
+            "dhcp.forward_bootps": self._handle_forward_protocol_bootps,
+            "interface.helper_address": self._handle_if_helper_address,
+            # OSPFv3（手册 14.5.2）
+            "ospfv3.router_id": self._handle_ospfv3_router_id,
+            "ospfv3.passive_interface": self._handle_ospfv3_passive_interface,
+            "interface.ospfv3": self._handle_if_ospfv3,
+            # OSPF MD5 验证（手册 4.4.2）
+            "interface.ospf_auth": self._handle_if_ospf_auth,
         }
 
         handler_fn = dispatch_map.get(state_key)
@@ -449,6 +498,24 @@ class CS6200CommandHandlers:
             )
             if not any(str(e.get("seq")) == seq and e.get("action") == action for e in rmap["entries"]):
                 rmap["entries"].append({"action": action, "seq": seq, "sets": []})
+        elif state_key == "ipv6_dhcp.pool":
+            pool_name = str(args.get("<poolname>", "default")).strip() or "default"
+            pools = self.engine.state.setdefault("ipv6_dhcp", {}).setdefault("pools", {})
+            pools.setdefault(pool_name, {
+                "network_address": None,
+                "dns_servers": [],
+                "domain_name": None,
+                "excluded_addresses": [],
+                "lifetime": None,
+            })
+        elif state_key == "ospfv3.router":
+            tag = str(args.get("<tag>", "1")).strip() or "1"
+            procs = self.engine.state.setdefault("ospfv3", {}).setdefault("processes", {})
+            procs.setdefault(tag, {
+                "router_id": None,
+                "passive_interfaces": [],
+                "interfaces": {},
+            })
 
     # ========================================================================
     # 3. VLAN 与端口二层模式联动
@@ -1238,6 +1305,26 @@ class CS6200CommandHandlers:
 
         # 联动生成虚拟 OSPF 邻居状态（匹配直连 L3 接口或基于宣告网段生成）
         self._synthesize_ospf_neighbor(proc, net_ip, plen, area_id)
+        return ""
+
+    def _handle_ospf_router_id(self, args: Dict[str, Any], is_no: bool) -> str:
+        """配置 OSPF 进程 Router ID（手册 4.4.2）"""
+        if self.engine.current_mode != "router-ospf":
+            return "% Command only valid in OSPF configuration mode."
+        ctx = self.engine.current_frame.context_name  # 如 'ospf-1'
+        pid = ctx.split("-", 1)[-1] if "-" in ctx else "1"
+        proc = self.engine.state["ospf"]["processes"].setdefault(
+            pid, {"networks": [], "neighbors": []}
+        )
+        if is_no:
+            proc["router_id"] = None
+            return ""
+        router_id = str(args.get("<router_id>") or "").strip()
+        try:
+            ipaddress.IPv4Address(router_id)
+        except ValueError:
+            return "% Invalid Router ID."
+        proc["router_id"] = router_id
         return ""
 
     # ------------------------------------------------------------------
@@ -3253,6 +3340,794 @@ class CS6200CommandHandlers:
         return ""
 
     # ========================================================================
+    # 7.9 set01 交换机题目所需能力：SNMPv3 / 镜像 / 速率违背 / ARP GUARD /
+    #     DHCP Snooping / IPv6 RA / DHCPv6 / OSPFv3 / OSPF MD5 验证
+    # ========================================================================
+
+    @staticmethod
+    def _raw_words(args: Dict[str, Any]) -> List[str]:
+        """返回命令原始词序列（去掉行首 no）"""
+        words = [str(w) for w in (args.get("_raw_words") or [])]
+        if words and words[0].lower() == "no":
+            words = words[1:]
+        return words
+
+    def _snmp(self) -> Dict[str, Any]:
+        return self.engine.state.setdefault("snmp", {
+            "enabled": False,
+            "engineid": None,
+            "views": {},
+            "groups": {},
+            "users": {},
+            "enable_traps": False,
+            "hosts": [],
+            "trap_source": None,
+            "security_ips": [],
+            "securityip_check": None,
+            "community": {},
+        })
+
+    # ---------------- SNMP（手册 1.2.4） ----------------
+
+    def _handle_snmp_enable(self, args: Dict[str, Any], is_no: bool) -> str:
+        self._snmp()["enabled"] = not is_no
+        return ""
+
+    def _handle_snmp_community(self, args: Dict[str, Any], is_no: bool) -> str:
+        snmp = self._snmp()
+        words = self._raw_words(args)
+        if is_no:
+            name = words[2] if len(words) > 2 else ""
+            snmp["community"].pop(name, None)
+            return ""
+        if len(words) < 4:
+            return "% Incomplete command."
+        access = words[2].lower()
+        ptype = words[3]
+        name = words[4] if len(words) > 4 else ""
+        snmp["community"][name] = {"access": access, "type": ptype}
+        return ""
+
+    def _handle_snmp_engineid(self, args: Dict[str, Any], is_no: bool) -> str:
+        snmp = self._snmp()
+        if is_no:
+            snmp["engineid"] = None
+            return ""
+        engineid = str(args.get("<engine-string>") or "").strip()
+        if not engineid:
+            return "% Incomplete command."
+        snmp["engineid"] = engineid
+        return ""
+
+    @staticmethod
+    def _parse_snmp_user_words(words: List[str]) -> Optional[Dict[str, Any]]:
+        text = " ".join(words)
+        m = re.fullmatch(
+            r"snmp-server user (\S+) (\S+)"
+            r"(?: (authPriv|authNoPriv) auth (md5|sha) (\S+))?",
+            text,
+            re.IGNORECASE,
+        )
+        if not m:
+            return None
+        return {
+            "name": m.group(1),
+            "group": m.group(2),
+            "level": (m.group(3) or "").lower() or None,
+            "auth": (m.group(4) or "").lower() or None,
+            "key": m.group(5),
+        }
+
+    def _handle_snmp_user(self, args: Dict[str, Any], is_no: bool) -> str:
+        snmp = self._snmp()
+        words = self._raw_words(args)
+        if is_no:
+            name = words[2] if len(words) > 2 else ""
+            if name:
+                snmp["users"].pop(name, None)
+            return ""
+        parsed = self._parse_snmp_user_words(words)
+        if parsed is None:
+            return "% Invalid input detected at '^' marker."
+        name = parsed.pop("name")
+        snmp["users"][name] = parsed
+        return ""
+
+    def _handle_snmp_group(self, args: Dict[str, Any], is_no: bool) -> str:
+        snmp = self._snmp()
+        words = self._raw_words(args)
+        text = " ".join(words)
+        m = re.fullmatch(
+            r"snmp-server group (\S+) (noauthnopriv|authnopriv|authpriv)(.*)",
+            text,
+            re.IGNORECASE,
+        )
+        if not m:
+            return "% Invalid input detected at '^' marker."
+        name = m.group(1)
+        if is_no:
+            snmp["groups"].pop(name, None)
+            return ""
+        rest = m.group(3).split()
+        group: Dict[str, Any] = {"level": m.group(2).lower()}
+        i = 0
+        while i + 1 < len(rest):
+            key = rest[i].lower()
+            if key in ("read", "write", "notify"):
+                group[key] = rest[i + 1]
+                i += 2
+            else:
+                i += 1
+        snmp["groups"][name] = group
+        return ""
+
+    def _handle_snmp_view(self, args: Dict[str, Any], is_no: bool) -> str:
+        snmp = self._snmp()
+        words = self._raw_words(args)
+        if len(words) < 5:
+            return "% Incomplete command."
+        name, oid, action = words[2], words[3], words[4].lower()
+        if is_no:
+            snmp["views"].pop(name, None)
+            return ""
+        if action not in ("include", "exclude"):
+            return "% Invalid input detected at '^' marker."
+        snmp["views"].setdefault(name, [])
+        entry = {"oid": oid, "action": action}
+        if entry not in snmp["views"][name]:
+            snmp["views"][name].append(entry)
+        return ""
+
+    def _handle_snmp_enable_traps(self, args: Dict[str, Any], is_no: bool) -> str:
+        self._snmp()["enable_traps"] = not is_no
+        return ""
+
+    def _handle_snmp_host(self, args: Dict[str, Any], is_no: bool) -> str:
+        snmp = self._snmp()
+        words = self._raw_words(args)
+        text = " ".join(words)
+        m = re.fullmatch(
+            r"snmp-server host (\S+) (v1|v2c|v3)(?: (noauthnopriv|authnopriv|authpriv))? (\S+)",
+            text,
+            re.IGNORECASE,
+        )
+        if not m:
+            return "% Invalid input detected at '^' marker."
+        entry = {
+            "ip": m.group(1),
+            "version": m.group(2).lower(),
+            "level": (m.group(3) or "").lower() or None,
+            "user": m.group(4),
+        }
+        if is_no:
+            snmp["hosts"] = [
+                h for h in snmp["hosts"]
+                if not (h["ip"] == entry["ip"] and h["version"] == entry["version"]
+                        and h["user"] == entry["user"])
+            ]
+        else:
+            if entry not in snmp["hosts"]:
+                snmp["hosts"].append(entry)
+        return ""
+
+    def _handle_snmp_trap_source(self, args: Dict[str, Any], is_no: bool) -> str:
+        snmp = self._snmp()
+        if is_no:
+            snmp["trap_source"] = None
+            return ""
+        addr = str(args.get("<ipv4-address>") or "").strip()
+        try:
+            ipaddress.IPv4Address(addr)
+        except ValueError:
+            return "% Invalid IPv4 address."
+        snmp["trap_source"] = addr
+        return ""
+
+    def _handle_snmp_securityip(self, args: Dict[str, Any], is_no: bool) -> str:
+        snmp = self._snmp()
+        addr = str(
+            args.get("<ipv4-address>") or args.get("<ipv6-address>") or ""
+        ).strip()
+        if not addr:
+            return "% Incomplete command."
+        if is_no:
+            snmp["security_ips"] = [a for a in snmp["security_ips"] if a != addr]
+        elif addr not in snmp["security_ips"]:
+            snmp["security_ips"].append(addr)
+        return ""
+
+    def _handle_snmp_securityip_mode(self, args: Dict[str, Any], is_no: bool) -> str:
+        snmp = self._snmp()
+        if is_no:
+            snmp["securityip_check"] = None
+            return ""
+        raw = " ".join(self._raw_words(args)).lower()
+        snmp["securityip_check"] = "enable" if raw.endswith("enable") else "disable"
+        return ""
+
+    def _render_show_snmp_status(self, args: Dict[str, Any], is_no: bool) -> str:
+        snmp = self._snmp()
+        lines = [
+            "SNMP Configuration Information:",
+            f"  SNMP agent status           : {'enabled' if snmp['enabled'] else 'disabled'}",
+            f"  Local engine ID             : {snmp.get('engineid') or '-'}",
+            f"  Trap sending status         : {'enabled' if snmp.get('enable_traps') else 'disabled'}",
+            f"  Trap source address         : {snmp.get('trap_source') or '-'}",
+        ]
+        if snmp.get("security_ips"):
+            lines.append(f"  Security IP addresses       : {', '.join(snmp['security_ips'])}")
+        if snmp.get("securityip_check"):
+            lines.append(f"  Security IP check           : {snmp['securityip_check']}")
+        lines.append("  Views:")
+        if not snmp.get("views"):
+            lines.append("    (none)")
+        for name, entries in sorted(snmp["views"].items()):
+            for entry in entries:
+                lines.append(f"    {name}  oid {entry['oid']}  {entry['action']}")
+        lines.append("  Groups:")
+        if not snmp.get("groups"):
+            lines.append("    (none)")
+        for name, info in sorted(snmp["groups"].items()):
+            extra = "".join(
+                f" {key} {info[key]}" for key in ("read", "write", "notify") if info.get(key)
+            )
+            lines.append(f"    {name}  {info.get('level')}{extra}")
+        lines.append("  Users:")
+        if not snmp.get("users"):
+            lines.append("    (none)")
+        for name, info in sorted(snmp["users"].items()):
+            auth = (
+                f"  {info.get('level')} auth {info.get('auth')}" if info.get("auth") else ""
+            )
+            lines.append(f"    {name}  group {info.get('group')}{auth}")
+        lines.append("  Trap hosts:")
+        if not snmp.get("hosts"):
+            lines.append("    (none)")
+        for host in snmp.get("hosts", []):
+            level = f" {host['level']}" if host.get("level") else ""
+            lines.append(f"    {host['ip']}  {host['version']}{level}  user {host['user']}")
+        return "\n".join(lines)
+
+    def _render_show_snmp(self, args: Dict[str, Any], is_no: bool) -> str:
+        snmp = self._snmp()
+        status = "enabled" if snmp.get("enabled") else "disabled"
+        return "\n".join([
+            f"SNMP agent is {status}",
+            "SNMP packets input        : 0",
+            "  Bad SNMP version errors : 0",
+            "  Unknown community name  : 0",
+            "  Unknown user name       : 0",
+            "SNMP packets output       : 0",
+        ])
+
+    # ---------------- 端口镜像（手册 8.8.2） ----------------
+
+    def _monitor_session(self, session: str) -> Dict[str, Any]:
+        sessions = self.engine.state.setdefault("monitor", {}).setdefault("sessions", {})
+        return sessions.setdefault(session, {
+            "destinations": [],
+            "sources": [],
+            "acl_sources": [],
+        })
+
+    def _handle_monitor_destination(self, args: Dict[str, Any], is_no: bool) -> str:
+        words = self._raw_words(args)
+        if len(words) < 3:
+            return "% Incomplete command."
+        session = words[2]
+        sess = self._monitor_session(session)
+        if is_no:
+            sess["destinations"] = []
+            return ""
+        raw_list = words[6] if len(words) > 6 else ""
+        names = self.engine._expand_ethernet_list(raw_list)
+        for name in names:
+            if name not in sess["destinations"]:
+                sess["destinations"].append(name)
+        return ""
+
+    def _handle_monitor_source(self, args: Dict[str, Any], is_no: bool) -> str:
+        words = self._raw_words(args)
+        if len(words) < 7:
+            return "% Incomplete command."
+        session = words[2]
+        sess = self._monitor_session(session)
+        names = self.engine._expand_ethernet_list(words[6])
+        direction = words[7].lower() if len(words) > 7 else "both"
+        if is_no:
+            explicit_direction = len(words) > 7
+            sess["sources"] = [
+                src for src in sess["sources"]
+                if not (
+                    src["interface"] in names
+                    and (not explicit_direction or src["direction"] == direction)
+                )
+            ]
+            return ""
+        for name in names:
+            entry = {"interface": name, "direction": direction}
+            if entry not in sess["sources"]:
+                sess["sources"].append(entry)
+        return ""
+
+    def _handle_monitor_source_acl(self, args: Dict[str, Any], is_no: bool) -> str:
+        words = self._raw_words(args)
+        if len(words) < 9:
+            return "% Incomplete command."
+        session = words[2]
+        sess = self._monitor_session(session)
+        names = self.engine._expand_ethernet_list(words[6])
+        acl_num = words[8]
+        direction = words[9].lower() if len(words) > 9 else "both"
+        if is_no:
+            sess["acl_sources"] = [
+                src for src in sess["acl_sources"]
+                if not (src["interface"] in names and src["acl"] == acl_num)
+            ]
+            return ""
+        for name in names:
+            entry = {"interface": name, "acl": acl_num, "direction": direction}
+            if entry not in sess["acl_sources"]:
+                sess["acl_sources"].append(entry)
+        return ""
+
+    # ---------------- 端口速率违背 / UP-DOWN Trap ----------------
+
+    def _handle_if_rate_violation(self, args: Dict[str, Any], is_no: bool) -> str:
+        if_obj = self._get_current_interface()
+        if if_obj is None:
+            return "% Command only valid in interface configuration mode."
+        if is_no:
+            if_obj["rate_violation"] = {"rate": None, "recovery": None}
+            return ""
+        words = self._raw_words(args)
+        if len(words) < 2:
+            return "% Incomplete command."
+        rate_s = words[1]
+        if not rate_s.isdigit() or not (200 <= int(rate_s) <= 2000000):
+            return "% Invalid rate value, range is 200-2000000."
+        recovery = 300
+        if len(words) >= 4 and words[2].lower() == "recovery":
+            if not words[3].isdigit() or not (0 <= int(words[3]) <= 86400):
+                return "% Invalid recovery time, range is 0-86400."
+            recovery = int(words[3])
+        if_obj["rate_violation"] = {"rate": int(rate_s), "recovery": recovery}
+        return ""
+
+    def _handle_if_updown_notification(self, args: Dict[str, Any], is_no: bool) -> str:
+        if_obj = self._get_current_interface()
+        if if_obj is None:
+            return "% Command only valid in interface configuration mode."
+        if_obj["updown_notification"] = not is_no
+        return ""
+
+    # ---------------- ARP GUARD（手册 3.10.2） ----------------
+
+    def _handle_if_arp_guard(self, args: Dict[str, Any], is_no: bool) -> str:
+        if_obj = self._get_current_interface()
+        if if_obj is None:
+            return "% Command only valid in interface configuration mode."
+        addr = str(args.get("<ipv4-address>") or "").strip()
+        try:
+            ipaddress.IPv4Address(addr)
+        except ValueError:
+            return "% Invalid IPv4 address."
+        guard = if_obj.setdefault("arp_guard", [])
+        if is_no:
+            if_obj["arp_guard"] = [a for a in guard if a != addr]
+        elif addr not in guard:
+            guard.append(addr)
+        return ""
+
+    # ---------------- DHCP Snooping（手册 3.16.2） ----------------
+
+    def _dhcp_snooping(self) -> Dict[str, Any]:
+        return self.engine.state.setdefault("dhcp_snooping", {
+            "enabled": False,
+            "binding_enabled": False,
+            "binding_arp": False,
+            "conflict_logging": False,
+        })
+
+    def _handle_dhcp_snooping_enable(self, args: Dict[str, Any], is_no: bool) -> str:
+        self._dhcp_snooping()["enabled"] = not is_no
+        return ""
+
+    def _handle_dhcp_snooping_binding_enable(self, args: Dict[str, Any], is_no: bool) -> str:
+        self._dhcp_snooping()["binding_enabled"] = not is_no
+        return ""
+
+    def _handle_dhcp_snooping_binding_arp(self, args: Dict[str, Any], is_no: bool) -> str:
+        snooping = self._dhcp_snooping()
+        if not is_no and not snooping.get("enabled"):
+            return "% DHCP snooping is not enabled globally."
+        snooping["binding_arp"] = not is_no
+        return ""
+
+    def _handle_if_dhcp_snooping_trust(self, args: Dict[str, Any], is_no: bool) -> str:
+        if_obj = self._get_current_interface()
+        if if_obj is None:
+            return "% Command only valid in interface configuration mode."
+        if not is_no and not self._dhcp_snooping().get("enabled"):
+            return "% DHCP snooping is not enabled globally."
+        if_obj["dhcp_snooping_trust"] = not is_no
+        return ""
+
+    def _handle_if_dhcp_snooping_binding_dot1x(self, args: Dict[str, Any], is_no: bool) -> str:
+        if_obj = self._get_current_interface()
+        if if_obj is None:
+            return "% Command only valid in interface configuration mode."
+        if_obj["dhcp_snooping_binding_dot1x"] = not is_no
+        return ""
+
+    def _handle_if_dhcp_snooping_action(self, args: Dict[str, Any], is_no: bool) -> str:
+        if_obj = self._get_current_interface()
+        if if_obj is None:
+            return "% Command only valid in interface configuration mode."
+        if is_no:
+            if_obj["dhcp_snooping_action"] = None
+            return ""
+        if not self._dhcp_snooping().get("enabled"):
+            return "% DHCP snooping is not enabled globally."
+        words = self._raw_words(args)
+        action = words[4].lower() if len(words) > 4 else ""
+        if action not in ("shutdown", "blackhole"):
+            return "% Invalid action."
+        recovery = None
+        if len(words) >= 7 and words[5].lower() == "recovery":
+            if not words[6].isdigit() or not (0 <= int(words[6]) <= 86400):
+                return "% Invalid recovery time, range is 0-86400."
+            recovery = int(words[6])
+        if_obj["dhcp_snooping_action"] = {"action": action, "recovery": recovery}
+        return ""
+
+    # ---------------- IPv6 RA / ND（手册 3.2.2） ----------------
+
+    def _handle_if_ipv6_nd(self, args: Dict[str, Any], is_no: bool) -> str:
+        if_obj = self._get_current_interface()
+        if if_obj is None:
+            return "% Command only valid in interface configuration mode."
+        if not if_obj.get("ipv6_enable"):
+            if_obj["ipv6_enable"] = True
+        nd = if_obj.setdefault("ipv6_nd", {
+            "ra_lifetime": None,
+            "suppress_ra": False,
+            "managed_config": False,
+            "other_config": False,
+            "min_ra_interval": None,
+            "max_ra_interval": None,
+            "ra_mtu": None,
+            "ra_hoplimit": None,
+            "reachable_time": None,
+            "retrans_timer": None,
+            "ns_interval": None,
+            "dad_attempts": None,
+            "prefixes": [],
+        })
+        words = self._raw_words(args)
+        if len(words) < 3:
+            return "% Incomplete command."
+        sub = words[2].lower()
+        flag_map = {
+            "suppress-ra": "suppress_ra",
+            "managed-config-flag": "managed_config",
+            "other-config-flag": "other_config",
+        }
+        if sub in flag_map:
+            nd[flag_map[sub]] = not is_no
+            return ""
+        if sub == "prefix":
+            if len(words) < 4:
+                return "% Incomplete command."
+            prefix = words[3]
+            if is_no:
+                nd["prefixes"] = [p for p in nd["prefixes"] if p.get("prefix") != prefix]
+                return ""
+            options = [w.lower() for w in words[4:]]
+            entry = {
+                "prefix": prefix,
+                "off_link": "off-link" in options,
+                "no_autoconfig": "no-autoconfig" in options,
+            }
+            nd["prefixes"] = [p for p in nd["prefixes"] if p.get("prefix") != prefix]
+            nd["prefixes"].append(entry)
+            return ""
+        value_map = {
+            "ra-lifetime": "ra_lifetime",
+            "min-ra-interval": "min_ra_interval",
+            "max-ra-interval": "max_ra_interval",
+            "ra-mtu": "ra_mtu",
+            "ra-hoplimit": "ra_hoplimit",
+            "reachable-time": "reachable_time",
+            "retrans-timer": "retrans_timer",
+            "ns-interval": "ns_interval",
+            "dad": "dad_attempts",
+        }
+        key = value_map.get(sub)
+        if key is None:
+            return "% Invalid input detected at '^' marker."
+        if is_no:
+            nd[key] = None
+            return ""
+        raw_value = words[3] if len(words) > 3 else ""
+        if sub == "dad":
+            # ipv6 nd dad attempts <value>
+            raw_value = words[4] if len(words) > 4 else ""
+        if not raw_value.isdigit():
+            return "% Invalid value."
+        nd[key] = int(raw_value)
+        return ""
+
+    # ---------------- DHCPv6 服务器（手册 14.1.2） ----------------
+
+    def _handle_ipv6_dhcp_service(self, args: Dict[str, Any], is_no: bool) -> str:
+        self.engine.state.setdefault("ipv6_dhcp", {"service": False, "pools": {}})["service"] = not is_no
+        return ""
+
+    def _get_current_dhcpv6_pool(self) -> Optional[Tuple[str, Dict[str, Any]]]:
+        if self.engine.current_mode != "dhcpv6-pool":
+            return None
+        pool_name = self.engine.current_frame.context_name
+        pools = self.engine.state.setdefault("ipv6_dhcp", {}).setdefault("pools", {})
+        pool = pools.setdefault(pool_name, {
+            "network_address": None,
+            "dns_servers": [],
+            "domain_name": None,
+            "excluded_addresses": [],
+            "lifetime": None,
+        })
+        return pool_name, pool
+
+    def _handle_dhcpv6_pool_command(self, args: Dict[str, Any], is_no: bool) -> str:
+        res = self._get_current_dhcpv6_pool()
+        if res is None:
+            return "% Command only valid in DHCPv6 pool configuration mode."
+        _, pool = res
+        words = self._raw_words(args)
+        if not words:
+            return "% Incomplete command."
+        sub = words[0].lower()
+        if sub == "network-address":
+            if is_no:
+                pool["network_address"] = None
+                return ""
+            if len(words) < 3:
+                return "% Incomplete command."
+            start, second = words[1], words[2]
+            eui64 = "eui-64" in [w.lower() for w in words[3:]]
+            if ":" not in start:
+                return "% Invalid IPv6 address."
+            if ":" in second:
+                network = f"{start} {second}"
+            elif second.isdigit():
+                network = f"{start}/{second}"
+            else:
+                return "% Invalid network address."
+            pool["network_address"] = network + (" eui-64" if eui64 else "")
+            return ""
+        if sub == "dns-server":
+            if len(words) < 2 or ":" not in words[1]:
+                return "% Invalid IPv6 address."
+            addr = words[1]
+            if is_no:
+                pool["dns_servers"] = [a for a in pool["dns_servers"] if a != addr]
+            elif addr not in pool["dns_servers"]:
+                pool["dns_servers"].append(addr)
+            return ""
+        if sub == "domain-name":
+            if is_no:
+                pool["domain_name"] = None
+            elif len(words) >= 2:
+                pool["domain_name"] = words[1]
+            return ""
+        if sub == "excluded-address":
+            if len(words) < 2 or ":" not in words[1]:
+                return "% Invalid IPv6 address."
+            addr = words[1]
+            if is_no:
+                pool["excluded_addresses"] = [a for a in pool["excluded_addresses"] if a != addr]
+            elif addr not in pool["excluded_addresses"]:
+                pool["excluded_addresses"].append(addr)
+            return ""
+        if sub == "lifetime":
+            if is_no:
+                pool["lifetime"] = None
+                return ""
+            if len(words) < 3:
+                return "% Incomplete command."
+            pool["lifetime"] = f"{words[1]} {words[2]}"
+            return ""
+        return "% Invalid input detected at '^' marker."
+
+    def _handle_if_ipv6_dhcp_server(self, args: Dict[str, Any], is_no: bool) -> str:
+        if_obj = self._get_current_interface()
+        if if_obj is None:
+            return "% Command only valid in interface configuration mode."
+        if is_no:
+            if_obj["ipv6_dhcp_server"] = None
+            return ""
+        words = self._raw_words(args)
+        if len(words) < 4:
+            return "% Incomplete command."
+        pool_name = words[3]
+        pools = self.engine.state.setdefault("ipv6_dhcp", {}).setdefault("pools", {})
+        if pool_name not in pools:
+            return f"% DHCPv6 pool {pool_name} does not exist."
+        server: Dict[str, Any] = {"pool": pool_name, "preference": None,
+                                  "rapid_commit": False, "allow_hint": False}
+        low = [w.lower() for w in words[4:]]
+        if "preference" in low:
+            idx = low.index("preference")
+            if idx + 1 < len(low) and low[idx + 1].isdigit():
+                server["preference"] = int(low[idx + 1])
+        server["rapid_commit"] = "rapid-commit" in low
+        server["allow_hint"] = "allow-hint" in low
+        if_obj["ipv6_dhcp_server"] = server
+        return ""
+
+    # ---------------- DHCP 服务器/中继（手册 3.14.3） ----------------
+
+    def _get_dhcp_state(self) -> Dict[str, Any]:
+        return self.engine.state.setdefault("dhcp", {
+            "service": False,
+            "forward_bootps": False,
+        })
+
+    def _handle_service_dhcp(self, args: Dict[str, Any], is_no: bool) -> str:
+        self._get_dhcp_state()["service"] = not is_no
+        return ""
+
+    def _handle_forward_protocol_bootps(self, args: Dict[str, Any], is_no: bool) -> str:
+        dhcp = self._get_dhcp_state()
+        if not is_no and not dhcp.get("service"):
+            return "% DHCP service is not enabled. Run 'service dhcp' first."
+        dhcp["forward_bootps"] = not is_no
+        return ""
+
+    def _handle_if_helper_address(self, args: Dict[str, Any], is_no: bool) -> str:
+        if_obj = self._get_current_interface()
+        if if_obj is None:
+            return "% Command only valid in interface configuration mode."
+        addr = str(args.get("<ipaddress>") or "").strip()
+        try:
+            ipaddress.IPv4Address(addr)
+        except ValueError:
+            return "% Invalid IPv4 address."
+        helpers = if_obj.setdefault("helper_addresses", [])
+        if is_no:
+            if_obj["helper_addresses"] = [a for a in helpers if a != addr]
+        elif addr not in helpers:
+            helpers.append(addr)
+        return ""
+
+    # ---------------- OSPFv3（手册 14.5.2） ----------------
+
+    def _current_ospfv3_process(self) -> Optional[Dict[str, Any]]:
+        if self.engine.current_mode != "router-ospfv3":
+            return None
+        tag = str(self.engine.current_frame.meta.get("tag") or "").strip()
+        procs = self.engine.state.setdefault("ospfv3", {}).setdefault("processes", {})
+        if tag:
+            return procs.setdefault(tag, {"router_id": None, "passive_interfaces": [], "interfaces": {}})
+        return None
+
+    def _handle_ospfv3_router_id(self, args: Dict[str, Any], is_no: bool) -> str:
+        proc = self._current_ospfv3_process()
+        if proc is None:
+            return "% Command only valid in OSPFv3 configuration mode."
+        if is_no:
+            proc["router_id"] = None
+            return ""
+        router_id = str(args.get("<router_id>") or "").strip()
+        try:
+            ipaddress.IPv4Address(router_id)
+        except ValueError:
+            return "% Invalid Router ID."
+        proc["router_id"] = router_id
+        return ""
+
+    def _handle_ospfv3_passive_interface(self, args: Dict[str, Any], is_no: bool) -> str:
+        proc = self._current_ospfv3_process()
+        if proc is None:
+            return "% Command only valid in OSPFv3 configuration mode."
+        raw = str(args.get("<ifname>") or "").strip()
+        name = self._normalize_generic_interface_name(raw) or raw
+        passive = proc.setdefault("passive_interfaces", [])
+        if is_no:
+            proc["passive_interfaces"] = [n for n in passive if n != name]
+        elif name not in passive:
+            passive.append(name)
+        return ""
+
+    def _handle_if_ospfv3(self, args: Dict[str, Any], is_no: bool) -> str:
+        if_obj = self._get_current_interface()
+        if if_obj is None:
+            return "% Command only valid in interface configuration mode."
+        ospfv3 = if_obj.setdefault("ospfv3", {
+            "area": None,
+            "instance_id": None,
+            "cost": None,
+            "hello_interval": None,
+            "dead_interval": None,
+            "priority": None,
+        })
+        words = self._raw_words(args)
+        if words[:3] == ["ipv6", "router", "ospf"]:
+            if is_no:
+                ospfv3["area"] = None
+                ospfv3["instance_id"] = None
+                return ""
+            if "area" not in words:
+                return "% Incomplete command."
+            idx = words.index("area")
+            if idx + 1 >= len(words):
+                return "% Incomplete command."
+            area = words[idx + 1]
+            instance = None
+            if "instance-id" in words:
+                iidx = words.index("instance-id")
+                if iidx + 1 < len(words) and words[iidx + 1].isdigit():
+                    instance = int(words[iidx + 1])
+            ospfv3["area"] = area
+            ospfv3["instance_id"] = instance
+            return ""
+        if len(words) < 3:
+            return "% Incomplete command."
+        sub_map = {
+            "cost": ("cost", int),
+            "hello-interval": ("hello_interval", int),
+            "dead-interval": ("dead_interval", int),
+            "priority": ("priority", int),
+        }
+        key = sub_map.get(words[2].lower())
+        if key is None:
+            return "% Invalid input detected at '^' marker."
+        field, caster = key
+        if is_no:
+            ospfv3[field] = None
+            return ""
+        raw_value = words[3] if len(words) > 3 else ""
+        if not raw_value.isdigit():
+            return "% Invalid value."
+        ospfv3[field] = caster(raw_value)
+        return ""
+
+    # ---------------- OSPF MD5 验证（手册 4.4.2） ----------------
+
+    def _handle_if_ospf_auth(self, args: Dict[str, Any], is_no: bool) -> str:
+        if_obj = self._get_current_interface()
+        if if_obj is None:
+            return "% Command only valid in interface configuration mode."
+        auth = if_obj.setdefault("ospf_auth", {"mode": None, "key": None, "key_type": None})
+        words = self._raw_words(args)
+        sub = words[2].lower() if len(words) > 2 else ""
+        if sub == "authentication-key":
+            if is_no:
+                auth["key"] = None
+                auth["key_type"] = None
+                return ""
+            if len(words) < 4:
+                return "% Incomplete command."
+            key_type = None
+            value = words[3]
+            if value in ("0", "7") and len(words) >= 5:
+                key_type = value
+                value = words[4]
+            auth["key"] = value
+            auth["key_type"] = key_type
+            return ""
+        if is_no:
+            auth["mode"] = None
+            return ""
+        if len(words) < 4:
+            return "% Incomplete command."
+        mode = words[3].lower()
+        if mode not in ("message-digest", "null"):
+            return "% Invalid input detected at '^' marker."
+        auth["mode"] = mode
+        return ""
+
+    # ========================================================================
     # 8. 完整 `show running-config` 与对齐表格渲染器
     # ========================================================================
 
@@ -3265,6 +4140,12 @@ class CS6200CommandHandlers:
             lines.append(f" bandwidth {iinfo['bandwidth']}")
         if iinfo.get("mtu") and int(iinfo.get("mtu") or 1500) != 1500:
             lines.append(f" mtu {iinfo['mtu']}")
+        rate_violation = iinfo.get("rate_violation") or {}
+        if rate_violation.get("rate") is not None:
+            line = f" rate-violation {rate_violation['rate']}"
+            if rate_violation.get("recovery") is not None:
+                line += f" recovery {rate_violation['recovery']}"
+            lines.append(line)
         is_l3_logical = if_name.startswith(("Vlan", "Loopback", "Tunnel"))
         sw_mode = iinfo.get("switchport_mode", "access")
         if not is_l3_logical:
@@ -3277,6 +4158,8 @@ class CS6200CommandHandlers:
                     lines.append(f" switchport trunk allowed vlan {iinfo['trunk_allowed_vlans']}")
                 if iinfo.get("trunk_native_vlan", 1) != 1:
                     lines.append(f" switchport trunk native vlan {iinfo['trunk_native_vlan']}")
+            if iinfo.get("updown_notification"):
+                lines.append(" switchport updown notification enable")
 
         pg = iinfo.get("port_group")
         if not is_l3_logical and pg:
@@ -3294,6 +4177,17 @@ class CS6200CommandHandlers:
         if iinfo.get("ip_address"):
             ip_part, mask_part = iinfo["ip_address"].split("/")
             lines.append(f" ip address {ip_part} {mask_part}")
+        for helper in iinfo.get("helper_addresses") or []:
+            lines.append(f" ip helper-address {helper}")
+
+        # OSPF MD5 验证（手册 4.4.2）
+        ospf_auth = iinfo.get("ospf_auth") or {}
+        if ospf_auth.get("mode"):
+            lines.append(f" ip ospf authentication {ospf_auth['mode']}")
+        if ospf_auth.get("key") is not None:
+            key_type = ospf_auth.get("key_type")
+            prefix = f" {key_type}" if key_type else ""
+            lines.append(f" ip ospf authentication-key{prefix} {ospf_auth['key']}")
 
         # IPv6 双栈配置（接口使能 / 地址 / autostate）
         # 仅显式执行过 ipv6 enable 时才回显，地址配置触发的隐式使能不写入配置
@@ -3304,11 +4198,86 @@ class CS6200CommandHandlers:
         if iinfo.get("autostate") is False:
             lines.append(" no autostate")
 
+        # IPv6 RA / 邻居发现（手册 3.2.2）
+        nd = iinfo.get("ipv6_nd") or {}
+        if nd.get("ra_lifetime") is not None:
+            lines.append(f" ipv6 nd ra-lifetime {nd['ra_lifetime']}")
+        if nd.get("suppress_ra"):
+            lines.append(" ipv6 nd suppress-ra")
+        if nd.get("managed_config"):
+            lines.append(" ipv6 nd managed-config-flag")
+        if nd.get("other_config"):
+            lines.append(" ipv6 nd other-config-flag")
+        if nd.get("min_ra_interval") is not None:
+            lines.append(f" ipv6 nd min-ra-interval {nd['min_ra_interval']}")
+        if nd.get("max_ra_interval") is not None:
+            lines.append(f" ipv6 nd max-ra-interval {nd['max_ra_interval']}")
+        if nd.get("ra_mtu") is not None:
+            lines.append(f" ipv6 nd ra-mtu {nd['ra_mtu']}")
+        if nd.get("ra_hoplimit") is not None:
+            lines.append(f" ipv6 nd ra-hoplimit {nd['ra_hoplimit']}")
+        if nd.get("reachable_time") is not None:
+            lines.append(f" ipv6 nd reachable-time {nd['reachable_time']}")
+        if nd.get("retrans_timer") is not None:
+            lines.append(f" ipv6 nd retrans-timer {nd['retrans_timer']}")
+        if nd.get("ns_interval") is not None:
+            lines.append(f" ipv6 nd ns-interval {nd['ns_interval']}")
+        if nd.get("dad_attempts") is not None:
+            lines.append(f" ipv6 nd dad attempts {nd['dad_attempts']}")
+        for prefix_entry in nd.get("prefixes") or []:
+            line = f" ipv6 nd prefix {prefix_entry['prefix']}"
+            if prefix_entry.get("off_link"):
+                line += " off-link"
+            if prefix_entry.get("no_autoconfig"):
+                line += " no-autoconfig"
+            lines.append(line)
+
+        # DHCPv6 服务器绑定（手册 14.1.2）
+        dhcpv6_server = iinfo.get("ipv6_dhcp_server")
+        if dhcpv6_server:
+            line = f" ipv6 dhcp server {dhcpv6_server['pool']}"
+            if dhcpv6_server.get("preference") is not None:
+                line += f" preference {dhcpv6_server['preference']}"
+            if dhcpv6_server.get("rapid_commit"):
+                line += " rapid-commit"
+            if dhcpv6_server.get("allow_hint"):
+                line += " allow-hint"
+            lines.append(line)
+
+        # OSPFv3 接口配置（手册 14.5.2）
+        ospfv3_if = iinfo.get("ospfv3") or {}
+        if ospfv3_if.get("area") is not None:
+            line = f" ipv6 router ospf area {ospfv3_if['area']}"
+            if ospfv3_if.get("instance_id") is not None:
+                line += f" instance-id {ospfv3_if['instance_id']}"
+            lines.append(line)
+        if ospfv3_if.get("cost") is not None:
+            lines.append(f" ipv6 ospf cost {ospfv3_if['cost']}")
+        if ospfv3_if.get("hello_interval") is not None:
+            lines.append(f" ipv6 ospf hello-interval {ospfv3_if['hello_interval']}")
+        if ospfv3_if.get("dead_interval") is not None:
+            lines.append(f" ipv6 ospf dead-interval {ospfv3_if['dead_interval']}")
+        if ospfv3_if.get("priority") is not None:
+            lines.append(f" ipv6 ospf priority {ospfv3_if['priority']}")
+
         ag = iinfo.get("ip_access_group", {})
         if ag.get("in"):
             lines.append(f" ip access-group {ag['in']} in")
         if ag.get("out"):
             lines.append(f" ip access-group {ag['out']} out")
+
+        # ARP GUARD / DHCP Snooping（手册 3.10.2 / 3.16.2）
+        if not is_l3_logical:
+            if iinfo.get("dhcp_snooping_trust"):
+                lines.append(" ip dhcp snooping trust")
+            snooping_action = iinfo.get("dhcp_snooping_action")
+            if snooping_action:
+                line = f" ip dhcp snooping action {snooping_action['action']}"
+                if snooping_action.get("recovery") is not None:
+                    line += f" recovery {snooping_action['recovery']}"
+                lines.append(line)
+            for guarded_ip in iinfo.get("arp_guard") or []:
+                lines.append(f" arp-guard ip {guarded_ip}")
 
         # 基于流的重定向（手册 6.13）：端口级流重定向 / VLAN 重定向
         lines.extend(self._redirect_interface_lines(if_name, iinfo))
@@ -3377,6 +4346,8 @@ class CS6200CommandHandlers:
 
     def _ospf_config_lines(self, pid: Any, pdata: Dict[str, Any]) -> List[str]:
         lines: List[str] = [f"router ospf {pid}"]
+        if pdata.get("router_id"):
+            lines.append(f" router-id {pdata['router_id']}")
         for net in pdata.get("networks", []):
             lines.append(f" network {net['network']} {net['wildcard_or_mask']} area {net['area']}")
         return lines
@@ -3491,6 +4462,86 @@ class CS6200CommandHandlers:
                 f"accounting line {line_type} command {level} {info['mode']} {info['method']}"
             )
 
+        # SNMP 配置段（手册 1.2.4）
+        snmp = st.get("snmp") or {}
+        if snmp.get("enabled"):
+            lines.append("snmp-server enable")
+        if snmp.get("engineid"):
+            lines.append(f"snmp-server engineid {snmp['engineid']}")
+        for view_name, entries in sorted((snmp.get("views") or {}).items()):
+            for entry in entries:
+                lines.append(
+                    f"snmp-server view {view_name} {entry['oid']} {entry['action']}"
+                )
+        for group_name, info in sorted((snmp.get("groups") or {}).items()):
+            line = f"snmp-server group {group_name} {info.get('level', 'authpriv')}"
+            if info.get("read"):
+                line += f" read {info['read']}"
+            if info.get("write"):
+                line += f" write {info['write']}"
+            if info.get("notify"):
+                line += f" notify {info['notify']}"
+            lines.append(line)
+        for user_name, info in sorted((snmp.get("users") or {}).items()):
+            line = f"snmp-server user {user_name} {info.get('group')}"
+            if info.get("auth"):
+                line += (
+                    f" {info.get('level') or 'authPriv'} auth "
+                    f"{info['auth']} {info['key']}"
+                )
+            lines.append(line)
+        for community, info in sorted((snmp.get("community") or {}).items()):
+            lines.append(
+                f"snmp-server community {info.get('access', 'ro')} "
+                f"{info.get('type', '0')} {community}"
+            )
+        if snmp.get("enable_traps"):
+            lines.append("snmp-server enable traps")
+        for host in snmp.get("hosts") or []:
+            line = f"snmp-server host {host['ip']} {host['version']}"
+            if host.get("level"):
+                line += f" {host['level']}"
+            line += f" {host['user']}"
+            lines.append(line)
+        if snmp.get("trap_source"):
+            lines.append(f"snmp-server trap-source {snmp['trap_source']}")
+        for security_ip in snmp.get("security_ips") or []:
+            lines.append(f"snmp-server securityip {security_ip}")
+        if snmp.get("securityip_check"):
+            lines.append(f"snmp-server securityip {snmp['securityip_check']}")
+
+        # DHCP Snooping 全局配置段（手册 3.16.2）
+        snooping = st.get("dhcp_snooping") or {}
+        if snooping.get("enabled"):
+            lines.append("ip dhcp snooping enable")
+        if snooping.get("binding_enabled"):
+            lines.append("ip dhcp snooping binding enable")
+        if snooping.get("binding_arp"):
+            lines.append("ip dhcp snooping binding arp")
+
+        # 端口镜像配置段（手册 8.8.2）
+        for session_id, session in sorted(
+            ((st.get("monitor") or {}).get("sessions") or {}).items()
+        ):
+            for dest in session.get("destinations") or []:
+                dest_port = str(dest).replace("Ethernet", "")
+                lines.append(
+                    f"monitor session {session_id} destination interface ethernet {dest_port}"
+                )
+            for source in session.get("sources") or []:
+                src_port = str(source["interface"]).replace("Ethernet", "")
+                lines.append(
+                    f"monitor session {session_id} source interface ethernet "
+                    f"{src_port} {source['direction']}"
+                )
+            for source in session.get("acl_sources") or []:
+                acl_port = str(source["interface"]).replace("Ethernet", "")
+                lines.append(
+                    f"monitor session {session_id} source interface ethernet "
+                    f"{acl_port} access-list {source['acl']} "
+                    f"{source['direction']}"
+                )
+
         # 生成树全局配置
         stp = st.get("spanning_tree", {})
         if stp.get("enabled"):
@@ -3547,8 +4598,31 @@ class CS6200CommandHandlers:
             lines.append("!")
 
         # DHCP 地址池配置段
+        dhcp_state = st.get("dhcp") or {}
+        if dhcp_state.get("service"):
+            lines.append("service dhcp")
+        if dhcp_state.get("forward_bootps"):
+            lines.append("ip forward-protocol udp bootps")
         for pool_name, pinfo in st.get("dhcp_pools", {}).items():
             lines.extend(self._dhcp_pool_config_lines(pool_name, pinfo))
+            lines.append("!")
+
+        # DHCPv6 服务器配置段（手册 14.1.2）
+        ipv6_dhcp = st.get("ipv6_dhcp") or {}
+        if ipv6_dhcp.get("service"):
+            lines.append("service dhcpv6")
+        for pool_name, pool in sorted((ipv6_dhcp.get("pools") or {}).items()):
+            lines.append(f"ipv6 dhcp pool {pool_name}")
+            if pool.get("network_address"):
+                lines.append(f" network-address {pool['network_address']}")
+            for dns in pool.get("dns_servers") or []:
+                lines.append(f" dns-server {dns}")
+            if pool.get("domain_name"):
+                lines.append(f" domain-name {pool['domain_name']}")
+            for excluded in pool.get("excluded_addresses") or []:
+                lines.append(f" excluded-address {excluded}")
+            if pool.get("lifetime"):
+                lines.append(f" lifetime {pool['lifetime']}")
             lines.append("!")
 
         # ACL 配置段
@@ -3621,6 +4695,15 @@ class CS6200CommandHandlers:
 
         for pid, pdata in sorted(st.get("ospf", {}).get("processes", {}).items()):
             lines.extend(self._ospf_config_lines(pid, pdata))
+            lines.append("!")
+
+        # OSPFv3 配置段（手册 14.5.2）
+        for tag, proc in sorted((st.get("ospfv3") or {}).get("processes", {}).items()):
+            lines.append(f"router ipv6 ospf {tag}")
+            if proc.get("router_id"):
+                lines.append(f" router-id {proc['router_id']}")
+            for passive in proc.get("passive_interfaces") or []:
+                lines.append(f" passive-interface {passive}")
             lines.append("!")
 
         rip_lines = self._rip_config_lines()
@@ -3871,11 +4954,33 @@ class CS6200CommandHandlers:
             lines.append(f"  Description: {iinfo['description']}")
         lines.append(f"  MTU {mtu} bytes, BW {bandwidth} Kbit, DLY 5000 usec")
         lines.append(f"  Internet address is {iinfo.get('ip_address') or 'unassigned'}")
+        rate_violation = iinfo.get("rate_violation") or {}
+        if rate_violation.get("rate") is not None:
+            lines.append(
+                f"  Rate violation: {rate_violation['rate']}, "
+                f"recovery time: {rate_violation.get('recovery') or 300}s"
+            )
 
         if iinfo.get("ipv6_enable") or iinfo.get("ipv6_addresses"):
             lines.append("  IPv6 is enabled")
             for addr in iinfo.get("ipv6_addresses", []):
                 lines.append(f"    IPv6 address: {addr}")
+            nd = iinfo.get("ipv6_nd") or {}
+            if nd.get("ra_lifetime") is not None:
+                lines.append(f"  IPv6 RA lifetime: {nd['ra_lifetime']} seconds")
+            if nd.get("suppress_ra"):
+                lines.append("  IPv6 RA: suppressed")
+
+        ospfv3_if = iinfo.get("ospfv3") or {}
+        if ospfv3_if.get("area") is not None:
+            lines.append(f"  OSPFv3 area: {ospfv3_if['area']}")
+        ospf_auth = iinfo.get("ospf_auth") or {}
+        if ospf_auth.get("mode"):
+            lines.append(f"  OSPF authentication: {ospf_auth['mode']}")
+        if iinfo.get("dhcp_snooping_trust"):
+            lines.append("  DHCP snooping trust: enabled")
+        for guarded_ip in iinfo.get("arp_guard") or []:
+            lines.append(f"  ARP guard ip: {guarded_ip}")
 
         if iinfo.get("port_loopback"):
             lines.append("  Loopback test: enabled")

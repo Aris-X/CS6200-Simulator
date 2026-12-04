@@ -10,7 +10,7 @@
 .venv/bin/python main.py
 .venv/bin/python -m cs6200
 
-# 回归测试（必须 11/11）
+# 回归测试（必须 12/12）
 .venv/bin/python tests/run_all.py
 
 # CLI 冒烟（退出码必须 0）
@@ -25,8 +25,8 @@ printf 'enable\nquit\n' | .venv/bin/python main.py
 
 ```text
 cs6200/                模拟器源码（cli.py / engine.py / handlers.py）
-rules/                 11 份命令规则 JSON（316 条 / 314 条唯一语法）
-tests/                 11 个回归测试 + run_all.py
+rules/                 11 份命令规则 JSON（371 条 / 368 条唯一语法）
+tests/                 12 个回归测试 + run_all.py
 config/                startup-config.json（本地状态，不入库）
 docs/kb/               知识库（手册 467 节 + 赛题 10 套 + pattern）
   manual/              按三级节切分的手册 Markdown + syntax/

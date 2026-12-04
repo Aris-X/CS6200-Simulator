@@ -4,9 +4,9 @@ device: SW
 manual: 7.1.2
 rules: ["core_02_l2.json"]
 handlers: ["handlers.py:_handle_stp_region_name", "handlers.py:_handle_stp_region_revision", "handlers.py:_handle_stp_region_instance", "handlers.py:_handle_stp_mode", "handlers.py:_handle_stp_mst_priority", "handlers.py:_handle_if_stp_mst_cost", "handlers.py:_handle_if_stp_mst_port_priority"]
-tests: []
+tests: ["test_set01_sw.py"]
 sets: ["set01#T09", "set03#T09", "set05#T09", "set07#T09", "set09#T09"]
-status: partial
+status: implemented
 ---
 
 # pattern: mstp-load-balancing
@@ -40,10 +40,10 @@ status: partial
 
 ## 验收点（show 回显、状态字段）
 
-- `show spanning-tree`、`show spanning-tree mst configuration` 应显示域名、修订版本、实例映射。
-- 当前无专门 MSTP 测试，只有规则/处理器；标记 partial。
+- `show spanning-tree` 显示实例/根桥/端口角色，`show spanning-tree mst config` 显示域名、修订版本、实例与 VLAN 映射。
+- 已由 `test_set01_sw.py`（set01#T09：域 SKILLS/revision 1、实例 1→VLAN10/20、实例 2→VLAN60、1/0/5 与 1/0/6 实例开销、非骨干口 `no spanning-tree`）覆盖。
 
 ## 覆盖与缺口
 
-- 状态：**partial**；涉及 5 套。
+- 状态：**implemented**；涉及 5 套（AC 为根交换机的配置属范围外）。
 - 溯源：`set01#T09`、`set03#T09`、`set05#T09`、`set07#T09`、`set09#T09`。

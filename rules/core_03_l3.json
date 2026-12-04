@@ -564,5 +564,495 @@
     "state_key": "show.ipv6.interface",
     "no_cmd": "",
     "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd ra-lifetime <seconds>",
+    "params": {
+      "<seconds>": "路由公告生存期（秒）"
+    },
+    "desc": "配置路由器公告生存期（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd ra-lifetime",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd suppress-ra",
+    "params": {},
+    "desc": "禁止 IPv6 路由器公告（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd suppress-ra",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd managed-config-flag",
+    "params": {},
+    "desc": "标识地址信息由 DHCPv6 获取（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd managed-config-flag",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd other-config-flag",
+    "params": {},
+    "desc": "标识除地址外的其他信息由 DHCPv6 获取（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd other-config-flag",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd min-ra-interval <seconds>",
+    "params": {
+      "<seconds>": "最小公告间隔（秒）"
+    },
+    "desc": "配置路由器公告最小间隔（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd min-ra-interval",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd max-ra-interval <seconds>",
+    "params": {
+      "<seconds>": "最大公告间隔（秒）"
+    },
+    "desc": "配置路由器公告最大间隔（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd max-ra-interval",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd prefix <ipv6-address/prefix-length> [off-link] [no-autoconfig]",
+    "params": {
+      "<ipv6-address/prefix-length>": "公告前缀",
+      "off-link": "前缀不用于 on-link 判断",
+      "no-autoconfig": "不使用该前缀自动配置地址"
+    },
+    "desc": "配置路由器公告的地址前缀及参数（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd prefix <ipv6-address/prefix-length>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd ra-mtu <value>",
+    "params": {
+      "<value>": "公告 MTU 值"
+    },
+    "desc": "设置发送路由公告的 MTU（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd ra-mtu",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd ra-hoplimit <value>",
+    "params": {
+      "<value>": "公告 hoplimit 值"
+    },
+    "desc": "设置发送路由公告的 hoplimit（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd ra-hoplimit",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd reachable-time <seconds>",
+    "params": {
+      "<seconds>": "可达时间（秒）"
+    },
+    "desc": "设置发送路由公告的 reachable-time（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd reachable-time",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd retrans-timer <seconds>",
+    "params": {
+      "<seconds>": "重传定时器（秒）"
+    },
+    "desc": "设置发送路由公告的 retrans-timer（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd retrans-timer",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd ns-interval <seconds>",
+    "params": {
+      "<seconds>": "邻居请求间隔（秒）"
+    },
+    "desc": "设置 NS 消息发送间隔（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd ns-interval",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 nd dad attempts <value>",
+    "params": {
+      "<value>": "DAD 探测次数"
+    },
+    "desc": "设置重复地址检测次数（手册 3.2.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_nd",
+    "no_cmd": "no ipv6 nd dad attempts",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "service dhcpv6",
+    "params": {},
+    "desc": "启动 DHCPv6 服务（手册 14.1.2）",
+    "requires": "",
+    "state_key": "ipv6_dhcp.service",
+    "no_cmd": "no service dhcpv6",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "ipv6 dhcp pool <poolname>",
+    "params": {
+      "<poolname>": "DHCPv6 地址池名称"
+    },
+    "desc": "创建/进入 DHCPv6 地址池配置模式（手册 14.1.2）",
+    "requires": "",
+    "state_key": "ipv6_dhcp.pool",
+    "no_cmd": "no ipv6 dhcp pool <poolname>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "dhcpv6-pool"
+    ],
+    "syntax": "network-address <ipv6-pool-start-address> {<ipv6-pool-end-address> | <prefix-length>} [eui-64]",
+    "params": {
+      "<ipv6-pool-start-address>": "地址池起始地址",
+      "<ipv6-pool-end-address>": "地址池结束地址",
+      "<prefix-length>": "前缀长度",
+      "eui-64": "按 EUI-64 生成接口标识"
+    },
+    "desc": "配置 DHCPv6 地址池可分配的地址范围（手册 14.1.2）",
+    "requires": "",
+    "state_key": "dhcpv6_pool.command",
+    "no_cmd": "no network-address",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "dhcpv6-pool"
+    ],
+    "syntax": "dns-server <ipv6-address>",
+    "params": {
+      "<ipv6-address>": "DNS 服务器 IPv6 地址"
+    },
+    "desc": "为 DHCPv6 客户机配置 DNS 服务器（手册 14.1.2）",
+    "requires": "",
+    "state_key": "dhcpv6_pool.command",
+    "no_cmd": "no dns-server <ipv6-address>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "dhcpv6-pool"
+    ],
+    "syntax": "domain-name <domain-name>",
+    "params": {
+      "<domain-name>": "域名"
+    },
+    "desc": "为 DHCPv6 客户机配置域名（手册 14.1.2）",
+    "requires": "",
+    "state_key": "dhcpv6_pool.command",
+    "no_cmd": "no domain-name <domain-name>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "dhcpv6-pool"
+    ],
+    "syntax": "excluded-address <ipv6-address>",
+    "params": {
+      "<ipv6-address>": "排除的 IPv6 地址"
+    },
+    "desc": "排除地址池中不用于动态分配的地址（手册 14.1.2）",
+    "requires": "",
+    "state_key": "dhcpv6_pool.command",
+    "no_cmd": "no excluded-address <ipv6-address>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "dhcpv6-pool"
+    ],
+    "syntax": "lifetime {<valid-time> | infinity} {<preferred-time> | infinity}",
+    "params": {
+      "<valid-time>": "有效生存期（秒或 infinity）",
+      "<preferred-time>": "首选生存期（秒或 infinity）"
+    },
+    "desc": "配置 DHCPv6 地址池动态分配地址的生存期（手册 14.1.2）",
+    "requires": "",
+    "state_key": "dhcpv6_pool.command",
+    "no_cmd": "no lifetime",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 dhcp server <poolname> [preference <value>] [rapid-commit] [allow-hint]",
+    "params": {
+      "<poolname>": "绑定的 DHCPv6 地址池名称",
+      "<value>": "服务器优先级",
+      "rapid-commit": "允许快速提交",
+      "allow-hint": "允许客户端地址提示"
+    },
+    "desc": "在接口上启动 DHCPv6 服务器功能（手册 14.1.2）",
+    "requires": "",
+    "state_key": "interface.ipv6_dhcp_server",
+    "no_cmd": "no ipv6 dhcp server <poolname>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "router ipv6 ospf <tag>",
+    "params": {
+      "<tag>": "OSPFv3 进程号"
+    },
+    "desc": "启动 OSPFv3 路由进程并进入 OSPFv3 协议配置模式（手册 14.5.2）",
+    "requires": "",
+    "state_key": "ospfv3.router",
+    "no_cmd": "no router ipv6 ospf <tag>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "router-ospfv3"
+    ],
+    "syntax": "router-id <router_id>",
+    "params": {
+      "<router_id>": "OSPFv3 Router ID（点分十进制）"
+    },
+    "desc": "配置 OSPFv3 进程的 Router ID（手册 14.5.2）",
+    "requires": "",
+    "state_key": "ospfv3.router_id",
+    "no_cmd": "no router-id",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "router-ospfv3"
+    ],
+    "syntax": "passive-interface <ifname>",
+    "params": {
+      "<ifname>": "只收不发的接口名"
+    },
+    "desc": "将接口设置为 OSPFv3 只收不发（手册 14.5.2）",
+    "requires": "",
+    "state_key": "ospfv3.passive_interface",
+    "no_cmd": "no passive-interface <ifname>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 router ospf area <area-id> [instance-id <instance-id>]",
+    "params": {
+      "<area-id>": "OSPFv3 区域号",
+      "<instance-id>": "实例 ID"
+    },
+    "desc": "在接口上使能 OSPFv3 路由（手册 14.5.2）",
+    "requires": "",
+    "state_key": "interface.ospfv3",
+    "no_cmd": "no ipv6 router ospf area <area-id>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 ospf cost <cost>",
+    "params": {
+      "<cost>": "接口运行 OSPFv3 的代价"
+    },
+    "desc": "指定接口运行 OSPFv3 的代价（手册 14.5.2）",
+    "requires": "",
+    "state_key": "interface.ospfv3",
+    "no_cmd": "no ipv6 ospf cost",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 ospf hello-interval <time>",
+    "params": {
+      "<time>": "HELLO 报文发送间隔（秒）"
+    },
+    "desc": "配置接口 OSPFv3 HELLO 间隔（手册 14.5.2）",
+    "requires": "",
+    "state_key": "interface.ospfv3",
+    "no_cmd": "no ipv6 ospf hello-interval",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 ospf dead-interval <time>",
+    "params": {
+      "<time>": "邻居失效时间（秒）"
+    },
+    "desc": "配置接口 OSPFv3 邻居失效时间（手册 14.5.2）",
+    "requires": "",
+    "state_key": "interface.ospfv3",
+    "no_cmd": "no ipv6 ospf dead-interval",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ipv6 ospf priority <priority>",
+    "params": {
+      "<priority>": "DR 选举优先级"
+    },
+    "desc": "配置接口在 OSPFv3 DR 选举中的优先级（手册 14.5.2）",
+    "requires": "",
+    "state_key": "interface.ospfv3",
+    "no_cmd": "no ipv6 ospf priority",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ip ospf authentication {message-digest | null}",
+    "params": {
+      "{message-digest | null}": "验证方式：MD5 或空验证"
+    },
+    "desc": "配置接口接受 OSPF 数据包所需的验证方式（手册 4.4.2）",
+    "requires": "",
+    "state_key": "interface.ospf_auth",
+    "no_cmd": "no ip ospf authentication",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ip ospf authentication-key [0 | 7] <password>",
+    "params": {
+      "0": "明文密钥",
+      "7": "密文密钥",
+      "<password>": "OSPF 验证密钥"
+    },
+    "desc": "配置接口发送和接收 OSPF 报文所需的验证密钥（手册 4.4.2）",
+    "requires": "",
+    "state_key": "interface.ospf_auth",
+    "no_cmd": "no ip ospf authentication-key",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "router-ospf"
+    ],
+    "syntax": "router-id <router_id>",
+    "params": {
+      "<router_id>": "OSPF Router ID（点分十进制）"
+    },
+    "desc": "配置运行 OSPF 协议三层交换机的 Router ID（手册 4.4.2）",
+    "requires": "",
+    "state_key": "ospf.router_id",
+    "no_cmd": "no router-id",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "service dhcp",
+    "params": {},
+    "desc": "启动 DHCP 服务器/中继功能（手册 3.14.3）",
+    "requires": "",
+    "state_key": "dhcp.service",
+    "no_cmd": "no service dhcp",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "ip forward-protocol udp bootps",
+    "params": {},
+    "desc": "中继转发 UDP 67 端口的 DHCP 广播报文（手册 3.14.3）",
+    "requires": "",
+    "state_key": "dhcp.forward_bootps",
+    "no_cmd": "no ip forward-protocol udp bootps",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ip helper-address <ipaddress>",
+    "params": {
+      "<ipaddress>": "DHCP 中继目标服务器地址"
+    },
+    "desc": "指定 DHCP 中继转发的目标 IP 地址（手册 3.14.3）",
+    "requires": "",
+    "state_key": "interface.helper_address",
+    "no_cmd": "no ip helper-address <ipaddress>",
+    "output_example": ""
   }
 ]

@@ -1904,8 +1904,12 @@ def cmd_check(_args) -> int:
         elif "模拟器不识别" not in a.read_text(encoding="utf-8"):
             failures.append(f"exam/answers/{name} 缺“模拟器不识别 !”说明")
     rules_over = KB / "rules-overview.md"
-    if rules_over.exists() and "316" not in rules_over.read_text(encoding="utf-8"):
-        notes.append("rules-overview.md 未出现 316 条统计（可能规则已变更）")
+    expected_rule_total = (load_manifest().get("rules") or {}).get("rules")
+    if rules_over.exists() and expected_rule_total:
+        if str(expected_rule_total) not in rules_over.read_text(encoding="utf-8"):
+            notes.append(
+                f"rules-overview.md 未出现 {expected_rule_total} 条统计（可能规则已变更，请重新 build）"
+            )
 
     # 链接检查（只查导航/pattern/answer，避免遍历 600+ 文章）
     link_files = [KB / "INDEX.md", MANUAL_INDEX, EXAM_INDEX, coverage,

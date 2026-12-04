@@ -3,10 +3,10 @@ id: ipv6-addressing
 device: SW
 manual: 3.2.2
 rules: ["core_03_l3.json", "03_system.json"]
-handlers: ["handlers.py:_handle_if_ipv6_address", "handlers.py:_handle_if_ipv6_enable", "handlers.py:_handle_ipv6_enable"]
-tests: ["test_001sw.py", "test_loopback.py"]
+handlers: ["handlers.py:_handle_if_ipv6_address", "handlers.py:_handle_if_ipv6_enable", "handlers.py:_handle_ipv6_enable", "handlers.py:_handle_if_ipv6_nd", "handlers.py:_handle_ipv6_dhcp_service", "handlers.py:_handle_dhcpv6_pool_command", "handlers.py:_handle_if_ipv6_dhcp_server"]
+tests: ["test_001sw.py", "test_loopback.py", "test_set01_sw.py"]
 sets: ["set01#T18", "set02#T19", "set03#T19", "set04#T18", "set05#T19", "set06#T19", "set07#T18", "set08#T18", "set09#T19", "set10#T17"]
-status: partial
+status: implemented
 ---
 
 # pattern: ipv6-addressing
@@ -41,13 +41,14 @@ status: partial
 - 手册：`manual 3.2.2` [IP 配置](../../manual/ch03/3.2.2-IP-配置.md)。
 - 规则文件：`core_03_l3.json`, `03_system.json`；处理器：`handlers.py:_handle_if_ipv6_address`, `handlers.py:_handle_if_ipv6_enable`, `handlers.py:_handle_ipv6_enable`；测试：`test_001sw.py`, `test_loopback.py`。
 - 接口 `ipv6 enable` + `ipv6 address <prefix>/<len>`；SVI/物理口/Loopback 都按本套 `ipv6-plan.md`。
-- 题面还要求 RA 生存期 2 小时、IPv6 DHCP Server 地址范围；当前规则库没有 `ipv6 nd`/`ipv6 dhcp` 命令，属缺口。
+- RA：`ipv6 nd ra-lifetime / min-ra-interval / max-ra-interval / prefix / managed-config-flag / other-config-flag / suppress-ra / ra-mtu / ra-hoplimit / reachable-time / retrans-timer / ns-interval / dad attempts` 已实现。
+- DHCPv6 服务器：`service dhcpv6`、`ipv6 dhcp pool`、`network-address / dns-server / domain-name / excluded-address / lifetime`、接口 `ipv6 dhcp server <pool>` 已实现；DHCPv6 中继（手册 14.1.3）尚未覆盖，属残余缺口。
 
 ## 验收点（show 回显、状态字段）
 
-- `show ipv6 interface`/`show running-config` 显示地址与 enable 状态；RA/DHCPv6 暂不能验收。
+- `show ipv6 interface`/`show running-config` 显示地址、RA 参数、DHCPv6 池与接口绑定；已由 `test_set01_sw.py`（set01#T18：RA lifetime 7200、POOLv6-50、DNS 2400:3200::1、排除网关）覆盖。
 
 ## 覆盖与缺口
 
-- 状态：**partial**；涉及 10 套。
+- 状态：**implemented**（RA + DHCPv6 服务器；DHCPv6 中继未覆盖）；涉及 10 套。
 - 溯源：`set01#T18`、`set02#T19`、`set03#T19`、`set04#T18`、`set05#T19`、`set06#T19`、`set07#T18`、`set08#T18`、`set09#T19`、`set10#T17`。

@@ -112,16 +112,17 @@
 - 视觉摘要：用 `read_image` 实际打开 3 张不同 hash 的图，并对关键区域放大核对线数与“专线”文字；相同 hash 的套在摘要中注明“共用该图”，没有重复臆写。
 - 邻接表：20–25 行/套（端点去重后），每套附 Mermaid；接口 `?` 表示原表为空或原格写的是 VLAN 名称。**图上的平行线数通常少于表中逻辑链路数**（表按 VLAN/子接口逐条列），README 已写明“冲突以图为准”。
 - pattern：**22 个**（SW 18 + FW/AC/BC/WAF 4 个 out-of-scope）。
-  - implemented 11：vlan-access、port-security、loop-detection、qos-http-policing、qos-subnet-policing、flow-redirect、lacp-aggregation、acl-filtering、dhcp-server、ospf-routing、vrf-isolation。
-  - partial 5：mstp-load-balancing（无专门测试）、ipv6-addressing（RA/DHCPv6 缺规则）、port-rate-limit（rate-violation 缺规则）、arp-security（无专门测试）、multicast-igmp（规则有、处理器/测试缺）。
-  - missing 2：traffic-mirroring（无规则/处理器/测试）、snmp-v3（只有 enable/community，无 v3 组/用户）。
+  - implemented 17：vlan-access、port-security、loop-detection、qos-http-policing、qos-subnet-policing、flow-redirect、lacp-aggregation、acl-filtering、dhcp-server（含 DHCP 中继）、ospf-routing、vrf-isolation、mstp-load-balancing、ipv6-addressing（RA/DHCPv6 服务器）、port-rate-limit、arp-security（ARP GUARD）、traffic-mirroring、snmp-v3。
+  - partial 1：multicast-igmp（规则有、处理器/测试缺）。
+  - missing 0。
+  - 2026-12-03 更新：按 set01 交换机题目补齐镜像、SNMPv3、rate-violation、ARP GUARD、DHCP Snooping、DHCP 中继、IPv6 RA/DHCPv6、OSPFv3、OSPF MD5；由 `tests/test_set01_sw.py` 回放 `answers/set01-sw.md` 锁定；AES privacy 与 DHCPv6 中继仍缺手册/实现依据，见 pattern 备注。
   - out-of-scope 4：fw-security-policy、ac-wireless、bc-egress-nat、waf-web-protection。
 - `coverage.md` 为 22×10 矩阵，状态统计与 pattern front matter 一致；`mapping.md` 给出 14 章 ↔ 规则/处理器/测试 ↔ pattern 映射。
 
 ## 6. 工具、答案与索引
 
 - `tools/kb.py` 命令全部跑通：`build [--manual|--exam|--all]`、`stats`、`toc [N|exam]`、`find`、`show`、`set`、`task`、`syntax`、`check`。
-- `rules-overview.md`：从 11 份规则 JSON 生成，316 条 / 314 唯一语法，替代已删除的 `docs/all_rules.txt`。
+- `rules-overview.md`：从 11 份规则 JSON 生成，371 条 / 368 唯一语法（2026-12-03 更新），替代已删除的 `docs/all_rules.txt`。
 - `exam/answers/qos-task6.md`、`redirect-task7.md`：按 set01#T11 / set01#T12 生成；命令块内无 `!` 注释，开头注明模拟器不识别 `!` 注释行；两条脚本已在模拟器中实际执行验证。
 - `docs/kb/INDEX.md`：全局入口；`docs/kb/README.md`：AI 检索协议；`AGENTS.md`：项目规则/检索协议/完成定义/常见坑。
 
@@ -186,7 +187,7 @@
 
 1. **大节上下文**：6.1.2/10.3.3 等大节超过常用上下文预算，回答时需二次截取；建议后续按四级小节再切“分片”，但会破坏“一节一文件”的约定。
 2. **拓扑摘要无接口号**：图上没有接口/VLAN 文本，摘要只能到设备/区域/线数级；接口级结论必须回 `ip-plan.md`，且邻接表是逻辑链路反推，不能当物理连线图。
-3. **partial/missing 能力**：MSTP 测试、SNMPv3、镜像、端口 rate-violation、IPv6 RA/DHCPv6、ARP 防护、三层组播仍是缺口；`coverage.md` 是路线图，不是已完成承诺。
+3. **残余能力缺口**：三层组播（multicast-igmp）、DHCPv6 中继、SNMPv3 privacy（AES/DES）仍是缺口；其余 set01 涉及的 SW 能力已由 `test_set01_sw.py` 覆盖。
 4. **源文件依赖**：PDF/docx 按约定不入库；换机器重建必须把两份原始资料放回原路径，且赛项规程路径含中文与双空格。
 5. **`.venv/bin/pip` shebang 过期**：安装依赖必须用 `.venv/bin/python -m pip`。
 6. **未执行 git commit**：按任务要求，所有改动留在工作区，等待用户确认。

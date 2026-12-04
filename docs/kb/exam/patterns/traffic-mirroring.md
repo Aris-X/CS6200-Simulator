@@ -2,11 +2,11 @@
 id: traffic-mirroring
 device: SW
 manual: 8.8.2
-rules: []
-handlers: []
-tests: []
+rules: ["core_02_l2.json"]
+handlers: ["handlers.py:_handle_monitor_destination", "handlers.py:_handle_monitor_source", "handlers.py:_handle_monitor_source_acl"]
+tests: ["test_set01_sw.py"]
 sets: ["set02#T07", "set04#T07", "set06#T07", "set08#T07", "set01#T47", "set03#T48", "set05#T48", "set07#T47", "set09#T48"]
-status: missing
+status: implemented
 ---
 
 # pattern: traffic-mirroring
@@ -38,15 +38,17 @@ status: missing
 ## 实现要点与手册依据
 
 - 手册：`manual 8.8.2` [镜像配置任务序列](../../manual/ch08/8.8.2-镜像配置任务序列.md)。
-- 规则文件：无；处理器：无；测试：无。
-- 手册 8.8.2 有镜像源/目的端口配置，但当前 `rules/` 没有 monitor/mirror 规则，`handlers.py` 也没有镜像状态。
-- set02/04/06/08 明确要求在交换机上把流量镜像到 1/0/18；其余套为 AC→防火墙方向，设备归属需人工确认。
+- 规则文件：`core_02_l2.json`；处理器：`handlers.py:_handle_monitor_destination`、`_handle_monitor_source`、`_handle_monitor_source_acl`；测试：`test_set01_sw.py`。
+- 已实现：`monitor session <n> destination interface ethernet <port>`、`source interface ethernet <ports> {rx|tx|both}`、
+  `source interface ethernet <ports> access-list <num> {rx|tx|both}`；状态写入 `state["monitor"]["sessions"]`，并由 `show running-config` 回显。
+- set02/04/06/08 明确要求在交换机上把流量镜像到 1/0/18；其余套为 AC→防火墙方向，设备归属需人工确认（set01#T47 按 SW 的 AC 侧端口 1/0/5;1/0/6 处理）。
 
 ## 验收点（show 回显、状态字段）
 
-- 目标能力：`show mirror`/`show running-config` 能看到源端口、目的端口、方向；当前无法验收。
+- 手册 8.8.2 未收录 `show monitor`/`show mirror` 命令，验收以 `show running-config` 的 `monitor session ...` 行为准。
+- 本 pattern 已由 `test_set01_sw.py`（set01#T47：1/0/5;1/0/6 → 1/0/8）覆盖。
 
 ## 覆盖与缺口
 
-- 状态：**missing**；涉及 9 套。
+- 状态：**implemented**；涉及 9 套。
 - 溯源：`set02#T07`、`set04#T07`、`set06#T07`、`set08#T07`、`set01#T47`、`set03#T48`、`set05#T48`、`set07#T47`、`set09#T48`。

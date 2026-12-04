@@ -264,6 +264,8 @@ class CS6200CLIEngine:
         "class-map": "{hostname}(Config-ClassMap-{ctx})#",
         "policy-map": "{hostname}(Config-PolicyMap-{ctx})#",
         "policy-map-class": "{hostname}(Config-PolicyMap-{pm}-Class-{ctx})#",
+        "dhcpv6-pool": "{hostname}(Config-{ctx}-dhcpv6)#",
+        "router-ospfv3": "{hostname}(Config-Router)#",
     }
 
     # 需要重映射的 requires 关键词规则 (顺序敏感，优先匹配更具体的规则)
@@ -310,6 +312,11 @@ class CS6200CLIEngine:
         "interface.dhcp_snooping_binding_dot1x",
         "interface.spanning_tree.mst_cost",
         "interface.spanning_tree.mst_port_priority",
+        # 手册 2.1.2 / 3.10.2 / 3.16.2 / 1.2.4 中仅物理端口可用的命令
+        "interface.rate_violation",
+        "interface.updown_notification",
+        "interface.arp_guard",
+        "interface.dhcp_snooping_action",
     }
 
     def __init__(
@@ -433,8 +440,40 @@ class CS6200CLIEngine:
             },
             "dhcp_pools": {},
             "dhcp_snooping": {
+                "enabled": False,
+                "binding_enabled": False,
                 "binding_arp": False,
                 "conflict_logging": False,
+            },
+            # SNMP（手册 1.2.4）：v1/v2c 团体字与 v3 的 engineid/视图/组/用户/Trap
+            "snmp": {
+                "enabled": False,
+                "engineid": None,
+                "views": {},       # {view_name: [{"oid": ..., "action": "include|exclude"}]}
+                "groups": {},      # {group_name: {"level": ..., "read": ..., "write": ..., "notify": ...}}
+                "users": {},       # {user_name: {"group": ..., "level": ..., "auth": ..., "key": ...}}
+                "enable_traps": False,
+                "hosts": [],       # [{"ip": ..., "version": ..., "level": ..., "user": ...}]
+                "trap_source": None,
+                "security_ips": [],
+                "securityip_check": None,
+                "community": {},   # {community_string: {"access": "ro|rw", ...}}
+            },
+            # 端口镜像（手册 8.8.2）：{session_id: {"destinations": [...], "sources": [...], "acl_sources": [...]}}
+            "monitor": {"sessions": {}},
+            # DHCPv6 服务器（手册 14.1.2）
+            "ipv6_dhcp": {
+                "service": False,
+                "pools": {},       # {pool_name: {"network_address": ..., "dns_servers": [...], ...}}
+            },
+            # OSPFv3（手册 14.5.2）
+            "ospfv3": {
+                "processes": {},   # {tag: {"router_id": ..., "passive_interfaces": [...], "interfaces": {...}}}
+            },
+            # DHCP 服务器/中继（手册 3.14.3）
+            "dhcp": {
+                "service": False,
+                "forward_bootps": False,
             },
             "acls": {
                 "standard_numbered": {},
@@ -511,6 +550,37 @@ class CS6200CLIEngine:
             "pass_through_cos": False,
             "pass_through_dscp": False,
             "qos_queue_algorithm": None,
+            # IPv6 邻居发现/路由器公告（手册 3.2.2）
+            "ipv6_nd": {
+                "ra_lifetime": None,
+                "suppress_ra": False,
+                "managed_config": False,
+                "other_config": False,
+                "min_ra_interval": None,
+                "max_ra_interval": None,
+                "ra_mtu": None,
+                "ra_hoplimit": None,
+                "reachable_time": None,
+                "retrans_timer": None,
+                "ns_interval": None,
+                "dad_attempts": None,
+                "prefixes": [],
+            },
+            # IPv6 DHCP 服务器绑定（手册 14.1.2）
+            "ipv6_dhcp_server": None,
+            # DHCP 中继目标地址（手册 3.14.3）
+            "helper_addresses": [],
+            # OSPF MD5 验证（手册 4.4.2）
+            "ospf_auth": {"mode": None, "key": None, "key_type": None},
+            # OSPFv3 接口参数（手册 14.5.2）
+            "ospfv3": {
+                "area": None,
+                "instance_id": None,
+                "cost": None,
+                "hello_interval": None,
+                "dead_interval": None,
+                "priority": None,
+            },
         }
         if cls._is_l3_interface(if_name):
             return base
@@ -538,7 +608,14 @@ class CS6200CLIEngine:
                 "aging": {},
             },
             "dhcp_snooping_trust": False,
+            "dhcp_snooping_action": None,
             "anti_arpscan_trust": False,
+            # 端口收包速率违背控制（手册 2.1.2）
+            "rate_violation": {"rate": None, "recovery": None},
+            # ARP GUARD 受保护地址（手册 3.10.2）
+            "arp_guard": [],
+            # 端口 UP/DOWN Trap 通知（手册 1.2.4）
+            "updown_notification": False,
             # 基于流的重定向（手册 6.13）：端口级流重定向与 VLAN 重定向表
             "flow_redirects": [],
             "vlan_redirects": [],
@@ -2136,6 +2213,36 @@ class CS6200CLIEngine:
             self.push_view("dhcp-pool", context_name=pool_name)
             return ""
 
+        if state_key == "ipv6_dhcp.pool":
+            pool_name = str(args.get("<poolname>", "default")).strip() or "default"
+            pools = self.state.setdefault("ipv6_dhcp", {}).setdefault("pools", {})
+            if is_no:
+                pools.pop(pool_name, None)
+                return ""
+            pools.setdefault(pool_name, {
+                "network_address": None,
+                "dns_servers": [],
+                "domain_name": None,
+                "excluded_addresses": [],
+                "lifetime": None,
+            })
+            self.push_view("dhcpv6-pool", context_name=pool_name)
+            return ""
+
+        if state_key == "ospfv3.router":
+            tag = str(args.get("<tag>", "1")).strip() or "1"
+            procs = self.state.setdefault("ospfv3", {}).setdefault("processes", {})
+            if is_no:
+                procs.pop(tag, None)
+                return ""
+            procs.setdefault(tag, {
+                "router_id": None,
+                "passive_interfaces": [],
+                "interfaces": {},
+            })
+            self.push_view("router-ospfv3", context_name=f"ospfv3-{tag}", meta={"tag": tag})
+            return ""
+
         if state_key == "system.line_vty":
             first_l = args.get("<first-line>", "0")
             self.push_view("line", context_name=f"vty-{first_l}")
@@ -2317,4 +2424,3 @@ class CS6200CLIEngine:
             lines.append("!")
         lines.append("end")
         return "\n".join(lines)
-

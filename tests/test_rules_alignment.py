@@ -5,7 +5,7 @@ CS6200 Rule-Library Alignment Guard
 ===================================
 Regression checks that lock in the manual-alignment fixes:
 
-  1. All 9 rule files use the flat schema + English mode enums, and contain
+  1. All 11 rule files use the flat schema + English mode enums, and contain
      no duplicate (mode, syntax) definitions.
   2. Cisco/Huawei-only commands (ip routing / ipv6 unicast-routing / show this /
      show ip interface brief / show fan / line vty) are gone.
@@ -95,6 +95,7 @@ def run_alignment_suite() -> None:
         "any", "user", "priv", "global", "if", "vlan", "router",
         "router-ospf", "router-rip", "router-rip-af", "router-bgp", "router-msdp", "router-msdp-peer",
         "dhcp-pool", "line", "acl-std", "acl-ext", "time-range",
+        "dhcpv6-pool", "router-ospfv3",
         "vrf", "tunnel", "route-map", "mstp-region",
         "class-map", "policy-map", "policy-map-class",
     }

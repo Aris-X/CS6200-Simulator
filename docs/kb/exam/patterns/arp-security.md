@@ -2,11 +2,11 @@
 id: arp-security
 device: SW
 manual: 3.8.2
-rules: ["03_system.json"]
-handlers: ["handlers.py:_handle_anti_arpscan"]
-tests: []
+rules: ["03_system.json", "core_04_security.json"]
+handlers: ["handlers.py:_handle_anti_arpscan", "handlers.py:_handle_if_arp_guard"]
+tests: ["test_set01_sw.py"]
 sets: ["set02#T13", "set04#T13", "set06#T13", "set08#T13", "set01#T14", "set03#T15", "set05#T15", "set07#T14", "set09#T15", "set10#T13"]
-status: partial
+status: implemented
 ---
 
 # pattern: arp-security
@@ -39,15 +39,17 @@ status: partial
 ## 实现要点与手册依据
 
 - 手册：`manual 3.8.2` [防 ARP 扫描配置任务序列](../../manual/ch03/3.8.2-防-ARP-扫描配置任务序列.md)。
-- 规则文件：`03_system.json`；处理器：`handlers.py:_handle_anti_arpscan`；测试：无。
-- 防 ARP 扫描：`anti-arpscan enable [ip|port]`、端口/IP 阈值、信任端口/IP、恢复时间。
+- 规则文件：`03_system.json` + `core_04_security.json`；处理器：`handlers.py:_handle_anti_arpscan`、`_handle_if_arp_guard`；测试：`test_set01_sw.py`。
+- 防 ARP 扫描：`anti-arpscan enable [ip|port]`、端口/IP 阈值、信任端口/IP、恢复时间（部分命令仍为手册摘录，无处理器）。
+- 防 ARP 网关欺骗：接口 `arp-guard ip <addr>` 已实现，状态与 `show running-config` 回显落地。
 - 部分题面是“防 ARP 网关欺骗/ARP GUARD”，与 anti-arpscan 不是同一条命令；需要按本套原文区分。
 
 ## 验收点（show 回显、状态字段）
 
-- `show anti-arpscan`（若实现）显示阈值/信任项；当前只有规则与部分处理器，无专门测试。
+- `arp-guard` 以 `show running-config` 的 `arp-guard ip ...` 验收；`show anti-arpscan` 手册未收录，未实现该回显。
+- 已由 `test_set01_sw.py`（set01#T14：VLAN60 网关 `arp-guard ip 192.168.60.1`）覆盖。
 
 ## 覆盖与缺口
 
-- 状态：**partial**；涉及 10 套。
+- 状态：**implemented**（ARP GUARD 已覆盖；anti-arpscan 的 show 回显仍是缺口）；涉及 10 套。
 - 溯源：`set02#T13`、`set04#T13`、`set06#T13`、`set08#T13`、`set01#T14`、`set03#T15`、`set05#T15`、`set07#T14`、`set09#T15`、`set10#T13`。

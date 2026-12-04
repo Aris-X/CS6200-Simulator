@@ -2,11 +2,11 @@
 id: snmp-v3
 device: SW
 manual: 1.2.4
-rules: ["01_system.json"]
-handlers: []
-tests: []
+rules: ["core_01_base.json", "01_system.json"]
+handlers: ["handlers.py:_handle_snmp_enable", "handlers.py:_handle_snmp_engineid", "handlers.py:_handle_snmp_user", "handlers.py:_handle_snmp_group", "handlers.py:_handle_snmp_view", "handlers.py:_handle_snmp_enable_traps", "handlers.py:_handle_snmp_host", "handlers.py:_handle_snmp_trap_source", "handlers.py:_render_show_snmp_status"]
+tests: ["test_set01_sw.py"]
 sets: ["set01#T16", "set02#T27", "set03#T17", "set04#T26", "set05#T17", "set06#T27", "set07#T16", "set08#T26", "set09#T17", "set10#T22"]
-status: missing
+status: implemented
 ---
 
 # pattern: snmp-v3
@@ -39,15 +39,19 @@ status: missing
 ## 实现要点与手册依据
 
 - 手册：`manual 1.2.4` [SNMP 配置](../../manual/ch01/1.2.4-SNMP-配置.md)。
-- 规则文件：`01_system.json`；处理器：无；测试：无。
-- 题面要求 SNMPv3：engine id、组、视图、用户、AES/SHA、Trap 目的。
-- 当前规则只有 `snmp-server enable` 与 `snmp-server community`，没有 v3 group/user/view/host；处理器也没有 SNMP 逻辑。
+- 规则文件：`core_01_base.json`（v3 命令）+ `01_system.json`（enable/community）；处理器：`handlers.py:_handle_snmp_*`、`_render_show_snmp_status`；测试：`test_set01_sw.py`。
+- 已实现：`snmp-server engineid`、`view`、`group`、`user ... authPriv auth {md5|sha} <word>`、`enable traps`、
+  `host <ip> v3 {noauthnopriv|authnopriv|authpriv} <user>`、`trap-source`、`securityip`、端口 `switchport updown notification enable`；
+  `show snmp`/`show snmp status` 与 `show running-config` 均有回显。
+- 手册 1.2.4 的命令表只列出 `authPriv | authNoPriv` 与 `auth {md5 | sha} <word>`，**没有** privacy（AES/DES）密钥参数；
+  题面要求的 AES 密钥无法按手册写成独立参数，标 `[待核对]`（set01 答案用 `auth sha <key>`）。
 
 ## 验收点（show 回显、状态字段）
 
-- 目标能力：`show snmp`/`show running-config` 显示 v3 用户与组；当前无法验收。
+- `show snmp status` 显示 engineid、视图、组、用户、Trap 目的与 Trap 源地址；`show running-config` 回显全部 v3 配置。
+- 已由 `test_set01_sw.py`（set01#T16）覆盖；AES privacy 密钥缺手册依据，暂不验收。
 
 ## 覆盖与缺口
 
-- 状态：**missing**；涉及 10 套。
+- 状态：**implemented**（SW 侧 5 套；另 5 套 SNMP 在 FW，属范围外）；涉及 10 套。
 - 溯源：`set01#T16`、`set02#T27`、`set03#T17`、`set04#T26`、`set05#T17`、`set06#T27`、`set07#T16`、`set08#T26`、`set09#T17`、`set10#T22`。

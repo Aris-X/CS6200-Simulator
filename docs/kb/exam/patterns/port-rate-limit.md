@@ -2,11 +2,11 @@
 id: port-rate-limit
 device: SW
 manual: 2.1.2
-rules: ["02_system.json"]
-handlers: ["handlers.py:_handle_if_mtu"]
-tests: ["test_loopback.py"]
+rules: ["02_system.json", "core_02_l2.json"]
+handlers: ["handlers.py:_handle_if_mtu", "handlers.py:_handle_if_rate_violation"]
+tests: ["test_loopback.py", "test_set01_sw.py"]
 sets: ["set01#T22", "set02#T24", "set03#T23", "set04#T23", "set05#T23", "set06#T24", "set07#T22", "set08#T23", "set09#T23", "set10#T21"]
-status: partial
+status: implemented
 ---
 
 # pattern: port-rate-limit
@@ -39,15 +39,16 @@ status: partial
 ## 实现要点与手册依据
 
 - 手册：`manual 2.1.2` [业务端口配置](../../manual/ch02/2.1.2-业务端口配置.md)。
-- 规则文件：`02_system.json`；处理器：`handlers.py:_handle_if_mtu`；测试：`test_loopback.py`。
+- 规则文件：`02_system.json` + `core_02_l2.json`；处理器：`handlers.py:_handle_if_mtu`、`_handle_if_rate_violation`；测试：`test_loopback.py`、`test_set01_sw.py`。
 - 题面：端口收包速率超过阈值关闭端口、恢复时间 N 分钟；同时把 MTU 设为 1600。
-- `mtu` 已实现；手册 2.1.2 的 `rate-violation <200-2000000> [recovery ...]` 尚未进入规则/处理器。
+- 已实现 `rate-violation <200-2000000> [recovery <0-86400>]`（默认恢复 300s）与 `mtu <64-9216>`，范围校验、running-config 与 `show interface` 回显均已落地。
 
 ## 验收点（show 回显、状态字段）
 
-- `show interface` 应显示 MTU 与 rate-violation 状态；当前只能验收 MTU 部分。
+- `show interface` 显示 `Rate violation: <阈值>, recovery time: <秒>s` 与 MTU；`show running-config` 回显 `rate-violation ...` / `mtu ...`。
+- 已由 `test_set01_sw.py`（set01#T22：11 口 30000 / recovery 300 / MTU 1600）覆盖。
 
 ## 覆盖与缺口
 
-- 状态：**partial**；涉及 10 套。
+- 状态：**implemented**；涉及 10 套。
 - 溯源：`set01#T22`、`set02#T24`、`set03#T23`、`set04#T23`、`set05#T23`、`set06#T24`、`set07#T22`、`set08#T23`、`set09#T23`、`set10#T21`。

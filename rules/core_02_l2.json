@@ -549,5 +549,82 @@
     "state_key": "show.switchport.interface",
     "no_cmd": "",
     "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "monitor session <session> destination interface ethernet <interface-list>",
+    "params": {
+      "<session>": "镜像会话号",
+      "<interface-list>": "镜像目的端口列表"
+    },
+    "desc": "指定镜像目的端口（手册 8.8.2）",
+    "requires": "",
+    "state_key": "monitor.destination",
+    "no_cmd": "no monitor session <session> destination interface",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "monitor session <session> source interface ethernet <interface-list> {rx | tx | both}",
+    "params": {
+      "<session>": "镜像会话号",
+      "<interface-list>": "镜像源端口列表",
+      "{rx | tx | both}": "镜像方向：收/发/双向"
+    },
+    "desc": "指定镜像源端口及方向（手册 8.8.2）",
+    "requires": "",
+    "state_key": "monitor.source",
+    "no_cmd": "no monitor session <session> source interface ethernet <interface-list>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "monitor session <session> source interface ethernet <interface-list> access-list <num> {rx | tx | both}",
+    "params": {
+      "<session>": "镜像会话号",
+      "<interface-list>": "流镜像源端口列表",
+      "<num>": "流镜像引用的 ACL 号",
+      "{rx | tx | both}": "镜像方向"
+    },
+    "desc": "指定流镜像源端口及应用规则（手册 8.8.2）",
+    "requires": "",
+    "state_key": "monitor.source_acl",
+    "no_cmd": "no monitor session <session> source interface ethernet <interface-list> access-list <num>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "rate-violation <200-2000000> [recovery <0-86400>]",
+    "params": {
+      "<200-2000000>": "端口收包速率阈值",
+      "<0-86400>": "端口关闭后的恢复时间（秒，默认 300）"
+    },
+    "desc": "端口收包速率超阈值时关闭端口，可配置恢复时间（手册 2.1.2）",
+    "requires": "",
+    "state_key": "interface.rate_violation",
+    "no_cmd": "no rate-violation",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "switchport updown notification enable",
+    "params": {
+      "enable": "开启端口 UP/DOWN Trap 通知"
+    },
+    "desc": "开启/关闭端口 UP/DOWN 事件发送 Trap 的功能（手册 1.2.4）",
+    "requires": "",
+    "state_key": "interface.updown_notification",
+    "no_cmd": "no switchport updown notification enable",
+    "output_example": ""
   }
 ]

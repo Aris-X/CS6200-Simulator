@@ -1,6 +1,6 @@
 # CS6200 规则库命令总览（自动生成）
 
-> 来源：`rules/*.json`；11 个文件、316 条规则、314 条唯一语法。
+> 来源：`rules/*.json`；11 个文件、371 条规则、368 条唯一语法。
 > 本文件替代已删除的 `docs/all_rules.txt`，由 `tools/kb.py build` 重建；不要手改。
 > 规则是模拟器的语法来源，但**不是手册**：回答前仍要 `kb show` 对应手册节。
 
@@ -8,10 +8,10 @@
 
 | 文件 | 规则数 |
 |---|---|
-| `core_01_base.json` | 22 |
-| `core_02_l2.json` | 36 |
-| `core_03_l3.json` | 22 |
-| `core_04_security.json` | 38 |
+| `core_01_base.json` | 33 |
+| `core_02_l2.json` | 41 |
+| `core_03_l3.json` | 57 |
+| `core_04_security.json` | 42 |
 | `core_05_qos.json` | 43 |
 | `core_06_redirect.json` | 6 |
 | `01_system.json` | 13 |
@@ -46,6 +46,17 @@
 | 20 | global | `authentication enable <method1> [<method2>]` | 配置 enable 认证方法列表 | `system.authentication_enable` | `no authentication enable` |
 | 21 | global | `authorization line {console \| vty \| web} exec {local \| radius \| tacacs}` | 配置远程登录授权方法列表 | `system.authorization_line` | `no authorization line {console \| vty \| web} exec` |
 | 22 | global | `accounting line {console \| vty} command <1-15> {start-stop \| stop-only \| none} {radius \| tacacs}` | 配置登录记账方法列表 | `system.accounting_line` | `no accounting line {console \| vty} command <1-15>` |
+| 23 | global | `snmp-server engineid <engine-string>` | 配置交换机本地 SNMP 引擎号（用于 v3） | `snmp.engineid` | `no snmp-server engineid` |
+| 24 | global | `snmp-server user <user-string> <group-string> [{authPriv \| authNoPriv} auth {md5 \| sha} <word>]` | 为 SNMP v3 组添加用户并配置 USM 认证 | `snmp.user` | `no snmp-server user <user-string>` |
+| 25 | global | `snmp-server group <group-string> {noauthnopriv \| authnopriv \| authpriv} [[read <read-string>] [write <write-string>] [notify <notify-string>]]` | 配置 SNMP v3 组及读写视图（VACM） | `snmp.group` | `no snmp-server group <group-string> {noauthnopriv \| authnopriv \| authpriv}` |
+| 26 | global | `snmp-server view <view-string> <oid-string> {include \| exclude}` | 配置 SNMP v3 视图 | `snmp.view` | `no snmp-server view <view-string> [<oid-string>]` |
+| 27 | global | `snmp-server enable traps` | 允许设备发送 Trap 消息（v1/v2c/v3） | `snmp.enable_traps` | `no snmp-server enable traps` |
+| 28 | global | `snmp-server host <host-ipv4-address> {v1 \| v2c \| {v3 {Noauthnopriv \| Authnopriv \| Authpriv}}} <user-string>` | 配置接收 Trap 的网管站 | `snmp.host` | `no snmp-server host <host-ipv4-address> {v1 \| v2c \| {v3 {Noauthnopriv \| Authnopriv \| Authpriv}}} <user-string>` |
+| 29 | global | `snmp-server trap-source <ipv4-address>` | 配置发送 Trap 时使用的源地址（常用 Loopback 地址） | `snmp.trap_source` | `no snmp-server trap-source <ipv4-address>` |
+| 30 | global | `snmp-server securityip {<ipv4-address> \| <ipv6-address>}` | 配置允许访问本交换机的 NMS 安全地址 | `snmp.securityip` | `no snmp-server securityip {<ipv4-address> \| <ipv6-address>}` |
+| 31 | global | `snmp-server securityip {enable \| disable}` | 打开/关闭 NMS 管理站安全 IP 地址检查 | `snmp.securityip_mode` | `—` |
+| 32 | any | `show snmp status` | 显示 SNMP 配置信息 | `show.snmp.status` | `—` |
+| 33 | any | `show snmp` | 显示 SNMP 收发报文统计信息 | `show.snmp` | `—` |
 
 ## core_02_l2.json
 
@@ -87,6 +98,11 @@
 | 34 | priv, global, if, vlan, mstp-region | `show spanning-tree [mst <0-48>]` | 显示生成树协议状态与指定实例端口信息 | `show.spanning_tree` | `—` |
 | 35 | priv, global, if, vlan | `show switchport interface [ethernet <interface-list>]` | 显示交换机端口的VLAN端口模式、所属VLAN及Trunk放行信息 | `show.switchport.interface` | `—` |
 | 36 | priv, global, if, vlan | `show switchport interface port-channel <port-channel-number>` | 显示指定聚合口的VLAN端口模式、所属VLAN及Trunk放行信息 | `show.switchport.interface` | `—` |
+| 37 | global | `monitor session <session> destination interface ethernet <interface-list>` | 指定镜像目的端口（手册 8.8.2） | `monitor.destination` | `no monitor session <session> destination interface` |
+| 38 | global | `monitor session <session> source interface ethernet <interface-list> {rx \| tx \| both}` | 指定镜像源端口及方向（手册 8.8.2） | `monitor.source` | `no monitor session <session> source interface ethernet <interface-list>` |
+| 39 | global | `monitor session <session> source interface ethernet <interface-list> access-list <num> {rx \| tx \| both}` | 指定流镜像源端口及应用规则（手册 8.8.2） | `monitor.source_acl` | `no monitor session <session> source interface ethernet <interface-list> access-list <num>` |
+| 40 | if | `rate-violation <200-2000000> [recovery <0-86400>]` | 端口收包速率超阈值时关闭端口，可配置恢复时间（手册 2.1.2） | `interface.rate_violation` | `no rate-violation` |
+| 41 | if | `switchport updown notification enable` | 开启/关闭端口 UP/DOWN 事件发送 Trap 的功能（手册 1.2.4） | `interface.updown_notification` | `no switchport updown notification enable` |
 
 ## core_03_l3.json
 
@@ -114,6 +130,41 @@
 | 20 | priv, global, if, vlan, router, router-ospf, router-rip, router-rip-af, router-bgp, router-msdp, router-msdp-peer, dhcp-pool, line, acl-std, acl-ext, time-range, vrf, tunnel, route-map | `show ipv6 interface vlan <vlan-id>` | 显示指定 VLAN 接口的 IPv6 状态与地址信息 | `show.ipv6.interface` | `—` |
 | 21 | priv, global, if, vlan, router, router-ospf, router-rip, router-rip-af, router-bgp, router-msdp, router-msdp-peer, dhcp-pool, line, acl-std, acl-ext, time-range, vrf, tunnel, route-map | `show ipv6 interface ethernet <interface-list>` | 显示指定以太网端口的 IPv6 状态与地址信息 | `show.ipv6.interface` | `—` |
 | 22 | priv, global, if, vlan, router, router-ospf, router-rip, router-rip-af, router-bgp, router-msdp, router-msdp-peer, dhcp-pool, line, acl-std, acl-ext, time-range, vrf, tunnel, route-map | `show ipv6 interface port-channel <port-channel-number>` | 显示指定聚合口的 IPv6 状态与地址信息 | `show.ipv6.interface` | `—` |
+| 23 | if | `ipv6 nd ra-lifetime <seconds>` | 配置路由器公告生存期（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd ra-lifetime` |
+| 24 | if | `ipv6 nd suppress-ra` | 禁止 IPv6 路由器公告（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd suppress-ra` |
+| 25 | if | `ipv6 nd managed-config-flag` | 标识地址信息由 DHCPv6 获取（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd managed-config-flag` |
+| 26 | if | `ipv6 nd other-config-flag` | 标识除地址外的其他信息由 DHCPv6 获取（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd other-config-flag` |
+| 27 | if | `ipv6 nd min-ra-interval <seconds>` | 配置路由器公告最小间隔（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd min-ra-interval` |
+| 28 | if | `ipv6 nd max-ra-interval <seconds>` | 配置路由器公告最大间隔（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd max-ra-interval` |
+| 29 | if | `ipv6 nd prefix <ipv6-address/prefix-length> [off-link] [no-autoconfig]` | 配置路由器公告的地址前缀及参数（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd prefix <ipv6-address/prefix-length>` |
+| 30 | if | `ipv6 nd ra-mtu <value>` | 设置发送路由公告的 MTU（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd ra-mtu` |
+| 31 | if | `ipv6 nd ra-hoplimit <value>` | 设置发送路由公告的 hoplimit（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd ra-hoplimit` |
+| 32 | if | `ipv6 nd reachable-time <seconds>` | 设置发送路由公告的 reachable-time（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd reachable-time` |
+| 33 | if | `ipv6 nd retrans-timer <seconds>` | 设置发送路由公告的 retrans-timer（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd retrans-timer` |
+| 34 | if | `ipv6 nd ns-interval <seconds>` | 设置 NS 消息发送间隔（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd ns-interval` |
+| 35 | if | `ipv6 nd dad attempts <value>` | 设置重复地址检测次数（手册 3.2.2） | `interface.ipv6_nd` | `no ipv6 nd dad attempts` |
+| 36 | global | `service dhcpv6` | 启动 DHCPv6 服务（手册 14.1.2） | `ipv6_dhcp.service` | `no service dhcpv6` |
+| 37 | global | `ipv6 dhcp pool <poolname>` | 创建/进入 DHCPv6 地址池配置模式（手册 14.1.2） | `ipv6_dhcp.pool` | `no ipv6 dhcp pool <poolname>` |
+| 38 | dhcpv6-pool | `network-address <ipv6-pool-start-address> {<ipv6-pool-end-address> \| <prefix-length>} [eui-64]` | 配置 DHCPv6 地址池可分配的地址范围（手册 14.1.2） | `dhcpv6_pool.command` | `no network-address` |
+| 39 | dhcpv6-pool | `dns-server <ipv6-address>` | 为 DHCPv6 客户机配置 DNS 服务器（手册 14.1.2） | `dhcpv6_pool.command` | `no dns-server <ipv6-address>` |
+| 40 | dhcpv6-pool | `domain-name <domain-name>` | 为 DHCPv6 客户机配置域名（手册 14.1.2） | `dhcpv6_pool.command` | `no domain-name <domain-name>` |
+| 41 | dhcpv6-pool | `excluded-address <ipv6-address>` | 排除地址池中不用于动态分配的地址（手册 14.1.2） | `dhcpv6_pool.command` | `no excluded-address <ipv6-address>` |
+| 42 | dhcpv6-pool | `lifetime {<valid-time> \| infinity} {<preferred-time> \| infinity}` | 配置 DHCPv6 地址池动态分配地址的生存期（手册 14.1.2） | `dhcpv6_pool.command` | `no lifetime` |
+| 43 | if | `ipv6 dhcp server <poolname> [preference <value>] [rapid-commit] [allow-hint]` | 在接口上启动 DHCPv6 服务器功能（手册 14.1.2） | `interface.ipv6_dhcp_server` | `no ipv6 dhcp server <poolname>` |
+| 44 | global | `router ipv6 ospf <tag>` | 启动 OSPFv3 路由进程并进入 OSPFv3 协议配置模式（手册 14.5.2） | `ospfv3.router` | `no router ipv6 ospf <tag>` |
+| 45 | router-ospfv3 | `router-id <router_id>` | 配置 OSPFv3 进程的 Router ID（手册 14.5.2） | `ospfv3.router_id` | `no router-id` |
+| 46 | router-ospfv3 | `passive-interface <ifname>` | 将接口设置为 OSPFv3 只收不发（手册 14.5.2） | `ospfv3.passive_interface` | `no passive-interface <ifname>` |
+| 47 | if | `ipv6 router ospf area <area-id> [instance-id <instance-id>]` | 在接口上使能 OSPFv3 路由（手册 14.5.2） | `interface.ospfv3` | `no ipv6 router ospf area <area-id>` |
+| 48 | if | `ipv6 ospf cost <cost>` | 指定接口运行 OSPFv3 的代价（手册 14.5.2） | `interface.ospfv3` | `no ipv6 ospf cost` |
+| 49 | if | `ipv6 ospf hello-interval <time>` | 配置接口 OSPFv3 HELLO 间隔（手册 14.5.2） | `interface.ospfv3` | `no ipv6 ospf hello-interval` |
+| 50 | if | `ipv6 ospf dead-interval <time>` | 配置接口 OSPFv3 邻居失效时间（手册 14.5.2） | `interface.ospfv3` | `no ipv6 ospf dead-interval` |
+| 51 | if | `ipv6 ospf priority <priority>` | 配置接口在 OSPFv3 DR 选举中的优先级（手册 14.5.2） | `interface.ospfv3` | `no ipv6 ospf priority` |
+| 52 | if | `ip ospf authentication {message-digest \| null}` | 配置接口接受 OSPF 数据包所需的验证方式（手册 4.4.2） | `interface.ospf_auth` | `no ip ospf authentication` |
+| 53 | if | `ip ospf authentication-key [0 \| 7] <password>` | 配置接口发送和接收 OSPF 报文所需的验证密钥（手册 4.4.2） | `interface.ospf_auth` | `no ip ospf authentication-key` |
+| 54 | router-ospf | `router-id <router_id>` | 配置运行 OSPF 协议三层交换机的 Router ID（手册 4.4.2） | `ospf.router_id` | `no router-id` |
+| 55 | global | `service dhcp` | 启动 DHCP 服务器/中继功能（手册 3.14.3） | `dhcp.service` | `no service dhcp` |
+| 56 | global | `ip forward-protocol udp bootps` | 中继转发 UDP 67 端口的 DHCP 广播报文（手册 3.14.3） | `dhcp.forward_bootps` | `no ip forward-protocol udp bootps` |
+| 57 | if | `ip helper-address <ipaddress>` | 指定 DHCP 中继转发的目标 IP 地址（手册 3.14.3） | `interface.helper_address` | `no ip helper-address <ipaddress>` |
 
 ## core_04_security.json
 
@@ -157,6 +208,10 @@
 | 36 | acl-ext | `{deny \| permit} ip {{<sIpAddr> <sMask>} \| any-source \| {host-source <sIpAddr>}} {{<dIpAddr> <dMask>} \| any-destination \| {host-destination <dIpAddr>}} [precedence <prec>] [tos <tos>] [time-range <time-range-name>]` | 命名扩展IP访问列表中创建/删除一条IP规则 | `acl.ipv4.extended.named.rule` | `no {deny \| permit} ip {{<sIpAddr> <sMask>} \| any-source \| {host-source <sIpAddr>}} {{<dIpAddr> <dMask>} \| any-destination \| {host-destination <dIpAddr>}} [precedence <prec>] [tos <tos>] [time-range <time-range-name>]` |
 | 37 | acl-ext | `{deny \| permit} {tcp \| udp} {{<sIpAddr> <sMask>} \| any-source \| {host-source <sIpAddr>}} [s-port {<sPort> \| range <sPortMin> <sPortMax>}] {{<dIpAddr> <dMask>} \| any-destination \| {host-destination <dIpAddr>}} [d-port {<dPort> \| range <dPortMin> <dPortMax>}] [precedence <prec>] [tos <tos>] [time-range <time-range-name>]` | 命名扩展IP访问列表中创建/删除一条TCP或UDP规则（支持 s-port / d-port） | `acl.ipv4.extended.named.rule` | `no {deny \| permit} {tcp \| udp} {{<sIpAddr> <sMask>} \| any-source \| {host-source <sIpAddr>}} [s-port {<sPort> \| range <sPortMin> <sPortMax>}] {{<dIpAddr> <dMask>} \| any-destination \| {host-destination <dIpAddr>}} [d-port {<dPort> \| range <dPortMin> <dPortMax>}] [precedence <prec>] [tos <tos>] [time-range <time-range-name>]` |
 | 38 | acl-ext | `{deny \| permit} icmp {{<sIpAddr> <sMask>} \| any-source \| {host-source <sIpAddr>}} {{<dIpAddr> <dMask>} \| any-destination \| {host-destination <dIpAddr>}} [<icmp-type> [<icmp-code>]] [precedence <prec>] [tos <tos>] [time-range <time-range-name>]` | 命名扩展IP访问列表中创建/删除一条ICMP规则 | `acl.ipv4.extended.named.rule` | `no {deny \| permit} icmp {{<sIpAddr> <sMask>} \| any-source \| {host-source <sIpAddr>}} {{<dIpAddr> <dMask>} \| any-destination \| {host-destination <dIpAddr>}} [<icmp-type> [<icmp-code>]] [precedence <prec>] [tos <tos>] [time-range <time-range-name>]` |
+| 39 | if | `arp-guard ip <ipv4-address>` | 配置受保护的 ARP GUARD 地址（手册 3.10.2） | `interface.arp_guard` | `no arp-guard ip <ipv4-address>` |
+| 40 | global | `ip dhcp snooping enable` | 开启 DHCP Snooping 功能（手册 3.16.2） | `dhcp.snooping.enable` | `no ip dhcp snooping enable` |
+| 41 | global | `ip dhcp snooping binding enable` | 开启 DHCP Snooping 绑定功能（手册 3.16.2） | `dhcp.snooping.binding_enable` | `no ip dhcp snooping binding enable` |
+| 42 | if | `ip dhcp snooping action {shutdown \| blackhole} [recovery <0-86400>]` | 设置端口的 DHCP Snooping 自动防御动作（手册 3.16.2） | `interface.dhcp_snooping_action` | `no ip dhcp snooping action` |
 
 ## core_05_qos.json
 

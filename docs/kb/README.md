@@ -8,7 +8,7 @@
 - `exam/sets/setNN/`：10 套赛题，每套自包含（背景、IP/IPv6/VLAN、任务原文、raw 全文、拓扑图）。
 - `exam/patterns/`：22 个可复用题型索引（SW 18 个 + FW/AC/BC/WAF 4 个 range-out）。
 - `exam/coverage.md`：pattern × 10 套的覆盖矩阵，是后续开发路线图。
-- `rules-overview.md`：从 `rules/*.json` 生成的命令总览（316 条 / 314 唯一语法）。
+- `rules-overview.md`：从 `rules/*.json` 生成的命令总览（371 条 / 368 唯一语法）。
 
 ## 1. 先读什么
 

@@ -574,5 +574,58 @@
     "state_key": "acl.ipv4.extended.named.rule",
     "no_cmd": "no {deny | permit} icmp {{<sIpAddr> <sMask>} | any-source | {host-source <sIpAddr>}} {{<dIpAddr> <dMask>} | any-destination | {host-destination <dIpAddr>}} [<icmp-type> [<icmp-code>]] [precedence <prec>] [tos <tos>] [time-range <time-range-name>]",
     "output_example": "Switch(Config-Ext-Nacl)# deny icmp any-source any-destination"
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "arp-guard ip <ipv4-address>",
+    "params": {
+      "<ipv4-address>": "受保护的网关 IP 地址"
+    },
+    "desc": "配置受保护的 ARP GUARD 地址（手册 3.10.2）",
+    "requires": "",
+    "state_key": "interface.arp_guard",
+    "no_cmd": "no arp-guard ip <ipv4-address>",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "ip dhcp snooping enable",
+    "params": {},
+    "desc": "开启 DHCP Snooping 功能（手册 3.16.2）",
+    "requires": "",
+    "state_key": "dhcp.snooping.enable",
+    "no_cmd": "no ip dhcp snooping enable",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "global"
+    ],
+    "syntax": "ip dhcp snooping binding enable",
+    "params": {},
+    "desc": "开启 DHCP Snooping 绑定功能（手册 3.16.2）",
+    "requires": "",
+    "state_key": "dhcp.snooping.binding_enable",
+    "no_cmd": "no ip dhcp snooping binding enable",
+    "output_example": ""
+  },
+  {
+    "mode": [
+      "if"
+    ],
+    "syntax": "ip dhcp snooping action {shutdown | blackhole} [recovery <0-86400>]",
+    "params": {
+      "{shutdown | blackhole}": "防御动作",
+      "<0-86400>": "自动恢复时间（秒）"
+    },
+    "desc": "设置端口的 DHCP Snooping 自动防御动作（手册 3.16.2）",
+    "requires": "",
+    "state_key": "interface.dhcp_snooping_action",
+    "no_cmd": "no ip dhcp snooping action",
+    "output_example": ""
   }
 ]
