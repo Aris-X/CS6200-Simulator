@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-03T12:50:21+08:00",
+  "generated_at": "2026-12-08T10:56:06+08:00",
   "sources": {
     "manual": {
       "path": "docs/CS6200-28X-pro_3.1.5_操作手册.pdf",
@@ -11927,9 +11927,9 @@
       }
     ],
     "syntax": {
-      "unique_commands": 2168,
+      "unique_commands": 2170,
       "chapters": {
-        "ch01": 94,
+        "ch01": 96,
         "ch02": 257,
         "ch03": 223,
         "ch04": 349,
@@ -11978,11 +11978,11 @@
           "sha256": "faef5e2420af3acdc87d39e0db8e3af30e8ebfa74e1d20a23d57f1f81e1e5e64"
         },
         "files": {
-          "README.md": "284758b2a74c060708cfa0b29001c20375092d8e2593ac0a401ee1a917cadac7",
+          "README.md": "a9e6f2bebce204a9e2547833c415384e2953ef5415b2e9223f8b01021a1e144d",
           "ip-plan.md": "b9387ba699dd9ac63955f436ec81fcfe8e7cc40eb5d92e494ad53cc285748ad0",
-          "ipv6-plan.md": "1914bd8c876750059cfbb65187b4620426822c2f944ca195777693b6b784fffb",
-          "vlan-plan.md": "7720a798f892aa7d11f146dfc12cf8cb7c555e6492426a6a28b313fe7c7107b5",
-          "tasks.md": "1cead735e1de0a557a7ce7931c6962379bbd1a838b040783e94c9b95bfc11162",
+          "ipv6-plan.md": "fc14351144161981b9df605b1236c47efafcdef3144e93fa532e9cea3daa05eb",
+          "vlan-plan.md": "4057d45f54d63c985d1499cdc65788f13b86ddf0f7ef0220c2643cb8397c9130",
+          "tasks.md": "bb6ccaa2137c72b4b7334d39f7197925b3a85d8798f9c4a7b8e26061441a420e",
           "raw.md": "9f6a83cc116bc9fcaa85c974644ca2fb8289162a218626fbb8a1dafa426ab220",
           "assets/topology.png": "faef5e2420af3acdc87d39e0db8e3af30e8ebfa74e1d20a23d57f1f81e1e5e64"
         }
@@ -12019,11 +12019,11 @@
           "sha256": "f9f27e02b5aed67eed295dfb792609a4f2b199d0982a76e6ca11a7c83b5cc120"
         },
         "files": {
-          "README.md": "8d1ccd8024bc8d4f65b9b992b0b21a6686f9dfa291a71befefa6603cb61d57af",
+          "README.md": "0efb8272811dec35ed8b34355469cca6b65d5e9b482ac88e1356fa4c7b81d858",
           "ip-plan.md": "d9eaf760d9f7ca9c00b806c23db3718a1f28c98f25ed3d06f92ceecd0eefa10a",
-          "ipv6-plan.md": "702aa7136d94b93261c41499ab7254063a986484a5a5fbeb10565fa28d9b7a9f",
-          "vlan-plan.md": "b197ba96a14fb9c15122466bad602563a487762366e83034d9282f0f456ea9a4",
-          "tasks.md": "091efe1fcfca6ba5bb25df2101a5310e6f01614cc0a085c41edb08b8604c474f",
+          "ipv6-plan.md": "1618f57ce0cec7d243e6c72d23a70344ec64564fb446f405a3271c34a8c238b3",
+          "vlan-plan.md": "55c2e947b782588b98df8ef3dc4aa3fc49db55649d77cdba209c350b291c8e24",
+          "tasks.md": "2803be72bcbf28d03eaf360cb42c2737c0cd903bcfc7a39363a3a5630369d4d5",
           "raw.md": "11db4328189942eaeabc04beb282626ed10bd2a7b8ca4f50bc7e45c554177e1e",
           "assets/topology.png": "f9f27e02b5aed67eed295dfb792609a4f2b199d0982a76e6ca11a7c83b5cc120"
         }
@@ -12057,11 +12057,11 @@
           "sha256": "faef5e2420af3acdc87d39e0db8e3af30e8ebfa74e1d20a23d57f1f81e1e5e64"
         },
         "files": {
-          "README.md": "dde6f44ebc3496824c1af8657dbe3b58c643bbd847895e705f38aa9d7070b5eb",
+          "README.md": "4a314f1767ee7daa74f3b0090b74d1e3e2d189275b71037c4c154dc7a2d4d99c",
           "ip-plan.md": "0648e65f0ae2ea3749d3bb6562f428efc438f009691d244f269c466edb1f8a4b",
-          "ipv6-plan.md": "0a4eee43d9972c4886fcc46d28d7ce60598bbc7a34b5b7e0ec1e0ca4c5e0dfcd",
-          "vlan-plan.md": "b45b2878f6d89c9be1282348c5e7a77c52f78b229696f1bf3b85f6732b4654ca",
-          "tasks.md": "264d7da6d0c7ba59a58537af8968a1d29af233a3101d4a62cffc95374fd2b6dc",
+          "ipv6-plan.md": "d6b29d5f7763bb2750304e447ce30255674368df3b375a075cc74ba07981847e",
+          "vlan-plan.md": "cef9933e5bd0a2418a874abff1f50bc5f92f24da4558e99c0e3b9fb086bf7145",
+          "tasks.md": "9d16468673a49b56b45b3821ef70ae5575aaae07de1132ede877ac35828ba76a",
           "raw.md": "bb3b3824fb368b0edb392b17b802542c28b467d5289f7df30977d4f5306c96c8",
           "assets/topology.png": "faef5e2420af3acdc87d39e0db8e3af30e8ebfa74e1d20a23d57f1f81e1e5e64"
         }
@@ -12098,11 +12098,11 @@
           "sha256": "f9f27e02b5aed67eed295dfb792609a4f2b199d0982a76e6ca11a7c83b5cc120"
         },
         "files": {
-          "README.md": "21f9a94823209c3c7ff87437791eded6235704410aedb9b73be873ba70093b51",
+          "README.md": "61c89156c93817429bc85c6704cad3f7731134bc21e6765587bab58f70b6fb43",
           "ip-plan.md": "a7a280db2661910bf6960fa2ce2cd01bf70951a59dd75a04497061115c154ae7",
-          "ipv6-plan.md": "d086bec5b3bbf5436433d9ca7f80af5486e147256532d20f058a6e0eb4bcd43b",
-          "vlan-plan.md": "2f17a5236cde3765e4770243e8840101277e6044a366e2ce7414e53237eecb7a",
-          "tasks.md": "a88e541e537c35c6bcedee4d3b6893b388ad8cd33d8c44b9439ed0d9dcb409dd",
+          "ipv6-plan.md": "7994a230f2b8b4b8d8f56d184df99e63ebbff933e8dff3749b88b304f4895663",
+          "vlan-plan.md": "db8fbb20a26a7eecb5b93ca3e9d48edc6b3ce020577ef0a0d4d270a1cdd971cf",
+          "tasks.md": "d56910ef82dabc7567a301e92aa02cb921fc6534db67f5a70c12649e4f5137ec",
           "raw.md": "bf747edfcad04ae8940dfafad0f3253a65adf81addcdf165661cf7e4e8d7fbde",
           "assets/topology.png": "f9f27e02b5aed67eed295dfb792609a4f2b199d0982a76e6ca11a7c83b5cc120"
         }
@@ -12136,11 +12136,11 @@
           "sha256": "faef5e2420af3acdc87d39e0db8e3af30e8ebfa74e1d20a23d57f1f81e1e5e64"
         },
         "files": {
-          "README.md": "66ceaed679ca5f2e1cc376a3d220726953e42e8a882c5acb2e88682f641bc3af",
+          "README.md": "a059c1aad036caddaec0a7abb5a6cb98002937ebae6a34541294fb5776703d96",
           "ip-plan.md": "bf0f32e01588fdc3ab92a8c0a2c237493664a48fb3cb6179dd90ec25f8d55976",
-          "ipv6-plan.md": "cbd95471613055aa14c9024a31a605a2e439a5981d13711fe016aa4754192599",
-          "vlan-plan.md": "6698ba8d31e2393bdef6fe7bfac91a30cab7d3a236f41222349512b5c0f8feb7",
-          "tasks.md": "f99559f80d9cecf5a44b9118b53941fb205b51616cab53cf0ab510f698516ca0",
+          "ipv6-plan.md": "61b72282d7f4ef12c6e0db9cbc492206ba68baee9e8ba933ab3f702c71d804c4",
+          "vlan-plan.md": "bcc8670532747d5de4f1e803b2a4ae4e3e1136f26c625ae869e7807de6090836",
+          "tasks.md": "11c41bced6fab3971145e867772bfe0719adcc2a009a243652f0bcadb05337c9",
           "raw.md": "cad70294b3c3c0836ae2b40053f4caec78134f0f7e64b691f837e2062d70e79d",
           "assets/topology.png": "faef5e2420af3acdc87d39e0db8e3af30e8ebfa74e1d20a23d57f1f81e1e5e64"
         }
@@ -12177,11 +12177,11 @@
           "sha256": "f9f27e02b5aed67eed295dfb792609a4f2b199d0982a76e6ca11a7c83b5cc120"
         },
         "files": {
-          "README.md": "a149dbca6688422a1baeb89c7142225ba0e8d5e8cf715cd62be2d6a9e334d6a3",
+          "README.md": "d69459c05f695b44086756bb693f2bdd74461763c1578f95be8a0272817fe7b0",
           "ip-plan.md": "78c557e48da0d5a749c74bb653952b631dae861d7aeb359bfa6eac2c7bed4338",
-          "ipv6-plan.md": "ad9db593ac578a64e57716f0e7625a24c1fc127e0c5a6d2c90327d964bd85326",
-          "vlan-plan.md": "cbacb148d2a5d797b2690f8dfde7352be4edb5e0701d276d2309b3abd718dc89",
-          "tasks.md": "cde278faf01fcaade119d6118f97a60def8792729579935f98dd928bf07cb801",
+          "ipv6-plan.md": "171aa4c78dbd79a9e8649b2cdc09967480defe75224bb6d3fdff7a4453214374",
+          "vlan-plan.md": "d4f9b5679412ea6983354ab0d7dbd5fc53a99f50292512a146ff7d7ac44b789d",
+          "tasks.md": "4e42dca43b38edfa92fa27420d18a52d41213fc95989645b5dfb4f1582b516d1",
           "raw.md": "d11a0cd9df8b8571bce32ec1d1a18f35b388ca51cc541ee6b109f2c8762d6e62",
           "assets/topology.png": "f9f27e02b5aed67eed295dfb792609a4f2b199d0982a76e6ca11a7c83b5cc120"
         }
@@ -12215,11 +12215,11 @@
           "sha256": "faef5e2420af3acdc87d39e0db8e3af30e8ebfa74e1d20a23d57f1f81e1e5e64"
         },
         "files": {
-          "README.md": "d72b0aa71734d1e300de48b675de8cd101ff7db708308d4733c326a2da0e2308",
+          "README.md": "22d6b406f718e6cc0bb90d741ab3ada8f36235a275319009e973b52a72d2aab2",
           "ip-plan.md": "f4965c9dbeb41b48e04f05a3bb345c8f31db42ba9ad2331d532e5edfece6691f",
-          "ipv6-plan.md": "01cccdad45c9f7335e9af4c50461b25eae3b2c8000e0a42f3534a972f69be2cf",
-          "vlan-plan.md": "bfe59283b2b524646c32b9c54ab1984aed751e3e6b712540a6dfc3863b4e6933",
-          "tasks.md": "f597f9fcd03b12e68cb019e7ac8f8e0fbd2e22bab9d99c8201685c1802e32ef0",
+          "ipv6-plan.md": "899991d81ec6d3866c76a5c5b500cf76f698845c91fe80f8742007602cc934df",
+          "vlan-plan.md": "7cdd9421386aeb47bf8579a818a3d0cd0ae7c1783c31e120ba40932bcf6f15e7",
+          "tasks.md": "6fe09324988f67c88653e2c016731d91c26b56f73b03dac5b748645f8a7b20c7",
           "raw.md": "dddd05ad9fcc4bd1fc4c8c8fed056c5f599387780f73b95ae33483dd23bf8580",
           "assets/topology.png": "faef5e2420af3acdc87d39e0db8e3af30e8ebfa74e1d20a23d57f1f81e1e5e64"
         }
@@ -12256,11 +12256,11 @@
           "sha256": "f9f27e02b5aed67eed295dfb792609a4f2b199d0982a76e6ca11a7c83b5cc120"
         },
         "files": {
-          "README.md": "07d279074735529f259020f7de5b5a4d52a9c2048bd41fb354d87c06ceb59f77",
+          "README.md": "4064092464d897e676175c1376d2d6415fad22e7a95728dddc05089082310c6c",
           "ip-plan.md": "60e2602d9ca3f2c3511c9cf3ecc04a4183c7473ea6a998f97c6ac908bf881dae",
-          "ipv6-plan.md": "997dc09930834c5b0cfb8184323bb310705dd7dd507a28d07537e180bb59fa65",
-          "vlan-plan.md": "d3fdd23c21674c5134c5b0ab28c29eec7ae46d5406f36c3ab36f7178a914b73f",
-          "tasks.md": "558187f123294bb42ec179f8b7a69effbc881e0f130c868c2708198661c94fea",
+          "ipv6-plan.md": "c5ce03ffd6e48d7218aafc57fbdba1ecb5d5844df30fb26f9cef2d7d06abaf44",
+          "vlan-plan.md": "7831e18909a62bfc86baadaa2908d501077cdfd516efc608791d2a864f0ed1b5",
+          "tasks.md": "433065d736594d04a37b4b4702709602539d190d506363df073fb1c1d983be2d",
           "raw.md": "1cf4d8632c7ac34757c88fc114277032f2f97e2b2263d72411d6a5a3add295c2",
           "assets/topology.png": "f9f27e02b5aed67eed295dfb792609a4f2b199d0982a76e6ca11a7c83b5cc120"
         }
@@ -12294,11 +12294,11 @@
           "sha256": "faef5e2420af3acdc87d39e0db8e3af30e8ebfa74e1d20a23d57f1f81e1e5e64"
         },
         "files": {
-          "README.md": "3812b0d77bb4b928e49882a9cc5a16896baf16325afa2ab0544e450df539d80a",
+          "README.md": "a348004c82dd5d3e3f41ae0d0a5e0abcf312ced47d055ae8bca6f65599142149",
           "ip-plan.md": "1a05849f29049aed8cd14f494446926ef01d167ae6a2c984067460fc18aa1854",
-          "ipv6-plan.md": "2dc642746af5355680f4a8569d41f51faa9e6bd6ca866d7ef900eab481052610",
-          "vlan-plan.md": "f2eff4fe7664a6f4acbbaf2e25b7738a0b1030a7ff34075db4cb805ed429530b",
-          "tasks.md": "14533a99f5d3e2d4d6fe0dc9dd8bb47f5cdb20c525d69bae0253252c57a79996",
+          "ipv6-plan.md": "b2bccd7e3720f1ab0ff866ced83a9f494e939bb84931b830b43d06f8c373b223",
+          "vlan-plan.md": "e3dc311a5660b7a2fc8af4bbbb63e1fd0f4917aae27bb707d3477377035a826c",
+          "tasks.md": "e2fb57cf55f2cc5e3b2848fd3cfc382eb5597e9b5403d560c202049a2a41ee1a",
           "raw.md": "53b501972cfac4d82c1a167db2729f08c17a29d711bf31e70b211d0fb7b9430c",
           "assets/topology.png": "faef5e2420af3acdc87d39e0db8e3af30e8ebfa74e1d20a23d57f1f81e1e5e64"
         }
@@ -12333,11 +12333,11 @@
           "sha256": "a75290ad2534ee6c0879297ab2ff8b543536119de6085789e5e7c33f70fc6b70"
         },
         "files": {
-          "README.md": "999f3f8fca1a6049b841b810785b8284f39fdd8455554074b7a66a2d8c06bac0",
+          "README.md": "107136e5086c012b71a3d748ec111f38613cb9ad47b28ece2c21dfe4b310e96c",
           "ip-plan.md": "472b32dd5d7604ce3562f6de4e1ab1104bd77bc5367cc593c6890aabda413331",
           "ipv6-plan.md": "d8bf1f92c2b41aea26e9665ec1b4d3aa9e1d25b131ec57d6209ab5c16727cf88",
-          "vlan-plan.md": "1dbed40832fc1765ba5aa4f5ac27921e1b30e63787758c255029e2333f2d307c",
-          "tasks.md": "ce9333d389539fb72ba0a9df8b5eb48f126db8bb79c24d43ceee76430efc7101",
+          "vlan-plan.md": "e86034c4433f5d2354592c37978b110eb7e03ace3a8e6a30cd8041ec888dceac",
+          "tasks.md": "fd48798df7d1667879175f27c46646354f8e714640e4e05183b76114cdaf149e",
           "raw.md": "ddb6b22bd2da827408138c370ae23c75ac2b14b9e9d0841903f4c001878e9657",
           "assets/topology.png": "a75290ad2534ee6c0879297ab2ff8b543536119de6085789e5e7c33f70fc6b70"
         }
@@ -12351,16 +12351,16 @@
         "manual": "—",
         "path": "exam/patterns/ac-wireless.md",
         "sets": [
-          "set01#T51",
-          "set02#T52",
-          "set03#T52",
-          "set04#T51",
-          "set05#T52",
-          "set06#T52",
-          "set07#T51",
-          "set08#T51",
-          "set09#T52",
-          "set10#T48"
+          "set01#2-46",
+          "set02#2-47",
+          "set03#2-47",
+          "set04#2-46",
+          "set05#2-47",
+          "set06#2-47",
+          "set07#2-46",
+          "set08#2-46",
+          "set09#2-47",
+          "set10#2-43"
         ]
       },
       {
@@ -12370,34 +12370,34 @@
         "manual": "6.1.2",
         "path": "exam/patterns/acl-filtering.md",
         "sets": [
-          "set02#T25",
-          "set04#T24",
-          "set06#T25",
-          "set08#T24",
-          "set01#T10",
-          "set03#T10",
-          "set05#T10",
-          "set07#T10",
-          "set09#T10"
+          "set02#2-20",
+          "set04#2-19",
+          "set06#2-20",
+          "set08#2-19",
+          "set01#2-5",
+          "set03#2-5",
+          "set05#2-5",
+          "set07#2-5",
+          "set09#2-5"
         ]
       },
       {
         "id": "arp-security",
         "device": "SW",
-        "status": "partial",
+        "status": "implemented",
         "manual": "3.8.2",
         "path": "exam/patterns/arp-security.md",
         "sets": [
-          "set02#T13",
-          "set04#T13",
-          "set06#T13",
-          "set08#T13",
-          "set01#T14",
-          "set03#T15",
-          "set05#T15",
-          "set07#T14",
-          "set09#T15",
-          "set10#T13"
+          "set02#2-8",
+          "set04#2-8",
+          "set06#2-8",
+          "set08#2-8",
+          "set01#2-9",
+          "set03#2-10",
+          "set05#2-10",
+          "set07#2-9",
+          "set09#2-10",
+          "set10#2-8"
         ]
       },
       {
@@ -12407,16 +12407,16 @@
         "manual": "—",
         "path": "exam/patterns/bc-egress-nat.md",
         "sets": [
-          "set01#T31",
-          "set02#T35",
-          "set03#T32",
-          "set04#T34",
-          "set05#T32",
-          "set06#T35",
-          "set07#T31",
-          "set08#T34",
-          "set09#T32",
-          "set10#T30"
+          "set01#2-26",
+          "set02#2-30",
+          "set03#2-27",
+          "set04#2-29",
+          "set05#2-27",
+          "set06#2-30",
+          "set07#2-26",
+          "set08#2-29",
+          "set09#2-27",
+          "set10#2-25"
         ]
       },
       {
@@ -12426,10 +12426,10 @@
         "manual": "3.14.2",
         "path": "exam/patterns/dhcp-server.md",
         "sets": [
-          "set02#T23",
-          "set04#T22",
-          "set06#T23",
-          "set08#T22"
+          "set02#2-18",
+          "set04#2-17",
+          "set06#2-18",
+          "set08#2-17"
         ]
       },
       {
@@ -12439,12 +12439,12 @@
         "manual": "6.13.2",
         "path": "exam/patterns/flow-redirect.md",
         "sets": [
-          "set01#T12",
-          "set03#T12",
-          "set05#T12",
-          "set07#T12",
-          "set09#T12",
-          "set10#T11"
+          "set01#2-7",
+          "set03#2-7",
+          "set05#2-7",
+          "set07#2-7",
+          "set09#2-7",
+          "set10#2-6"
         ]
       },
       {
@@ -12454,35 +12454,35 @@
         "manual": "—",
         "path": "exam/patterns/fw-security-policy.md",
         "sets": [
-          "set01#T24",
-          "set02#T28",
-          "set03#T26",
-          "set04#T27",
-          "set05#T26",
-          "set06#T28",
-          "set07#T24",
-          "set08#T27",
-          "set09#T26",
-          "set10#T25"
+          "set01#2-19",
+          "set02#2-23",
+          "set03#2-21",
+          "set04#2-22",
+          "set05#2-21",
+          "set06#2-23",
+          "set07#2-19",
+          "set08#2-22",
+          "set09#2-21",
+          "set10#2-20"
         ]
       },
       {
         "id": "ipv6-addressing",
         "device": "SW",
-        "status": "partial",
+        "status": "implemented",
         "manual": "3.2.2",
         "path": "exam/patterns/ipv6-addressing.md",
         "sets": [
-          "set01#T18",
-          "set02#T19",
-          "set03#T19",
-          "set04#T18",
-          "set05#T19",
-          "set06#T19",
-          "set07#T18",
-          "set08#T18",
-          "set09#T19",
-          "set10#T17"
+          "set01#2-13",
+          "set02#2-14",
+          "set03#2-14",
+          "set04#2-13",
+          "set05#2-14",
+          "set06#2-14",
+          "set07#2-13",
+          "set08#2-13",
+          "set09#2-14",
+          "set10#2-12"
         ]
       },
       {
@@ -12492,10 +12492,10 @@
         "manual": "2.7.4",
         "path": "exam/patterns/lacp-aggregation.md",
         "sets": [
-          "set02#T08",
-          "set04#T08",
-          "set06#T08",
-          "set08#T08"
+          "set02#2-3",
+          "set04#2-3",
+          "set06#2-3",
+          "set08#2-3"
         ]
       },
       {
@@ -12505,30 +12505,30 @@
         "manual": "2.3.2",
         "path": "exam/patterns/loop-detection.md",
         "sets": [
-          "set01#T14",
-          "set02#T16",
-          "set03#T15",
-          "set04#T15",
-          "set05#T15",
-          "set06#T16",
-          "set07#T14",
-          "set08#T15",
-          "set09#T15",
-          "set10#T13"
+          "set01#2-9",
+          "set02#2-11",
+          "set03#2-10",
+          "set04#2-10",
+          "set05#2-10",
+          "set06#2-11",
+          "set07#2-9",
+          "set08#2-10",
+          "set09#2-10",
+          "set10#2-8"
         ]
       },
       {
         "id": "mstp-load-balancing",
         "device": "SW",
-        "status": "partial",
+        "status": "implemented",
         "manual": "7.1.2",
         "path": "exam/patterns/mstp-load-balancing.md",
         "sets": [
-          "set01#T09",
-          "set03#T09",
-          "set05#T09",
-          "set07#T09",
-          "set09#T09"
+          "set01#2-4",
+          "set03#2-4",
+          "set05#2-4",
+          "set07#2-4",
+          "set09#2-4"
         ]
       },
       {
@@ -12538,8 +12538,8 @@
         "manual": "5.10.2",
         "path": "exam/patterns/multicast-igmp.md",
         "sets": [
-          "set10#T54",
-          "set10#T55"
+          "set10#2-49",
+          "set10#2-50"
         ]
       },
       {
@@ -12549,35 +12549,35 @@
         "manual": "4.4.2",
         "path": "exam/patterns/ospf-routing.md",
         "sets": [
-          "set01#T20",
-          "set02#T21",
-          "set03#T21",
-          "set04#T20",
-          "set05#T21",
-          "set06#T21",
-          "set07#T20",
-          "set08#T20",
-          "set09#T21",
-          "set10#T19"
+          "set01#2-15",
+          "set02#2-16",
+          "set03#2-16",
+          "set04#2-15",
+          "set05#2-16",
+          "set06#2-16",
+          "set07#2-15",
+          "set08#2-15",
+          "set09#2-16",
+          "set10#2-14"
         ]
       },
       {
         "id": "port-rate-limit",
         "device": "SW",
-        "status": "partial",
+        "status": "implemented",
         "manual": "2.1.2",
         "path": "exam/patterns/port-rate-limit.md",
         "sets": [
-          "set01#T22",
-          "set02#T24",
-          "set03#T23",
-          "set04#T23",
-          "set05#T23",
-          "set06#T24",
-          "set07#T22",
-          "set08#T23",
-          "set09#T23",
-          "set10#T21"
+          "set01#2-17",
+          "set02#2-19",
+          "set03#2-18",
+          "set04#2-18",
+          "set05#2-18",
+          "set06#2-19",
+          "set07#2-17",
+          "set08#2-18",
+          "set09#2-18",
+          "set10#2-16"
         ]
       },
       {
@@ -12587,12 +12587,12 @@
         "manual": "2.12.2",
         "path": "exam/patterns/port-security.md",
         "sets": [
-          "set01#T10",
-          "set03#T10",
-          "set05#T10",
-          "set07#T10",
-          "set09#T10",
-          "set10#T09"
+          "set01#2-5",
+          "set03#2-5",
+          "set05#2-5",
+          "set07#2-5",
+          "set09#2-5",
+          "set10#2-4"
         ]
       },
       {
@@ -12602,11 +12602,11 @@
         "manual": "6.12.1",
         "path": "exam/patterns/qos-http-policing.md",
         "sets": [
-          "set01#T11",
-          "set03#T11",
-          "set05#T11",
-          "set07#T11",
-          "set09#T11"
+          "set01#2-6",
+          "set03#2-6",
+          "set05#2-6",
+          "set07#2-6",
+          "set09#2-6"
         ]
       },
       {
@@ -12616,44 +12616,44 @@
         "manual": "6.12.1",
         "path": "exam/patterns/qos-subnet-policing.md",
         "sets": [
-          "set10#T10"
+          "set10#2-5"
         ]
       },
       {
         "id": "snmp-v3",
         "device": "SW",
-        "status": "missing",
+        "status": "implemented",
         "manual": "1.2.4",
         "path": "exam/patterns/snmp-v3.md",
         "sets": [
-          "set01#T16",
-          "set02#T27",
-          "set03#T17",
-          "set04#T26",
-          "set05#T17",
-          "set06#T27",
-          "set07#T16",
-          "set08#T26",
-          "set09#T17",
-          "set10#T22"
+          "set01#2-11",
+          "set02#2-22",
+          "set03#2-12",
+          "set04#2-21",
+          "set05#2-12",
+          "set06#2-22",
+          "set07#2-11",
+          "set08#2-21",
+          "set09#2-12",
+          "set10#2-17"
         ]
       },
       {
         "id": "traffic-mirroring",
         "device": "SW",
-        "status": "missing",
+        "status": "implemented",
         "manual": "8.8.2",
         "path": "exam/patterns/traffic-mirroring.md",
         "sets": [
-          "set02#T07",
-          "set04#T07",
-          "set06#T07",
-          "set08#T07",
-          "set01#T47",
-          "set03#T48",
-          "set05#T48",
-          "set07#T47",
-          "set09#T48"
+          "set02#2-2",
+          "set04#2-2",
+          "set06#2-2",
+          "set08#2-2",
+          "set01#2-42",
+          "set03#2-43",
+          "set05#2-43",
+          "set07#2-42",
+          "set09#2-43"
         ]
       },
       {
@@ -12663,16 +12663,16 @@
         "manual": "2.13.2",
         "path": "exam/patterns/vlan-access.md",
         "sets": [
-          "set01#T02",
-          "set02#T02",
-          "set03#T02",
-          "set04#T02",
-          "set05#T02",
-          "set06#T02",
-          "set07#T02",
-          "set08#T02",
-          "set09#T02",
-          "set10#T02"
+          "set01#1-2",
+          "set02#1-2",
+          "set03#1-2",
+          "set04#1-2",
+          "set05#1-2",
+          "set06#1-2",
+          "set07#1-2",
+          "set08#1-2",
+          "set09#1-2",
+          "set10#1-2"
         ]
       },
       {
@@ -12682,16 +12682,16 @@
         "manual": "3.1.2",
         "path": "exam/patterns/vrf-isolation.md",
         "sets": [
-          "set01#T13",
-          "set02#T14",
-          "set03#T13",
-          "set04#T14",
-          "set05#T13",
-          "set06#T14",
-          "set07#T13",
-          "set08#T14",
-          "set09#T13",
-          "set10#T12"
+          "set01#2-8",
+          "set02#2-9",
+          "set03#2-8",
+          "set04#2-9",
+          "set05#2-8",
+          "set06#2-9",
+          "set07#2-8",
+          "set08#2-9",
+          "set09#2-8",
+          "set10#2-7"
         ]
       },
       {
@@ -12701,16 +12701,16 @@
         "manual": "—",
         "path": "exam/patterns/waf-web-protection.md",
         "sets": [
-          "set01#T42",
-          "set02#T47",
-          "set03#T43",
-          "set04#T46",
-          "set05#T43",
-          "set06#T47",
-          "set07#T42",
-          "set08#T46",
-          "set09#T43",
-          "set10#T42"
+          "set01#2-37",
+          "set02#2-42",
+          "set03#2-38",
+          "set04#2-41",
+          "set05#2-38",
+          "set06#2-42",
+          "set07#2-37",
+          "set08#2-41",
+          "set09#2-38",
+          "set10#2-37"
         ]
       }
     ],
@@ -12720,7 +12720,7 @@
   },
   "rules": {
     "files": 11,
-    "rules": 371,
-    "unique_syntax": 368
+    "rules": 378,
+    "unique_syntax": 375
   }
 }

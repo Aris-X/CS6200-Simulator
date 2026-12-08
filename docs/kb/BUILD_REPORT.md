@@ -122,8 +122,8 @@
 ## 6. 工具、答案与索引
 
 - `tools/kb.py` 命令全部跑通：`build [--manual|--exam|--all]`、`stats`、`toc [N|exam]`、`find`、`show`、`set`、`task`、`syntax`、`check`。
-- `rules-overview.md`：从 11 份规则 JSON 生成，371 条 / 368 唯一语法（2026-12-03 更新），替代已删除的 `docs/all_rules.txt`。
-- `exam/answers/qos-task6.md`、`redirect-task7.md`：按 set01#T11 / set01#T12 生成；命令块内无 `!` 注释，开头注明模拟器不识别 `!` 注释行；两条脚本已在模拟器中实际执行验证。
+- `rules-overview.md`：从 11 份规则 JSON 生成，378 条 / 375 唯一语法（2026-12-07 更新），替代已删除的 `docs/all_rules.txt`。
+- `exam/answers/qos-task6.md`、`redirect-task7.md`：按 set01#2-6 / set01#2-7 生成；命令块内无 `!` 注释，开头注明模拟器不识别 `!` 注释行；两条脚本已在模拟器中实际执行验证。
 - `docs/kb/INDEX.md`：全局入口；`docs/kb/README.md`：AI 检索协议；`AGENTS.md`：项目规则/检索协议/完成定义/常见坑。
 
 ## 7. 已知差异与未决项
@@ -178,7 +178,7 @@
 | `.venv/bin/python tools/kb.py check` | `CHECK PASSED`（14 章/467 节；10 套；22 pattern；311 条链接） |
 | `.venv/bin/python tools/kb.py stats` | 688 页 / 14 章 / 121 二级 / 467 三级 / 558 任务 / 22 pattern |
 | `.venv/bin/python tools/kb.py set 3` | 含公司背景、IP 表、VLAN、拓扑摘要、任务清单，≈7.7k tokens |
-| `.venv/bin/python tools/kb.py task 3 6` | 默认带 set03 背景 + 拓扑摘要 + IP 表前 26 行 + T06 原文，≈2.8k tokens |
+| `.venv/bin/python tools/kb.py task 3 2-1` | 默认带 set03 背景 + 拓扑摘要 + IP 表前 26 行 + 2-1 原文，≈2.8k tokens |
 | `.venv/bin/python tools/kb.py show 6.13.2` | 只输出该节 + ≈tokens 行 |
 | `.venv/bin/python tests/run_all.py` | 11/11 通过 |
 | `printf 'enable\nquit\n' \| .venv/bin/python main.py` | 退出码 0 |

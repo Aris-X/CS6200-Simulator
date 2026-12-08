@@ -100,7 +100,7 @@ docs/
                 ├── ip-plan.md       # IP 规划表（原样）
                 ├── ipv6-plan.md     # IPv6 表
                 ├── vlan-plan.md     # VLAN 归属（从任务抽取）
-                ├── tasks.md         # 任务 1/2 原文，稳定锚点 T01…T50
+                ├── tasks.md         # 任务 1/2 原文，稳定锚点 1-1…2-50（任务号-题号）
                 ├── raw.md           # 该套完整原文（含模块二/三）
                 └── assets/topology.png
 ```
@@ -178,7 +178,7 @@ keywords: [class-map, policy-map, service-policy]
 ### 6.3 每套文件要求
 
 - `README.md`：公司背景原文、设备与角色表、**拓扑视觉摘要**、`![拓扑](assets/topology.png)`、阅读顺序说明；
-- `tasks.md`：从"任务1：网络平台搭建"到"模块二"之间的原文，逐条编号 `T01…T50` 并保留原始题号；**不得改写、不得合并、不得删减**；
+- `tasks.md`：从"任务1：网络平台搭建"到"模块二"之间的原文，按“任务号-题号”逐条编号 `1-1`…`2-50`；**不得改写、不得合并、不得删减**；
 - `raw.md`：该套全文（含模块二/三），按标题分节，供备查；
 - `vlan-plan.md`：从任务描述中抽取 VLAN 号、名称、端口归属；抽取不确定时保留原文句子，不猜。
 
@@ -192,7 +192,7 @@ manual: 6.12.2
 rules: [core_05_qos.json]
 handlers: [handlers.py:_handle_policy_map]
 tests: [test_qos.py]
-sets: [set01#T06, set03#T05, set05#T07]
+sets: [set01#2-1, set03#1-5, set05#2-2]
 status: implemented     # implemented / partial / missing / out-of-scope
 ---
 
@@ -255,7 +255,7 @@ python tools/kb.py check                # 校验 manifest/链接/计数/空节
 7. 能力驱动流程：`coverage.md` 未实现项 → 补功能 → 补测试；
 8. 规则 schema、state_key/视图约定、完成定义（规则+处理器+测试+对齐）；
 9. 常见坑：QoS 单位 kbit/s + KByte、只支持入方向、重定向不能跨 VLAN、同源口唯一目的口、show 权限；
-10. 引用规范：回答中必须给出 `setNN#Txx`、`manual 6.12.2` 之类的溯源标识。
+10. 引用规范：回答中必须给出 `setNN#任务号-题号`（如 `set01#2-6`）、`manual 6.12.2` 之类的溯源标识。
 
 ---
 

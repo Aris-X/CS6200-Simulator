@@ -10,7 +10,7 @@
 .venv/bin/python main.py
 .venv/bin/python -m cs6200
 
-# 回归测试（必须 12/12）
+# 回归测试（必须 13/13）
 .venv/bin/python tests/run_all.py
 
 # CLI 冒烟（退出码必须 0）
@@ -25,8 +25,8 @@ printf 'enable\nquit\n' | .venv/bin/python main.py
 
 ```text
 cs6200/                模拟器源码（cli.py / engine.py / handlers.py）
-rules/                 11 份命令规则 JSON（371 条 / 368 条唯一语法）
-tests/                 12 个回归测试 + run_all.py
+rules/                 11 份命令规则 JSON（378 条 / 375 条唯一语法）
+tests/                 13 个回归测试 + run_all.py
 config/                startup-config.json（本地状态，不入库）
 docs/kb/               知识库（手册 467 节 + 赛题 10 套 + pattern）
   manual/              按三级节切分的手册 Markdown + syntax/
@@ -50,20 +50,20 @@ docs/kb-spec/          任务书与提示词（不参与运行时）
 ```text
 docs/kb/INDEX.md
   ├─ 手册：manual/INDEX.md → kb.py find "<关键词>" → kb.py show <节号>
-  ├─ 赛题：exam/INDEX.md → setNN/README.md + ip-plan.md → kb.py task N M
+  ├─ 赛题：exam/INDEX.md → setNN/README.md + ip-plan.md → kb.py task N <任务号-题号>
   └─ 能力：exam/coverage.md → pattern → manual/规则/处理器/测试
 ```
 
 - `kb.py find` 会同时搜手册、赛题、pattern；命中过多时换更具体的中文/命令关键词。
 - `kb.py show 6.13.2` 只输出该节（≈tokens 标注在文末）；不要把整章贴进上下文。
-- `kb.py set 3` 输出场景 + IP/IPv6/VLAN + 拓扑 + 任务清单；`kb.py task 3 6` 默认带 set03 上下文。
+- `kb.py set 3` 输出场景 + IP/IPv6/VLAN + 拓扑 + 任务清单；`kb.py task 3 2-1` 默认带 set03 上下文。
 - `tokens` 是 `ceil(字符数×0.7)` 的近似值，不是精确分词。
 
 ## 5. 回答赛题问题
 
 1. **先读该套 `README.md` 与 `ip-plan.md`**；需要原文时读 `tasks.md`，需要模块二/三时才读 `raw.md`。
 2. **禁止套用其他套的地址/VLAN/题号**：10 套自包含，同名设备在不同套的地址不同。
-3. 先定位题号：`set03#T06` 这种标识必须写进回答；题面原文在 `tasks.md` 的 `### T06`。
+3. 先定位题号：`set03#2-1` 这种标识（任务号-题号）必须写进回答；题面原文在 `tasks.md` 的 `### 2-1`。
 4. 拓扑以 `assets/topology.png` 为权威；README 的视觉摘要辅助理解，邻接表是“表格反推，待核对”。
 5. 只答本套题面要求的设备（SW/FW/AC/BC/WAF）；`out-of-scope` 的设备不要用 CS6200 命令硬答。
 
@@ -126,7 +126,7 @@ coverage.md 未实现项 → 手册节 → 规则 JSON → handlers.py → tests
 ## 10. 引用规范
 
 - 手册：`manual 6.13.2`（可加页码 `PDF 431–432` / `6-104–6-105`）。
-- 赛题：`set01#T11`；题面原文引用要保留原措辞。
+- 赛题：`set01#2-6`；题面原文引用要保留原措辞。
 - 规则/代码：`rules/core_05_qos.json`、`handlers.py:_handle_qos_policy`、`tests/test_qos.py`。
 - 不确定：原文保留 + `[待核对]`；不要用“应该是/通常是”替代手册依据。
 

@@ -1,6 +1,6 @@
 # CS6200 规则库命令总览（自动生成）
 
-> 来源：`rules/*.json`；11 个文件、371 条规则、368 条唯一语法。
+> 来源：`rules/*.json`；11 个文件、378 条规则、375 条唯一语法。
 > 本文件替代已删除的 `docs/all_rules.txt`，由 `tools/kb.py build` 重建；不要手改。
 > 规则是模拟器的语法来源，但**不是手册**：回答前仍要 `kb show` 对应手册节。
 
@@ -8,7 +8,7 @@
 
 | 文件 | 规则数 |
 |---|---|
-| `core_01_base.json` | 33 |
+| `core_01_base.json` | 40 |
 | `core_02_l2.json` | 41 |
 | `core_03_l3.json` | 57 |
 | `core_04_security.json` | 42 |
@@ -43,20 +43,27 @@
 | 17 | global | `username <username> [privilege <privilege>] [password [0 \| 7] <password>]` | 配置Telnet/SSH/Web登录到交换机的本地用户名和口令 | `system.username` | `no username <username>` |
 | 18 | global | `web-auth privilege <1-15>` | 配置 Web 登录用户的权限级别 | `system.web_auth_privilege` | `no web-auth privilege` |
 | 19 | global | `telnet-server enable` | 打开交换机的 Telnet 服务器功能 | `system.telnet_server` | `no telnet-server enable` |
-| 20 | global | `authentication enable <method1> [<method2>]` | 配置 enable 认证方法列表 | `system.authentication_enable` | `no authentication enable` |
-| 21 | global | `authorization line {console \| vty \| web} exec {local \| radius \| tacacs}` | 配置远程登录授权方法列表 | `system.authorization_line` | `no authorization line {console \| vty \| web} exec` |
-| 22 | global | `accounting line {console \| vty} command <1-15> {start-stop \| stop-only \| none} {radius \| tacacs}` | 配置登录记账方法列表 | `system.accounting_line` | `no accounting line {console \| vty} command <1-15>` |
-| 23 | global | `snmp-server engineid <engine-string>` | 配置交换机本地 SNMP 引擎号（用于 v3） | `snmp.engineid` | `no snmp-server engineid` |
-| 24 | global | `snmp-server user <user-string> <group-string> [{authPriv [3des <word>] \| authNoPriv} auth {md5 \| sha} <word>]` | 为 SNMP v3 组添加用户并配置 USM 认证与 3DES 加密 | `snmp.user` | `no snmp-server user <user-string>` |
-| 25 | global | `snmp-server group <group-string> {noauthnopriv \| authnopriv \| authpriv} [[read <read-string>] [write <write-string>] [notify <notify-string>]]` | 配置 SNMP v3 组及读写视图（VACM） | `snmp.group` | `no snmp-server group <group-string> {noauthnopriv \| authnopriv \| authpriv}` |
-| 26 | global | `snmp-server view <view-string> <oid-string> {include \| exclude}` | 配置 SNMP v3 视图 | `snmp.view` | `no snmp-server view <view-string> [<oid-string>]` |
-| 27 | global | `snmp-server enable traps` | 允许设备发送 Trap 消息（v1/v2c/v3） | `snmp.enable_traps` | `no snmp-server enable traps` |
-| 28 | global | `snmp-server host <host-ipv4-address> {v1 \| v2c \| {v3 {Noauthnopriv \| Authnopriv \| Authpriv}}} <user-string>` | 配置接收 Trap 的网管站 | `snmp.host` | `no snmp-server host <host-ipv4-address> {v1 \| v2c \| {v3 {Noauthnopriv \| Authnopriv \| Authpriv}}} <user-string>` |
-| 29 | global | `snmp-server trap-source <ipv4-address>` | 配置发送 Trap 时使用的源地址（常用 Loopback 地址） | `snmp.trap_source` | `no snmp-server trap-source <ipv4-address>` |
-| 30 | global | `snmp-server securityip {<ipv4-address> \| <ipv6-address>}` | 配置允许访问本交换机的 NMS 安全地址 | `snmp.securityip` | `no snmp-server securityip {<ipv4-address> \| <ipv6-address>}` |
-| 31 | global | `snmp-server securityip {enable \| disable}` | 打开/关闭 NMS 管理站安全 IP 地址检查 | `snmp.securityip_mode` | `—` |
-| 32 | any | `show snmp status` | 显示 SNMP 配置信息 | `show.snmp.status` | `—` |
-| 33 | any | `show snmp` | 显示 SNMP 收发报文统计信息 | `show.snmp` | `—` |
+| 20 | global | `ssh-server enable` | 打开交换机的 SSH 服务器功能 | `system.ssh_server` | `no ssh-server enable` |
+| 21 | global | `ssh-server timeout <timeout>` | 设置 SSH 认证超时时间 | `system.ssh_server_timeout` | `no ssh-server timeout` |
+| 22 | global | `ssh-server authentication-retries <authentication-retries>` | 设置 SSH 认证重试次数 | `system.ssh_server_auth_retries` | `no ssh-server authentication-retries` |
+| 23 | global | `ssh-server host-key create rsa modulus <modulus>` | 生成新的 SSH 服务器的 RSA 主机密钥对 | `system.ssh_server_host_key` | `—` |
+| 24 | priv | `terminal {monitor \| no monitor}` | 使登录到交换机的 SSH 客户端显示调试信息 | `system.terminal_monitor` | `—` |
+| 25 | priv | `show crypto key` | 显示 ssh 加密密钥 | `show.crypto_key` | `—` |
+| 26 | priv | `crypto key clear rsa` | 清除 ssh 加密密钥 | `system.crypto_key_clear` | `—` |
+| 27 | global | `authentication enable <method1> [<method2>]` | 配置 enable 认证方法列表 | `system.authentication_enable` | `no authentication enable` |
+| 28 | global | `authorization line {console \| vty \| web} exec {local \| radius \| tacacs}` | 配置远程登录授权方法列表 | `system.authorization_line` | `no authorization line {console \| vty \| web} exec` |
+| 29 | global | `accounting line {console \| vty} command <1-15> {start-stop \| stop-only \| none} {radius \| tacacs}` | 配置登录记账方法列表 | `system.accounting_line` | `no accounting line {console \| vty} command <1-15>` |
+| 30 | global | `snmp-server engineid <engine-string>` | 配置交换机本地 SNMP 引擎号（用于 v3） | `snmp.engineid` | `no snmp-server engineid` |
+| 31 | global | `snmp-server user <user-string> <group-string> [{authPriv [{aes \| 3des} <word>] \| authNoPriv} auth {md5 \| sha} <word>]` | 为 SNMP v3 组添加用户并配置 USM 认证与 AES/3DES 加密 | `snmp.user` | `no snmp-server user <user-string>` |
+| 32 | global | `snmp-server group <group-string> {noauthnopriv \| authnopriv \| authpriv} [[read <read-string>] [write <write-string>] [notify <notify-string>]]` | 配置 SNMP v3 组及读写视图（VACM） | `snmp.group` | `no snmp-server group <group-string> {noauthnopriv \| authnopriv \| authpriv}` |
+| 33 | global | `snmp-server view <view-string> <oid-string> {include \| exclude}` | 配置 SNMP v3 视图 | `snmp.view` | `no snmp-server view <view-string> [<oid-string>]` |
+| 34 | global | `snmp-server enable traps` | 允许设备发送 Trap 消息（v1/v2c/v3） | `snmp.enable_traps` | `no snmp-server enable traps` |
+| 35 | global | `snmp-server host <host-ipv4-address> {v1 \| v2c \| {v3 {Noauthnopriv \| Authnopriv \| Authpriv}}} <user-string>` | 配置接收 Trap 的网管站 | `snmp.host` | `no snmp-server host <host-ipv4-address> {v1 \| v2c \| {v3 {Noauthnopriv \| Authnopriv \| Authpriv}}} <user-string>` |
+| 36 | global | `snmp-server trap-source <ipv4-address>` | 配置发送 Trap 时使用的源地址（常用 Loopback 地址） | `snmp.trap_source` | `no snmp-server trap-source <ipv4-address>` |
+| 37 | global | `snmp-server securityip {<ipv4-address> \| <ipv6-address>}` | 配置允许访问本交换机的 NMS 安全地址 | `snmp.securityip` | `no snmp-server securityip {<ipv4-address> \| <ipv6-address>}` |
+| 38 | global | `snmp-server securityip {enable \| disable}` | 打开/关闭 NMS 管理站安全 IP 地址检查 | `snmp.securityip_mode` | `—` |
+| 39 | any | `show snmp status` | 显示 SNMP 配置信息 | `show.snmp.status` | `—` |
+| 40 | any | `show snmp` | 显示 SNMP 收发报文统计信息 | `show.snmp` | `—` |
 
 ## core_02_l2.json
 

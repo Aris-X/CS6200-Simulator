@@ -4,7 +4,7 @@
 > 《CS6200-28X-pro 操作手册》，没有这四类设备的命令手册。按 `AGENTS.md` 铁律 1/2，
 > 不能用 CS6200 命令硬套，也不能臆造厂商 CLI；下面只按 `set01/ip-plan.md` 做**设备无关的地址配置核对**。
 >
-> 任务原文见 `docs/kb/exam/sets/set01/tasks.md`：T01（FW）、T03（AC）、T04（BC）、T05（WAF）。
+> 任务原文见 `docs/kb/exam/sets/set01/tasks.md`：1-1（FW）、1-3（AC）、1-4（BC）、1-5（WAF）。
 > 模拟器范围与依据见 `docs/kb/exam/coverage.md` 中 `fw-security-policy` / `ac-wireless` /
 > `bc-egress-nat` / `waf-web-protection` 四个 `out-of-scope` pattern。
 
@@ -15,7 +15,7 @@
   写出来的命令无法追溯出处，属于 `AGENTS.md` 禁止的“臆造语法”。
 - 第 2 题（SW）已由 `set01-sw.md` 覆盖并由 `tests/test_set01_sw.py` 回放验证。
 
-## T01 ｜ FW：名称 + 各接口 IP
+## 1-1 ｜ FW：名称 + 各接口 IP
 
 原文：按 IP 地址参数表配置 FW 的名称、各接口 IP 地址。
 
@@ -31,7 +31,7 @@
 
 设备名称：题面未给出名称字符串，按拓扑标注建议设为 `FW`（标 `[待核对]`）。
 
-## T03 ｜ AC：各接口 IP
+## 1-3 ｜ AC：各接口 IP
 
 原文：按 IP 地址参数表配置 AC 的各接口 IP 地址。
 
@@ -47,7 +47,7 @@
 | VLAN70（Eth1/0/21-22） | 20.1.0.14/30 | 2001:da8:192:168:10:1::1/96 | FW Eth0/4-5 | IPv6 与 FW 行重复，需核对 |
 | Loopback1 | 20.1.1.254/24 | — | Router-id | /24 作为 loopback 掩码较少见，按原表保留 |
 
-## T04 ｜ BC：名称 + 各接口 IP
+## 1-4 ｜ BC：名称 + 各接口 IP
 
 原文：按 IP 地址参数表配置 BC 的名称、各接口 IP 地址。
 
@@ -60,7 +60,7 @@
 
 设备名称：题面未给出名称字符串，按拓扑标注建议设为 `BC`（标 `[待核对]`）。
 
-## T05 ｜ WAF：名称 + 各接口 IP
+## 1-5 ｜ WAF：名称 + 各接口 IP
 
 原文：按 IP 地址参数表配置 WEB 应用防火墙的名称、各接口 IP 地址。
 

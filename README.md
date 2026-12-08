@@ -7,7 +7,7 @@
 ## 功能特性
 
 - **完整视图栈**：用户模式 / 特权模式 / 全局配置 / 接口 / VLAN / 路由协议 / DHCP 地址池 / ACL / time-range / VRF / route-map / MSDP Peer 等
-- **371 条规则、368 条唯一语法**，来源于 11 份规则文件（另有内置命令 9 条，注册后共 380 条）
+- **378 条规则、375 条唯一语法**，来源于 11 份规则文件（另有内置命令 9 条与处理器动态注册 6 条，运行时共 393 条）
 - **交互增强**：
   - `Tab` 真机风格补全：关键字唯一匹配自动补全并补空格，多匹配按终端宽度分栏列出；
     参数槽位同样可补全（`<IFNAME>` → `1/0/1`~`1/0/24`、`<aclname>` → 已配置 ACL、
@@ -25,6 +25,7 @@
 - **IPv6 RA / DHCPv6 服务器（手册 3.2.2 / 14.1.2）**：`ipv6 nd ra-lifetime / prefix / managed-config-flag / suppress-ra ...`、`service dhcpv6`、`ipv6 dhcp pool`（network-address/dns-server/excluded-address/lifetime）、接口 `ipv6 dhcp server <pool>`
 - **OSPFv3 / OSPF MD5（手册 14.5.2 / 4.4.2）**：`router ipv6 ospf <tag>`、接口 `ipv6 router ospf area <id>`、`ip ospf authentication message-digest` + `ip ospf authentication-key`、`router-id`
 - **本地用户与登录审计**：`username` 本地账号、`enable password`、`authentication line`、`show users`、`show telnet login`、`clear line vty <0-31>` 强制下线
+- **SSH 服务器（手册 1.2.2.2）**：`ssh-server enable`、`ssh-server timeout`、`ssh-server authentication-retries`、`ssh-server host-key create rsa modulus`、`show crypto key`、`crypto key clear rsa`、`terminal monitor`；running-config 与主机密钥回显。手册未给出 timeout / retries / modulus 的缺省值与范围，模拟器暂按 120 / 3 / 1024 与 1-120 / 1-10 / 512-2048 处理并标注 `[待核对]`；`show crypto key` 的回显格式也为模拟器约定
 - **三层业务**：SVI / Loopback / Tunnel、IPv4 / IPv6、静态路由与黑洞路由、DHCP、OSPF / RIP / BGP / MSDP、VRF、ACL、route-map、prefix-list、time-range
 - **QoS（手册 6.12）**：`class-map` / `policy-map` / `class` / `policy`（单桶与双桶监管、exceed/violate action）/ `accounting` / `set internal priority` / `service-policy input`（端口与 VLAN 两种绑定）/ `mls qos trust|cos|internal-priority` / `pass-through-cos|dscp` / 队列算法与 WDRR 权重 / `show class-map`、`show policy-map`、`show mls qos interface|vlan`
 - **基于流的重定向（手册 6.13）**：`access-group <acl> redirect to interface [ethernet] <if>` / `no access-group <acl> redirect` / 端口 VLAN 重定向 `match vlan <vid> redirect interface …` / 全局 `port-redirect match vlan … source-port … destination-port …` / `vlan-port-redirect vlan maximum <1-1000>` / `show flow-based-redirect [interface …]`，含 ACL 类型（必须 permit、禁 time-range 与端口范围）、同源口唯一目的口、跨 VLAN 告警等手册排错约束
@@ -150,7 +151,7 @@ CS6200-Core# show running-config current-mode
 │   └── kb.py                  # 知识库构建/检索单一入口
 ├── tests/
 │   ├── run_all.py             # 统一测试入口
-│   └── test_*.py              # 12 个验收/回归测试
+│   └── test_*.py              # 13 个验收/回归测试
 ├── README.md
 ├── AGENTS.md                  # 给 AI/接手者的项目规则与检索协议
 └── .gitignore
@@ -223,7 +224,7 @@ python tests/test_qos.py
 | `test_qos.py` | QoS 全链路：ACL→class-map→policy-map→policy→service-policy、单位与范围校验、show/running-config、write/reload |
 | `test_redirect.py` | 基于流的重定向：8 口源 IP 10.0.41.111→9 口、`show flow-based-redirect`、ACL permit/time-range/端口范围校验、同端口与跨 VLAN 分支、VLAN 重定向上限、write/reload |
 | `test_tab_completion.py` | Tab 补全：视图隔离、唯一前缀补全、参数槽位、数值序与分栏渲染、第 7 题整链 |
-| `test_set01_sw.py` | set01 交换机题全量回放：T02/T06/T07/T08/T09/T10/T11/T12/T13/T14/T16/T17/T18/T20/T22/T47，含 show/running-config/write-reload 与反例 |
+| `test_set01_sw.py` | set01 交换机题全量回放：1-2/2-1/2-2/2-3/2-4/2-5/2-6/2-7/2-8/2-9/2-11/2-12/2-13/2-15/2-17/2-42，含 show/running-config/write-reload 与反例 |
 
 ## 已知限制
 

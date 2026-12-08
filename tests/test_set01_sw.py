@@ -3,8 +3,8 @@
 """
 CS6200 set01 交换机（SW）题目回放测试
 ======================================
-读取 `docs/kb/exam/answers/set01-sw.md` 中 T02/T06/T07/T08/T09/T10/T11/T12/T13/
-T14/T16/T17/T18/T20/T22/T47 的命令块，逐行喂给模拟器，并断言：
+读取 `docs/kb/exam/answers/set01-sw.md` 中 1-2/2-1/2-2/2-3/2-4/2-5/2-6/2-7/2-8/
+2-9/2-11/2-12/2-13/2-15/2-17/2-42 的命令块，逐行喂给模拟器，并断言：
 
   1. 每个命令块都被模拟器接受（无 Invalid / Ambiguous / Incomplete）；
   2. 关键状态树字段与题面要求一致（VLAN/接口/VRF/RIP/MSTP/端口安全/AM/隔离组/
@@ -71,7 +71,7 @@ def make_engine(persist_path: Optional[str] = None) -> CS6200CLIEngine:
 
 
 def parse_task_blocks(answer: Path) -> List[Tuple[str, List[str]]]:
-    """从答案 Markdown 中按 `## T<编号>` 小节提取 ```text 命令块。"""
+    """从答案 Markdown 中按 `## <任务号-题号>` 小节提取 ```text 命令块。"""
     text = answer.read_text(encoding="utf-8")
     blocks: List[Tuple[str, List[str]]] = []
     heading: Optional[str] = None
@@ -83,7 +83,7 @@ def parse_task_blocks(answer: Path) -> List[Tuple[str, List[str]]]:
         if stripped == "```text":
             buffer = []
         elif stripped == "```" and buffer is not None:
-            if heading and re.match(r"^## T\d+", heading):
+            if heading and re.match(r"^## \d+-\d+", heading):
                 blocks.append((heading, buffer))
             buffer = None
         elif buffer is not None:
@@ -129,10 +129,10 @@ def run_set01_sw_verification() -> None:
 
     blocks = parse_task_blocks(ANSWER_FILE)
     expected_tasks = {
-        "T02", "T06", "T07", "T08", "T09", "T10", "T11", "T12", "T13",
-        "T14", "T16", "T17", "T18", "T20", "T22", "T47", "T50",
+        "1-2", "2-1", "2-2", "2-3", "2-4", "2-5", "2-6", "2-7", "2-8",
+        "2-9", "2-11", "2-12", "2-13", "2-15", "2-17", "2-42", "2-45",
     }
-    found = {re.match(r"^## (T\d+)", h).group(1) for h, _ in blocks if re.match(r"^## (T\d+)", h)}
+    found = {re.match(r"^## (\d+-\d+)", h).group(1) for h, _ in blocks if re.match(r"^## (\d+-\d+)", h)}
     check(found == expected_tasks, f"答案文件覆盖 {len(expected_tasks)} 道 SW 题：{sorted(found)}")
 
     engine = make_engine()
@@ -145,7 +145,7 @@ def run_set01_sw_verification() -> None:
     st = engine.state
 
     # ------------------------------------------------------------------
-    section(2, "T02 主机名 / VLAN / 接口 / SVI / Loopback")
+    section(2, "1-2 主机名 / VLAN / 接口 / SVI / Loopback 接口 / 10 口环回")
     check(st["system"]["hostname"] == "SW", "hostname SW")
     for vid in (21, 22, 222, 24, 25, 30, 31, 40, 50, 60, 100):
         check(vid in st["vlans"], f"VLAN {vid} 已创建")
@@ -162,9 +162,11 @@ def run_set01_sw_verification() -> None:
     check(st["interfaces"]["Ethernet1/0/1"]["trunk_allowed_vlans"] == "21-22;222", "1/0/1 仅放行 21/22/222")
     check(st["interfaces"]["Ethernet1/0/13"]["access_vlan"] == 50, "1/0/13 划入 VLAN50")
     check(st["interfaces"]["Ethernet1/0/20"]["access_vlan"] == 100, "1/0/20 划入 VLAN100")
+    check(st["interfaces"]["Ethernet1/0/10"].get("port_loopback") is True, "1/0/10 按 IP 表打开端口环回测试")
+    check(not st["interfaces"]["Ethernet1/0/11"].get("port_loopback"), "1/0/11 未开端口环回")
 
     # ------------------------------------------------------------------
-    section(3, "T06 / T07：骨干链路 trunk、telnet 登录与 enable 密码")
+    section(3, "2-1 / 2-2：骨干链路 trunk、telnet 登录与 enable 密码")
     for port in ("Ethernet1/0/5", "Ethernet1/0/6"):
         allowed = st["interfaces"][port]["trunk_allowed_vlan_list"]
         check(st["interfaces"][port]["switchport_mode"] == "trunk", f"{port} 为 trunk")
@@ -177,7 +179,7 @@ def run_set01_sw_verification() -> None:
     check(st["system"].get("telnet_server") is True, "telnet-server 已启用")
 
     # ------------------------------------------------------------------
-    section(4, "T08 / T13：财务 VRF CW + RIP、因特网 VRF internet")
+    section(4, "2-3 / 2-8：财务 VRF CW + RIP、因特网 VRF internet")
     check("CW" in st["vrfs"], "VRF CW 已创建")
     check(st["interfaces"]["Vlan31"]["vrf"] == "CW", "VLAN31 绑定 VRF CW")
     check(st["interfaces"]["Vlan31"]["ip_address"] == "20.1.3.1/255.255.255.128", "绑定 VRF 后重新配置财务 IP")
@@ -187,7 +189,7 @@ def run_set01_sw_verification() -> None:
     check(st["interfaces"]["Vlan24"]["ip_address"] == "223.23.1.2/255.255.255.248", "绑定 internet 后重新配置公网 IP")
 
     # ------------------------------------------------------------------
-    section(5, "T09：MSTP 域、实例、端口开销与非骨干口关闭 STP")
+    section(5, "2-4：MSTP 域、实例、端口开销与非骨干口关闭 STP")
     stp = st["spanning_tree"]
     check(stp["enabled"] is True and stp["mode"] == "mstp", "全局启用 MSTP")
     check(stp["region"]["name"] == "SKILLS" and stp["region"]["revision"] == 1, "MSTP 域 SKILLS / revision 1")
@@ -198,7 +200,7 @@ def run_set01_sw_verification() -> None:
     check(st["interfaces"]["Ethernet1/0/13"]["stp_enabled"] is False, "非骨干接口关闭生成树")
 
     # ------------------------------------------------------------------
-    section(6, "T10：端口安全 + AM + 隔离组 FW")
+    section(6, "2-5：端口安全 + AM + 隔离组 FW")
     psec = st["interfaces"]["Ethernet1/0/13"]["port_security"]
     check(psec["enabled"] is True and psec["maximum"] == 20, "端口安全最大 MAC 20")
     check(psec["violation"] == "restrict", "超限动作 restrict（丢弃 + 告警）")
@@ -209,7 +211,7 @@ def run_set01_sw_verification() -> None:
     check(st["isolate_port_groups"].get("FW") == ["Ethernet1/0/13", "Ethernet1/0/14"], "隔离组 FW 包含产品部门端口")
 
     # ------------------------------------------------------------------
-    section(7, "T11 / T12：QoS 监管与基于流的重定向")
+    section(7, "2-6 / 2-7：QoS 监管与基于流的重定向")
     check("HTTP_POLICE" in st["qos"]["class_maps"], "class-map HTTP_POLICE 已创建")
     policy = st["qos"]["policy_maps"]["HTTP_POLICE_P"]["classes"][0]["policy"]
     check(policy["rate"] == 20000 and policy["burst"] == 4000 and policy["exceed_action"] == "drop",
@@ -220,7 +222,7 @@ def run_set01_sw_verification() -> None:
           "8 口源 IP 10.0.41.111 重定向到 9 口")
 
     # ------------------------------------------------------------------
-    section(8, "T14：环路检测 / 私设 DHCP / ARP GUARD")
+    section(8, "2-9：环路检测 / 私设 DHCP / ARP GUARD")
     check(st["loopback_detection"]["interval_time"] == 10, "环路检测间隔 10s")
     check(st["loopback_detection"]["control_recovery"] == 1800, "受控恢复时间 30 分钟")
     for port in ("Ethernet1/0/15", "Ethernet1/0/16"):
@@ -234,21 +236,27 @@ def run_set01_sw_verification() -> None:
     check(st["interfaces"]["Ethernet1/0/15"]["arp_guard"] == ["192.168.60.1"], "VLAN60 网关 ARP GUARD")
 
     # ------------------------------------------------------------------
-    section(9, "T16：SNMPv3")
+    section(9, "2-11：SNMPv3")
     snmp = st["snmp"]
     check(snmp["enabled"] is True and snmp["engineid"] == "000000000000000000000001", "SNMP 开启并配置 engineid")
     check(snmp["views"]["SKILLS_R"] == [{"oid": "1", "action": "include"}], "读视图 SKILLS_R")
     check(snmp["views"]["SKILLS_W"] == [{"oid": "1", "action": "include"}], "写视图 SKILLS_W")
     check(snmp["groups"]["GROUP2023"] == {"level": "authpriv", "read": "SKILLS_R", "write": "SKILLS_W"},
           "组 GROUP2023 最高安全级别 + 读写视图")
-    check(snmp["users"]["USER2023"] == {"group": "GROUP2023", "level": "authpriv", "auth": "sha", "key": "Pass-1234"},
-          "用户 USER2023 SHA 认证")
+    check(snmp["users"]["USER2023"] == {
+        "group": "GROUP2023",
+        "level": "authpriv",
+        "auth": "sha",
+        "key": "Pass-1234",
+        "priv": "aes",
+        "priv_key": "Pass-1234",
+    }, "用户 USER2023 AES 加密 + SHA 认证")
     check(snmp["hosts"] == [{"ip": "20.10.11.99", "version": "v3", "level": "authpriv", "user": "USER2023"}],
           "v3 Trap 目的 20.10.11.99")
     check(snmp["trap_source"] == "20.0.0.253", "Trap 源地址使用 Loopback1")
 
     # ------------------------------------------------------------------
-    section(10, "T17 / T18 / T20：OSPFv3、RA/DHCPv6、OSPF MD5 与默认路由")
+    section(10, "2-12 / 2-13 / 2-15：OSPFv3、RA/DHCPv6、OSPF MD5 与默认路由")
     ospfv3 = st["ospfv3"]["processes"]["1"]
     check(ospfv3["router_id"] == "20.0.0.253", "OSPFv3 Router ID 20.0.0.253")
     for vlan in (25, 30, 40, 50, 60):
@@ -273,7 +281,7 @@ def run_set01_sw_verification() -> None:
                                    "next_hop": "20.1.0.6", "distance": 1}], "默认路由指向 AC 20.1.0.6")
 
     # ------------------------------------------------------------------
-    section(11, "T22 / T47：rate-violation + MTU、端口镜像")
+    section(11, "2-17 / 2-42：rate-violation + MTU、端口镜像")
     port11 = st["interfaces"]["Ethernet1/0/11"]
     check(port11["rate_violation"] == {"rate": 30000, "recovery": 300}, "11 口速率违背 30000、恢复 300s")
     check(port11["mtu"] == 1600, "11 口 MTU 1600")
@@ -285,7 +293,7 @@ def run_set01_sw_verification() -> None:
     ], "镜像源端口 1/0/5、1/0/6 双向")
 
     # ------------------------------------------------------------------
-    section(11.1, "T50（SW 侧）：DHCP 中继到 AC loopback1")
+    section(11.1, "2-45（SW 侧）：DHCP 中继到 AC loopback1")
     check(st["dhcp"]["service"] is True, "service dhcp 已启动")
     check(st["dhcp"]["forward_bootps"] is True, "ip forward-protocol udp bootps 已配置")
     check(st["interfaces"]["Vlan50"]["helper_addresses"] == ["20.1.1.254"], "VLAN50 中继指向 AC loopback1")
@@ -309,10 +317,12 @@ def run_set01_sw_verification() -> None:
     v6_out = exec_ok(engine, "show ipv6 interface vlan 50")
     check("2001:da8:192:168:50::1/96" in v6_out, "show ipv6 interface 含 VLAN50 地址")
     snmp_out = exec_ok(engine, "show snmp status")
-    for text in ("GROUP2023", "USER2023", "auth sha", "20.10.11.99", "20.0.0.253"):
+    for text in ("GROUP2023", "USER2023", "authpriv aes", "auth sha", "20.10.11.99", "20.0.0.253"):
         check(text in snmp_out, f"show snmp status 包含 {text}")
     if_out = exec_ok(engine, "show interface ethernet 1/0/11")
     check("Rate violation: 30000" in if_out and "MTU 1600" in if_out, "show interface 显示 rate-violation/MTU")
+    if10_out = exec_ok(engine, "show interface ethernet 1/0/10")
+    check("Loopback test: enabled" in if10_out, "show interface 1/0/10 显示端口环回测试")
     running = exec_ok(engine, "show running-config")
     for text in (
         "monitor session 1 destination interface ethernet 1/0/8",
@@ -320,7 +330,7 @@ def run_set01_sw_verification() -> None:
         "rate-violation 30000 recovery 300",
         "arp-guard ip 192.168.60.1",
         "ip dhcp snooping action shutdown",
-        "snmp-server user USER2023 GROUP2023 authpriv auth sha Pass-1234",
+        "snmp-server user USER2023 GROUP2023 authpriv aes Pass-1234 auth sha Pass-1234",
         "ipv6 nd ra-lifetime 7200",
         "ipv6 dhcp server POOLv6-50",
         "network-address 2001:da8:192:168:50::/96",
@@ -343,7 +353,9 @@ def run_set01_sw_verification() -> None:
         reloaded = make_engine(persist_path=config_path)
         check(reloaded.load_startup_config() is True, "启动配置恢复成功")
         st2 = reloaded.state
-        check(st2["snmp"]["users"]["USER2023"]["key"] == "Pass-1234", "重启后 SNMP 用户恢复")
+        check(st2["snmp"]["users"]["USER2023"]["key"] == "Pass-1234", "重启后 SNMP 认证密钥恢复")
+        check(st2["snmp"]["users"]["USER2023"]["priv"] == "aes", "重启后 SNMP AES 算法恢复")
+        check(st2["snmp"]["users"]["USER2023"]["priv_key"] == "Pass-1234", "重启后 SNMP 加密密钥恢复")
         check(st2["monitor"]["sessions"]["1"]["destinations"] == ["Ethernet1/0/8"], "重启后镜像会话恢复")
         check(st2["interfaces"]["Ethernet1/0/11"]["rate_violation"]["rate"] == 30000, "重启后 rate-violation 恢复")
         check(st2["interfaces"]["Vlan50"]["ipv6_nd"]["ra_lifetime"] == 7200, "重启后 RA 配置恢复")
@@ -374,6 +386,19 @@ def run_set01_sw_verification() -> None:
     exec_ok(neg, "interface vlan 50")
     out = str(neg.execute_command("ipv6 dhcp server NOPE") or "")
     check("does not exist" in out, "接口绑定不存在的 DHCPv6 池被拒绝")
+
+    # SNMPv3 用户隐私参数：aes/3des 合法，未知算法与 authNoPriv 带隐私参数非法
+    neg_snmp = make_engine()
+    exec_ok(neg_snmp, "enable")
+    exec_ok(neg_snmp, "config terminal")
+    out = str(neg_snmp.execute_command(
+        "snmp-server user U1 G1 authPriv rc4 Pass-1234 auth sha Pass-1234") or "")
+    check("% Invalid" in out, "未知隐私算法 rc4 被拒绝")
+    out = str(neg_snmp.execute_command(
+        "snmp-server user U1 G1 authNoPriv aes Pass-1234 auth sha Pass-1234") or "")
+    check("% Invalid" in out, "authNoPriv 携带隐私参数被拒绝")
+    exec_ok(neg_snmp, "snmp-server user U2 G2 authPriv 3des Old-1234 auth md5 Old-1234")
+    check(neg_snmp.state["snmp"]["users"]["U2"]["priv"] == "3des", "3DES 隐私算法保持兼容")
 
     # no 形式恢复
     neg2 = make_engine()

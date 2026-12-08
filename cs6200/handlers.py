@@ -18,6 +18,7 @@ Digital China (神州数码) CS6200 Series Switch Command Handlers
 from __future__ import annotations
 
 import copy
+import hashlib
 import ipaddress
 import re
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -27,6 +28,14 @@ from .engine import CS6200CLIEngine, CommandRule, SyntaxParser
 
 class CS6200CommandHandlers:
     """神州数码 CS6200 交换机协议状态联动与 Show 输出处理器"""
+
+    # SSH 服务器参数缺省值（手册 1.2.2.2 只给出命令表，未给出范围/缺省值；
+    # 以下取值属模拟器约定，已在知识库/规则参数中标注 [待核对]）
+    # timeout 缺省 120、authentication-retries 缺省 3、host-key modulus 缺省 1024
+    SSH_DEFAULT_HOST_KEY_MODULUS = 1024
+    SSH_TIMEOUT_RANGE = (1, 120)
+    SSH_AUTH_RETRIES_RANGE = (1, 10)
+    SSH_MODULUS_RANGE = (512, 2048)
 
     # 视图跳转类 state_key（初始化状态后必须返回 None 交由 engine.py 压栈/弹栈）
     VIEW_TRANSITION_KEYS: Set[str] = {
@@ -214,6 +223,12 @@ class CS6200CommandHandlers:
             "system.clear_line_vty": self._handle_clear_line_vty,
             "system.reload": self._handle_reload,
             "system.telnet_server": self._handle_telnet_server,
+            "system.ssh_server": self._handle_ssh_server,
+            "system.ssh_server_timeout": self._handle_ssh_server_timeout,
+            "system.ssh_server_auth_retries": self._handle_ssh_server_auth_retries,
+            "system.ssh_server_host_key": self._handle_ssh_server_host_key,
+            "system.crypto_key_clear": self._handle_crypto_key_clear,
+            "system.terminal_monitor": self._handle_terminal_monitor,
             "system.mtu": self._handle_system_mtu,
             "system.clock": self._handle_clock_set,
             "ipv6.enable": self._handle_ipv6_enable,
@@ -361,6 +376,7 @@ class CS6200CommandHandlers:
             "show.privilege": self._render_show_privilege,
             "show.users": self._render_show_users,
             "show.telnet_login": self._render_show_telnet_login,
+            "show.crypto_key": self._render_show_crypto_key,
             "show.history_all_users": self._render_show_history_all_users,
             "show.slot": self._render_show_slot,
             "show.lldp": self._render_show_lldp,
@@ -3316,6 +3332,91 @@ class CS6200CommandHandlers:
         self.engine.state["system"]["telnet_server"] = not is_no
         return ""
 
+    # ------------------------------------------------------------------
+    # SSH 服务器（手册 1.2.2.2）
+    # ------------------------------------------------------------------
+    def _make_ssh_host_key(self, modulus: int) -> Dict[str, Any]:
+        """生成模拟的 RSA 主机密钥元数据（模数与指纹，供 show crypto key 回显）"""
+        system = self.engine.state.get("system", {})
+        seed = f"{system.get('hostname', 'Switch')}:rsa:{modulus}"
+        digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()
+        fingerprint = ":".join(digest[i:i + 2] for i in range(0, 32, 2))
+        return {
+            "type": "RSA",
+            "modulus": modulus,
+            "fingerprint": fingerprint,
+        }
+
+    def _handle_ssh_server(self, args: Dict[str, Any], is_no: bool) -> str:
+        system = self.engine.state["system"]
+        if is_no:
+            system["ssh_server"] = False
+            return ""
+        system["ssh_server"] = True
+        # 手册示例只执行 ssh-server enable 即可用密码登录，说明设备自带缺省主机密钥
+        if not system.get("ssh_server_host_key"):
+            system["ssh_server_host_key"] = self._make_ssh_host_key(
+                self.SSH_DEFAULT_HOST_KEY_MODULUS
+            )
+        return ""
+
+    def _handle_ssh_server_timeout(self, args: Dict[str, Any], is_no: bool) -> str:
+        system = self.engine.state["system"]
+        if is_no:
+            system["ssh_server_timeout"] = None
+            return ""
+        raw = str(args.get("<timeout>") or "").strip()
+        low, high = self.SSH_TIMEOUT_RANGE
+        if not raw.isdigit() or not (low <= int(raw) <= high):
+            return f"% Invalid SSH authentication timeout, valid range is {low}-{high}."
+        system["ssh_server_timeout"] = int(raw)
+        return ""
+
+    def _handle_ssh_server_auth_retries(self, args: Dict[str, Any], is_no: bool) -> str:
+        system = self.engine.state["system"]
+        if is_no:
+            system["ssh_server_auth_retries"] = None
+            return ""
+        raw = str(args.get("<authentication-retries>") or "").strip()
+        low, high = self.SSH_AUTH_RETRIES_RANGE
+        if not raw.isdigit() or not (low <= int(raw) <= high):
+            return (
+                "% Invalid SSH authentication retries, "
+                f"valid range is {low}-{high}."
+            )
+        system["ssh_server_auth_retries"] = int(raw)
+        return ""
+
+    def _handle_ssh_server_host_key(self, args: Dict[str, Any], is_no: bool) -> str:
+        # 手册只给出生成命令，没有 no 形式；is_no 分支仅作防御，正常不会命中
+        if is_no:
+            self.engine.state["system"]["ssh_server_host_key"] = None
+            return ""
+        raw = str(args.get("<modulus>") or "").strip()
+        low, high = self.SSH_MODULUS_RANGE
+        modulus = int(raw) if raw.isdigit() else 0
+        if not raw.isdigit() or not (low <= modulus <= high) or modulus % 512 != 0:
+            return (
+                "% Invalid RSA modulus, "
+                f"valid range is {low}-{high} bits (multiple of 512)."
+            )
+        self.engine.state["system"]["ssh_server_host_key"] = self._make_ssh_host_key(
+            modulus
+        )
+        return ""
+
+    def _handle_crypto_key_clear(self, args: Dict[str, Any], is_no: bool) -> str:
+        self.engine.state["system"]["ssh_server_host_key"] = None
+        return ""
+
+    def _handle_terminal_monitor(self, args: Dict[str, Any], is_no: bool) -> str:
+        # 语法为 terminal {monitor | no monitor}，group 分支不记录命中的备选，
+        # 因此从原始词序列判断是否带 "no"。
+        words = [str(w).lower() for w in (args.get("_raw_words") or [])]
+        enabled = not is_no and "no" not in words[1:]
+        self.engine.state["system"]["terminal_monitor"] = enabled
+        return ""
+
     def _handle_system_mtu(self, args: Dict[str, Any], is_no: bool) -> str:
         if is_no:
             self.engine.state["system"]["mtu"] = None
@@ -3404,7 +3505,7 @@ class CS6200CommandHandlers:
         text = " ".join(words)
         m = re.fullmatch(
             r"snmp-server user (\S+) (\S+)"
-            r"(?: (authPriv|authNoPriv)(?: (3des) (\S+))? auth (md5|sha) (\S+))?",
+            r"(?: (authPriv|authNoPriv)(?: (aes|3des) (\S+))? auth (md5|sha) (\S+))?",
             text,
             re.IGNORECASE,
         )
@@ -4438,6 +4539,15 @@ class CS6200CommandHandlers:
         # 远程登录用户/服务/认证方式
         if sys_state.get("telnet_server"):
             lines.append("telnet-server enable")
+        if sys_state.get("ssh_server"):
+            lines.append("ssh-server enable")
+        if sys_state.get("ssh_server_timeout") is not None:
+            lines.append(f"ssh-server timeout {sys_state['ssh_server_timeout']}")
+        if sys_state.get("ssh_server_auth_retries") is not None:
+            lines.append(
+                "ssh-server authentication-retries "
+                f"{sys_state['ssh_server_auth_retries']}"
+            )
         if sys_state.get("enable_password") is not None:
             enable_type = sys_state.get("enable_password_type") or "0"
             lines.append(
@@ -5220,6 +5330,19 @@ class CS6200CommandHandlers:
                 f"{str(session.get('protocol', '-'))}"
             )
         return "\n".join(rows)
+
+    def _render_show_crypto_key(self, args: Dict[str, Any], is_no: bool) -> str:
+        key = self.engine.state.get("system", {}).get("ssh_server_host_key")
+        if not isinstance(key, dict):
+            return "% SSH server RSA host key is not generated."
+        return "\n".join(
+            [
+                "SSH server RSA host key information:",
+                f"  Key type        : {key.get('type', 'RSA')}",
+                f"  Key modulus     : {key.get('modulus')} bits",
+                f"  Key fingerprint : {key.get('fingerprint', '-')}",
+            ]
+        )
 
     def _render_show_history_all_users(self, args: Dict[str, Any], is_no: bool) -> str:
         history = self.engine.state.get("system", {}).get("command_history", [])

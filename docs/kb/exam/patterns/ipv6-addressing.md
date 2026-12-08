@@ -5,7 +5,7 @@ manual: 3.2.2
 rules: ["core_03_l3.json", "03_system.json"]
 handlers: ["handlers.py:_handle_if_ipv6_address", "handlers.py:_handle_if_ipv6_enable", "handlers.py:_handle_ipv6_enable", "handlers.py:_handle_if_ipv6_nd", "handlers.py:_handle_ipv6_dhcp_service", "handlers.py:_handle_dhcpv6_pool_command", "handlers.py:_handle_if_ipv6_dhcp_server"]
 tests: ["test_001sw.py", "test_loopback.py", "test_set01_sw.py"]
-sets: ["set01#T18", "set02#T19", "set03#T19", "set04#T18", "set05#T19", "set06#T19", "set07#T18", "set08#T18", "set09#T19", "set10#T17"]
+sets: ["set01#2-13", "set02#2-14", "set03#2-14", "set04#2-13", "set05#2-14", "set06#2-14", "set07#2-13", "set08#2-13", "set09#2-14", "set10#2-12"]
 status: implemented
 ---
 
@@ -13,11 +13,11 @@ status: implemented
 
 ## 典型题面（原文）
 
-### set01#T18
+### set01#2-13
 
 > 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。
 
-### set02#T19
+### set02#2-14
 
 > 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:192:168:31:1::100。
 
@@ -25,16 +25,16 @@ status: implemented
 
 | 套#题 | 原文摘录（完整原文见对应 tasks.md） |
 |---|---|
-| set01#T18 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
-| set02#T19 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:19… |
-| set03#T19 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
-| set04#T18 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:19… |
-| set05#T19 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
-| set06#T19 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:19… |
-| set07#T18 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
-| set08#T18 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:19… |
-| set09#T19 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
-| set10#T17 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:50::2-2001:da8:50::100。 |
+| set01#2-13 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
+| set02#2-14 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:19… |
+| set03#2-14 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
+| set04#2-13 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:19… |
+| set05#2-14 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
+| set06#2-14 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:19… |
+| set07#2-13 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
+| set08#2-13 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:192:168:31:1::2-2001:da8:19… |
+| set09#2-14 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能。 |
+| set10#2-12 | 在总公司核心交换机SW配置IPv6地址，开启路由公告功能，路由器公告的生存期为2小时，确保销售部门的IPv6终端可以通过DHCP SERVER 获取IPv6地址，在SW上开启IPV6 dhcp server功能，ipv6地址范围2001:da8:50::2-2001:da8:50::100。 |
 
 ## 实现要点与手册依据
 
@@ -46,9 +46,9 @@ status: implemented
 
 ## 验收点（show 回显、状态字段）
 
-- `show ipv6 interface`/`show running-config` 显示地址、RA 参数、DHCPv6 池与接口绑定；已由 `test_set01_sw.py`（set01#T18：RA lifetime 7200、POOLv6-50、DNS 2400:3200::1、排除网关）覆盖。
+- `show ipv6 interface`/`show running-config` 显示地址、RA 参数、DHCPv6 池与接口绑定；已由 `test_set01_sw.py`（set01#2-13：RA lifetime 7200、POOLv6-50、DNS 2400:3200::1、排除网关）覆盖。
 
 ## 覆盖与缺口
 
 - 状态：**implemented**（RA + DHCPv6 服务器；DHCPv6 中继未覆盖）；涉及 10 套。
-- 溯源：`set01#T18`、`set02#T19`、`set03#T19`、`set04#T18`、`set05#T19`、`set06#T19`、`set07#T18`、`set08#T18`、`set09#T19`、`set10#T17`。
+- 溯源：`set01#2-13`、`set02#2-14`、`set03#2-14`、`set04#2-13`、`set05#2-14`、`set06#2-14`、`set07#2-13`、`set08#2-13`、`set09#2-14`、`set10#2-12`。

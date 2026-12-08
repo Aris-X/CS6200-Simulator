@@ -5,7 +5,7 @@ manual: 2.13.2
 rules: ["core_02_l2.json"]
 handlers: ["handlers.py:_handle_vlan_create", "handlers.py:_handle_vlan_name", "handlers.py:_handle_switchport_mode", "handlers.py:_handle_switchport_access_vlan"]
 tests: ["test_simulator.py"]
-sets: ["set01#T02", "set02#T02", "set03#T02", "set04#T02", "set05#T02", "set06#T02", "set07#T02", "set08#T02", "set09#T02", "set10#T02"]
+sets: ["set01#1-2", "set02#1-2", "set03#1-2", "set04#1-2", "set05#1-2", "set06#1-2", "set07#1-2", "set08#1-2", "set09#1-2", "set10#1-2"]
 status: implemented
 ---
 
@@ -13,11 +13,11 @@ status: implemented
 
 ## 典型题面（原文）
 
-### set01#T02
+### set01#1-2
 
 > 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。
 
-### set02#T02
+### set02#1-2
 
 > 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。
 
@@ -25,16 +25,16 @@ status: implemented
 
 | 套#题 | 原文摘录（完整原文见对应 tasks.md） |
 |---|---|
-| set01#T02 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
-| set02#T02 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
-| set03#T02 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
-| set04#T02 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
-| set05#T02 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
-| set06#T02 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
-| set07#T02 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
-| set08#T02 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
-| set09#T02 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
-| set10#T02 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。设备名称根据网络拓扑图所示配置；（16分） |
+| set01#1-2 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
+| set02#1-2 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
+| set03#1-2 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
+| set04#1-2 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
+| set05#1-2 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
+| set06#1-2 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
+| set07#1-2 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
+| set08#1-2 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
+| set09#1-2 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。 |
+| set10#1-2 | 根据网络拓扑图所示，按照IP地址参数表，对SW的名称进行配置，创建VLAN并将相应接口划入VLAN。设备名称根据网络拓扑图所示配置；（16分） |
 
 ## 实现要点与手册依据
 
@@ -51,4 +51,4 @@ status: implemented
 ## 覆盖与缺口
 
 - 状态：**implemented**；涉及 10 套。
-- 溯源：`set01#T02`、`set02#T02`、`set03#T02`、`set04#T02`、`set05#T02`、`set06#T02`、`set07#T02`、`set08#T02`、`set09#T02`、`set10#T02`。
+- 溯源：`set01#1-2`、`set02#1-2`、`set03#1-2`、`set04#1-2`、`set05#1-2`、`set06#1-2`、`set07#1-2`、`set08#1-2`、`set09#1-2`、`set10#1-2`。

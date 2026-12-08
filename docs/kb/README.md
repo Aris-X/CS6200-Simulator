@@ -8,7 +8,7 @@
 - `exam/sets/setNN/`：10 套赛题，每套自包含（背景、IP/IPv6/VLAN、任务原文、raw 全文、拓扑图）。
 - `exam/patterns/`：22 个可复用题型索引（SW 18 个 + FW/AC/BC/WAF 4 个 range-out）。
 - `exam/coverage.md`：pattern × 10 套的覆盖矩阵，是后续开发路线图。
-- `rules-overview.md`：从 `rules/*.json` 生成的命令总览（371 条 / 368 唯一语法）。
+- `rules-overview.md`：从 `rules/*.json` 生成的命令总览（378 条 / 375 唯一语法）。
 
 ## 1. 先读什么
 
@@ -40,8 +40,8 @@
 
 ```bash
 .venv/bin/python tools/kb.py set 3                  # 场景+IP/IPv6/VLAN+拓扑+任务清单（≈7k tokens）
-.venv/bin/python tools/kb.py task 3 6               # set03 上下文 + T06 原文
-.venv/bin/python tools/kb.py task 3 6 --no-context  # 只要 T06 原文
+.venv/bin/python tools/kb.py task 3 2-1               # set03 上下文 + 2-1 原文
+.venv/bin/python tools/kb.py task 3 2-1 --no-context  # 只要 2-1 原文
 ```
 
 每套目录：
@@ -52,12 +52,12 @@ setNN/
 ├── ip-plan.md       # IP 规划表（原表转录，设备名 fill-forward）
 ├── ipv6-plan.md     # IPv6 表；无独立表时给自动抽取（标待核对）
 ├── vlan-plan.md     # 从任务抽取的 VLAN 号/原句（不推断）
-├── tasks.md         # 模块一 T01… 原文，保留原题号
+├── tasks.md         # 模块一原文，题号 `1-x`（任务1）/`2-x`（任务2）
 ├── raw.md           # 全量原文（含模块二/三）
 └── assets/topology.png
 ```
 
-**回答赛题前必须**：读该套 `README.md` + `ip-plan.md`；引用 `setNN#Txx`；禁止用其他套的地址。
+**回答赛题前必须**：读该套 `README.md` + `ip-plan.md`；引用 `setNN#任务号-题号`（如 `set01#2-6`）；禁止用其他套的地址。
 拓扑以图片为准；README 的视觉摘要和邻接表都是辅助，邻接表明确标注“表格反推，待核对”。
 
 ## 4. pattern 与覆盖
@@ -69,7 +69,7 @@ setNN/
 ## 5. 回答格式
 
 - 手册依据：`manual 6.13.2`（必要时加 PDF/印刷页码）。
-- 赛题依据：`set01#T11`；引用题面保留原文。
+- 赛题依据：`set01#2-6`；引用题面保留原文。
 - 代码依据：`rules/core_05_qos.json`、`handlers.py:_handle_qos_policy`、`tests/test_qos.py`。
 - 不确定：保留原文 + `[待核对]`；不要写“应该可以”。
 

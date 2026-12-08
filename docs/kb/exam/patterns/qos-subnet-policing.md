@@ -5,7 +5,7 @@ manual: 6.12.1
 rules: ["core_05_qos.json"]
 handlers: ["handlers.py:_handle_qos_class_map_create", "handlers.py:_handle_qos_class_map_match", "handlers.py:_handle_qos_policy_map_create", "handlers.py:_handle_qos_policy_map_class", "handlers.py:_handle_qos_policy", "handlers.py:_handle_qos_if_service_policy"]
 tests: ["test_qos.py"]
-sets: ["set10#T10"]
+sets: ["set10#2-5"]
 status: implemented
 ---
 
@@ -13,7 +13,7 @@ status: implemented
 
 ## 典型题面（原文）
 
-### set10#T10
+### set10#2-5
 
 > 总公司核心交换机端口ethernet1/0/6上，将属于网段20.1.41.0内的报文带宽限制为10M比特/秒，突发值设为4M字节，超过带宽的该网段内的报文一律丢弃。
 
@@ -21,7 +21,7 @@ status: implemented
 
 | 套#题 | 原文摘录（完整原文见对应 tasks.md） |
 |---|---|
-| set10#T10 | 总公司核心交换机端口ethernet1/0/6上，将属于网段20.1.41.0内的报文带宽限制为10M比特/秒，突发值设为4M字节，超过带宽的该网段内的报文一律丢弃。 |
+| set10#2-5 | 总公司核心交换机端口ethernet1/0/6上，将属于网段20.1.41.0内的报文带宽限制为10M比特/秒，突发值设为4M字节，超过带宽的该网段内的报文一律丢弃。 |
 
 ## 实现要点与手册依据
 
@@ -37,4 +37,4 @@ status: implemented
 ## 覆盖与缺口
 
 - 状态：**implemented**；涉及 1 套。
-- 溯源：`set10#T10`。
+- 溯源：`set10#2-5`。

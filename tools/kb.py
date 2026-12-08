@@ -10,7 +10,7 @@
     python tools/kb.py find "重定向"
     python tools/kb.py show 6.12.2
     python tools/kb.py set 3
-    python tools/kb.py task 3 6 [--no-context]
+    python tools/kb.py task 3 2-1 [--no-context]
     python tools/kb.py syntax 6
     python tools/kb.py check
 """
@@ -1191,8 +1191,15 @@ def _extract_tasks(blocks):
     for b in blocks[i2 + 1:end]:
         if b[0] == "p" and b[2] and not b[3].startswith("Heading"):
             tasks.append({"orig": "", "text": b[2], "group": "task2"})
-    for n, t in enumerate(tasks, 1):
-        t["id"] = f"T{n:02d}"
+    # 题号 = “任务号-题号”：任务 1 为表格条目 1-x，任务 2 为段落顺序 2-x
+    n1 = n2 = 0
+    for t in tasks:
+        if t["group"] == "task1":
+            n1 += 1
+            t["id"] = f"1-{n1}"
+        else:
+            n2 += 1
+            t["id"] = f"2-{n2}"
     return tasks, [blocks[i1][2], blocks[i2][2]]
 
 
@@ -1377,8 +1384,8 @@ def build_exam() -> dict:
             f"# {set_name} 任务清单（模块一）",
             "",
             f"> 原文范围：`{task_headings[0]}` 至模块二封面之前；模块二/三原文见 `raw.md`。",
-            "> 编号规则：T01–T05 对应任务 1 表格的原始题号 1–5；"
-            "T06 起为任务 2 的逐条需求（原文未给题号，按出现顺序编号）。",
+            "> 编号规则：`1-x` 为任务 1 表格第 x 条（原文即题号 x，对应 `1-1`…`1-5`）；"
+            "`2-x` 为任务 2 的第 x 条需求（原文未给题号，按出现顺序编号）。",
             "> 所有条目均为原文转录，未改写、未合并、未删减。",
             "",
             f"## {task_headings[0]}",
@@ -1619,11 +1626,11 @@ def build_exam() -> dict:
             "## 阅读顺序",
             "",
             "1. 本文件：公司背景、设备、拓扑摘要；",
-            "2. `tasks.md`：模块一任务原文（T01…）；",
+            "2. `tasks.md`：模块一任务原文（题号 `1-1`…，即“任务号-题号”）；",
             "3. `ip-plan.md` / `ipv6-plan.md` / `vlan-plan.md`：地址与 VLAN；",
             "4. `raw.md`：需要查模块二/三或原文上下文时再读。",
             "",
-            f"> 溯源标识示例：`{set_name}#T06`、`manual 6.13.2`。",
+            f"> 溯源标识示例：`{set_name}#2-1`、`manual 6.13.2`。",
             "",
         ]
         write_text(set_dir / "README.md", "\n".join(readme))
@@ -1736,6 +1743,21 @@ def cmd_set(args) -> int:
     return 0
 
 
+def _resolve_task_id(text: str, raw: str) -> str | None:
+    """把用户输入解析成 tasks.md 的题号：`2-25` 为“任务2第25题”，`T30`/`30` 为旧顺序号。"""
+    raw = raw.strip()
+    m = re.fullmatch(r"[Tt]?(\d+)-(\d+)", raw)
+    if m:
+        return f"{int(m.group(1))}-{int(m.group(2))}"
+    m = re.fullmatch(r"[Tt]?0*(\d+)", raw)
+    if m:
+        ids = re.findall(r"^### (\d+-\d+) ", text, re.M)
+        n = int(m.group(1))
+        if 1 <= n <= len(ids):
+            return ids[n - 1]
+    return None
+
+
 def cmd_task(args) -> int:
     s = _load_set(args.set_number)
     if not s:
@@ -1743,7 +1765,10 @@ def cmd_task(args) -> int:
         return 1
     d = KB / s["dir"]
     text = (d / "tasks.md").read_text(encoding="utf-8")
-    tid = f"T{args.task_number:02d}"
+    tid = _resolve_task_id(text, str(args.task_number))
+    if not tid:
+        eprint(f"无效题号：{args.task_number}；用法 `task <套号> <任务号-题号>`，如 `task 3 2-1`")
+        return 1
     m = re.search(rf"^### {tid} ｜ .*?\n\n(.*?)(?=\n#{{2,3}} |\Z)", text, re.S | re.M)
     if not m:
         eprint(f"{s['dir']} 中没有 {tid}")
@@ -1833,7 +1858,7 @@ def cmd_check(_args) -> int:
             failures.append(f"{s['dir']} topology.png hash 不一致")
         tasks_md = KB / s["dir"] / "tasks.md"
         if tasks_md.exists():
-            got = len(re.findall(r"^### T\d+ ", tasks_md.read_text(encoding="utf-8"), re.M))
+            got = len(re.findall(r"^### \d+-\d+ ", tasks_md.read_text(encoding="utf-8"), re.M))
             if got != s.get("tasks"):
                 failures.append(f"{s['dir']} tasks.md 条数 {got} != manifest {s.get('tasks')}")
         readme = KB / s["dir"] / "README.md"
@@ -1875,11 +1900,11 @@ def cmd_check(_args) -> int:
             if t not in test_names:
                 failures.append(f"{p.name}: 测试 {t} 不存在")
         for ref in fm.get("sets", []):
-            mm = re.match(r"set(\d+)#T(\d+)$", ref)
+            mm = re.match(r"set(\d+)#(\d+-\d+)$", ref)
             if not mm:
                 failures.append(f"{p.name}: 非法 set 引用 {ref}")
                 continue
-            n, tid = int(mm.group(1)), f"T{int(mm.group(2)):02d}"
+            n, tid = int(mm.group(1)), mm.group(2)
             tf = KB / "exam" / "sets" / f"set{n:02d}" / "tasks.md"
             if not tf.exists() or f"### {tid} " not in tf.read_text(encoding="utf-8"):
                 failures.append(f"{p.name}: {ref} 在 tasks.md 中不存在")
@@ -1986,7 +2011,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_task = sub.add_parser("task", help="显示某套某题")
     p_task.add_argument("set_number", type=int)
-    p_task.add_argument("task_number", type=int)
+    p_task.add_argument("task_number", help="任务号-题号，如 2-25")
     p_task.add_argument("--no-context", action="store_true")
     p_task.set_defaults(func=cmd_task)
 

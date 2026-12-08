@@ -390,6 +390,13 @@ class CS6200CLIEngine:
                 "command_history": [],
                 "web_auth_privilege": None,
                 "authentication_security_ips": [],
+                # SSH 服务器（手册 1.2.2.2）：None 表示使用缺省值，不写入 running-config
+                "ssh_server": False,
+                "ssh_server_timeout": None,
+                "ssh_server_auth_retries": None,
+                "ssh_server_host_key": None,
+                # terminal monitor 属于当前会话的调试显示开关，不写入 startup-config
+                "terminal_monitor": False,
                 "time_ranges": {},
                 "tunnels": {},
             },
@@ -635,6 +642,7 @@ class CS6200CLIEngine:
             # 在线会话与命令历史属于运行时诊断状态，不写入 startup-config
             system.pop("sessions", None)
             system.pop("command_history", None)
+            system.pop("terminal_monitor", None)
             # VRF 统一保存在顶层 state["vrfs"]，避免重复写入 startup-config
             system.pop("vrfs", None)
         interfaces = data.get("interfaces")

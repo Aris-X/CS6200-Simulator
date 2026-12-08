@@ -5,7 +5,7 @@ manual: 2.7.4
 rules: ["core_02_l2.json"]
 handlers: ["handlers.py:_handle_global_port_group", "handlers.py:_handle_if_port_group_member", "handlers.py:_handle_if_lacp_timeout", "handlers.py:_handle_if_lacp_priority"]
 tests: ["test_simulator.py"]
-sets: ["set02#T08", "set04#T08", "set06#T08", "set08#T08"]
+sets: ["set02#2-3", "set04#2-3", "set06#2-3", "set08#2-3"]
 status: implemented
 ---
 
@@ -13,11 +13,11 @@ status: implemented
 
 ## 典型题面（原文）
 
-### set02#T08
+### set02#2-3
 
 > 尽可能加大上海总公司核心和出口之间带宽，端口模式采用lacp模式。
 
-### set04#T08
+### set04#2-3
 
 > 尽可能加大上海总公司核心和出口之间带宽，端口模式采用lacp模式。
 
@@ -25,10 +25,10 @@ status: implemented
 
 | 套#题 | 原文摘录（完整原文见对应 tasks.md） |
 |---|---|
-| set02#T08 | 尽可能加大上海总公司核心和出口之间带宽，端口模式采用lacp模式。 |
-| set04#T08 | 尽可能加大上海总公司核心和出口之间带宽，端口模式采用lacp模式。 |
-| set06#T08 | 尽可能加大上海总公司核心和出口之间带宽，端口模式采用lacp模式。 |
-| set08#T08 | 尽可能加大上海总公司核心和出口之间带宽，端口模式采用lacp模式。 |
+| set02#2-3 | 尽可能加大上海总公司核心和出口之间带宽，端口模式采用lacp模式。 |
+| set04#2-3 | 尽可能加大上海总公司核心和出口之间带宽，端口模式采用lacp模式。 |
+| set06#2-3 | 尽可能加大上海总公司核心和出口之间带宽，端口模式采用lacp模式。 |
+| set08#2-3 | 尽可能加大上海总公司核心和出口之间带宽，端口模式采用lacp模式。 |
 
 ## 实现要点与手册依据
 
@@ -44,4 +44,4 @@ status: implemented
 ## 覆盖与缺口
 
 - 状态：**implemented**；涉及 4 套。
-- 溯源：`set02#T08`、`set04#T08`、`set06#T08`、`set08#T08`。
+- 溯源：`set02#2-3`、`set04#2-3`、`set06#2-3`、`set08#2-3`。

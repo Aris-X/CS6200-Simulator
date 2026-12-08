@@ -2,35 +2,37 @@
 
 > **注意：模拟器不识别 `!` 注释行。** 下面的命令块只包含命令本体；说明文字都在命令块外。
 > 题面来自 `docs/kb/exam/sets/set01/tasks.md`，地址来自同套 `ip-plan.md`；不同套请勿照抄本地址。
-> 每个命令块都以 `end` 结束，可逐块粘贴；T02 之前需要先 `enable` 进入特权模式。
+> 每个命令块都以 `end` 结束，可逐块粘贴；1-2 之前需要先 `enable` 进入特权模式。
 > 本文件由 `tests/test_set01_sw.py` 实际回放校验：命令块必须全部被模拟器接受，且关键状态/回显与题目一致。
 
 ## 覆盖的 SW 题号
 
 | 题号 | 主题 | 手册依据 | 模拟器能力 |
 |---|---|---|---|
-| T02 | 主机名、VLAN、接口划 VLAN、SVI/Loopback 地址 | 2.13.2 / 3.2.2 / 1.2.3 | 已有 |
-| T06 | 两条裸纤骨干链路只放行必要 VLAN（不含 VLAN1） | 2.13.2 | 已有 |
-| T07 | telnet 登录、本地账号、enable 密码 | 1.2.2 | 已有 |
-| T08 | 财务 VRF CW + RIP 路由隔离 | 4.3.2 / 10.x | 已有 |
-| T09 | SW/AC MSTP 负载均衡（域 SKILLS、实例映射、端口开销、关闭非骨干口 STP） | 7.1.2 | 已有（本次补测试） |
-| T10 | 端口安全 + AM 访问管理 + 端口隔离组 FW | 2.12.2 / 6.4.2 / 2.2.2 | 已有（本次补测试） |
-| T11 | 销售部门 HTTP 流量监管 20Mbit/s、4MByte | 6.12.1 | 已有 |
-| T12 | 8 口源 IP 10.0.41.111 重定向到 9 口 | 6.13.2 | 已有 |
-| T13 | 因特网 VRF internet | 10.x | 已有 |
-| T14 | 环路检测 + 私设 DHCP 关闭端口 + 防 ARP 网关欺骗 | 2.3.2 / 3.16.2 / 3.10.2 | 本次新增 arp-guard / DHCP snooping action |
-| T16 | SNMPv3（engineid、视图、组、用户、Trap） | 1.2.4 | 本次新增 |
-| T17 | SW 侧 OSPFv3 | 14.5.2 | 本次新增 |
-| T18 | IPv6 RA（生存期 2 小时）+ DHCPv6 服务器 | 3.2.2 / 14.1.2 | 本次新增 |
-| T20 | SW 侧 OSPF area 0 MD5 认证 + 默认路由 | 4.4.2 | 本次新增 OSPF 接口认证与 router-id |
-| T22 | 11 口收包速率超 30000 关闭端口、恢复 5 分钟；MTU 1600 | 2.1.2 | 本次新增 rate-violation |
-| T47 | 把 AC 侧流量镜像到 8 口 | 8.8.2 | 本次新增 monitor session |
-| T50（SW 侧） | DHCP 中继到 AC loopback1 | 3.14.3 | 本次新增 service dhcp / ip helper-address |
+| 1-2 | 主机名、VLAN、接口划 VLAN（含 10 口环回测试）、SVI/Loopback 地址 | 2.13.2 / 2.1.2 / 3.2.2 / 1.2.3 | 已有 |
+| 2-1 | 两条裸纤骨干链路只放行必要 VLAN（不含 VLAN1） | 2.13.2 | 已有 |
+| 2-2 | telnet 登录、本地账号、enable 密码 | 1.2.2 | 已有 |
+| 2-3 | 财务 VRF CW + RIP 路由隔离 | 4.3.2 / 10.x | 已有 |
+| 2-4 | SW/AC MSTP 负载均衡（域 SKILLS、实例映射、端口开销、关闭非骨干口 STP） | 7.1.2 | 已有（本次补测试） |
+| 2-5 | 端口安全 + AM 访问管理 + 端口隔离组 FW | 2.12.2 / 6.4.2 / 2.2.2 | 已有（本次补测试） |
+| 2-6 | 销售部门 HTTP 流量监管 20Mbit/s、4MByte | 6.12.1 | 已有 |
+| 2-7 | 8 口源 IP 10.0.41.111 重定向到 9 口 | 6.13.2 | 已有 |
+| 2-8 | 因特网 VRF internet | 10.x | 已有 |
+| 2-9 | 环路检测 + 私设 DHCP 关闭端口 + 防 ARP 网关欺骗 | 2.3.2 / 3.16.2 / 3.10.2 | 本次新增 arp-guard / DHCP snooping action |
+| 2-11 | SNMPv3（engineid、视图、组、AES+ SHA 用户、Trap） | 1.2.4 | 本次新增 |
+| 2-12 | SW 侧 OSPFv3 | 14.5.2 | 本次新增 |
+| 2-13 | IPv6 RA（生存期 2 小时）+ DHCPv6 服务器 | 3.2.2 / 14.1.2 | 本次新增 |
+| 2-15 | SW 侧 OSPF area 0 MD5 认证 + 默认路由 | 4.4.2 | 本次新增 OSPF 接口认证与 router-id |
+| 2-17 | 11 口收包速率超 30000 关闭端口、恢复 5 分钟；MTU 1600 | 2.1.2 | 本次新增 rate-violation |
+| 2-42 | 把 AC 侧流量镜像到 8 口 | 8.8.2 | 本次新增 monitor session |
+| 2-45（SW 侧） | DHCP 中继到 AC loopback1 | 3.14.3 | 本次新增 service dhcp / ip helper-address |
 
-## T02 设备名称、VLAN 与接口地址
+## 1-2 设备名称、VLAN 与接口地址
 
 依据 `ip-plan.md`：SW 与 FW 之间有 VLAN21/22/222，与 BC 之间有 VLAN24/25，与 AC 之间 VLAN30/31，
 销售/产品/信息部门分别为 VLAN40/50/60，AP 管理 VLAN100，Router-ID 用 Loopback1 `20.0.0.253/32`。
+IP 表 VLAN31 行还注明“10口配置Loopback”：`1/0/10` 除划入 VLAN31 外，还要按 `manual 2.1.2`
+打开端口环回测试（接口配置模式下的 `loopback`）；该状态只用于诊断，不出现在 `running-config`。
 
 ```text
 enable
@@ -133,6 +135,9 @@ interface ethernet 1/0/10;1/0/11;1/0/12
 switchport mode access
 switchport access vlan 31
 exit
+interface ethernet 1/0/10
+loopback
+exit
 interface ethernet 1/0/13;1/0/14
 switchport mode access
 switchport access vlan 50
@@ -152,7 +157,7 @@ exit
 end
 ```
 
-## T06 两条裸纤骨干链路（SW—AC 1/0/5、1/0/6）
+## 2-1 两条裸纤骨干链路（SW—AC 1/0/5、1/0/6）
 
 只放行必要业务 VLAN，显式列表不含 VLAN1（`allowed vlan` 用显式列表即不再放行默认的 VLAN1）。
 
@@ -165,7 +170,7 @@ exit
 end
 ```
 
-## T07 telnet 登录与 enable 密码
+## 2-2 telnet 登录与 enable 密码
 
 题面账号/密码在赛题原文中以 `***2023` 形式出现，按原文保留；`authentication line vty login local`
 对应 telnet（vty）登录本地认证，`enable password 0` 为明文 enable 密码。
@@ -179,7 +184,7 @@ telnet-server enable
 end
 ```
 
-## T08 财务 VRF CW + RIP
+## 2-3 财务 VRF CW + RIP
 
 财务业务放 VRF 实例 CW：财务 SVI（VLAN31）绑定 VRF，RIP 在 VRF 地址族内通告财务网段。
 
@@ -199,7 +204,7 @@ exit
 end
 ```
 
-## T09 MSTP 负载均衡
+## 2-4 MSTP 负载均衡
 
 MSTP 域 `SKILLS`、修订版本 1；无线用户实例 1（VLAN10/20），信息部门实例 2（VLAN60）；
 SW 侧通过 1/0/5、1/0/6 的实例路径开销控制转发路径；非骨干接入口关闭生成树。
@@ -228,7 +233,7 @@ exit
 end
 ```
 
-## T10 产品部门端口安全 + AM + 端口隔离
+## 2-5 产品部门端口安全 + AM + 端口隔离
 
 题面要求：最大安全 MAC 20；超限不学习、丢包、发 trap、记 syslog（对应 `violation restrict`）；
 老化定时器到期后只老化无流量表项（`aging type inactivity`），时间 10 分钟；
@@ -252,7 +257,7 @@ isolate-port group FW switchport interface ethernet 1/0/13;1/0/14
 end
 ```
 
-## T11 销售部门 HTTP 流量监管
+## 2-6 销售部门 HTTP 流量监管
 
 `20M 比特/秒 = 20000 kbit/s`，突发 `4M 字节 = 4000 KByte`，超限丢弃；VLAN40 为销售部门。
 
@@ -271,7 +276,7 @@ service-policy input HTTP_POLICE_P vlan 40
 end
 ```
 
-## T12 基于流的重定向
+## 2-7 基于流的重定向
 
 8 口收到源 IP `10.0.41.111` 的帧重定向到 9 口；ACL 必须为 permit，且不能带 time-range/端口范围。
 
@@ -284,7 +289,7 @@ exit
 end
 ```
 
-## T13 因特网 VRF internet
+## 2-8 因特网 VRF internet
 
 SW 模拟因特网交换机，本地路由与因特网路由用 VRF `internet` 隔离；公网侧 VLAN24（接 BC）绑定该实例。
 
@@ -298,7 +303,7 @@ exit
 end
 ```
 
-## T14 VLAN60 安全机制
+## 2-9 VLAN60 安全机制
 
 环路检测 10s、发现环路关闭端口、恢复时间 30 分钟（1800s）；私设 DHCP 服务器关闭端口；
 对 VLAN60 网关 `192.168.60.1` 开启 ARP GUARD。
@@ -320,13 +325,14 @@ exit
 end
 ```
 
-## T16 SNMPv3
+## 2-11 SNMPv3
 
-引擎 ID、读写视图、最高安全级别组、SHA 认证用户、v3 Trap 目的与源地址（Loopback1）；
+引擎 ID、读写视图、最高安全级别组、AES 加密 + SHA 认证用户、v3 Trap 目的与源地址（Loopback1）；
 财务部门接口（1/0/10~12）关闭端口 UP/DOWN Trap 通知。
 手册 1.2.4 的 `snmp-server user` 命令表只列出 `authPriv | authNoPriv` 与 `auth {md5 | sha} <word>`，
-未给出 privacy（AES/DES）密钥的独立参数；题面要求的 AES 密钥在手册文本层无对应语法，标 `[待核对]`
-（模拟器已按真机/赛题答案支持 `authPriv 3des <word> auth {md5|sha} <word>`，AES 仍缺依据）。
+未列出 privacy 算法及密钥参数；赛题答案与真机写法为
+`authPriv {aes | 3des} <隐私密钥> auth {md5 | sha} <认证密钥>`，本套两者都是 `Pass-1234`，
+标 `[手册未收录，赛题答案补全]`。模拟器已支持 `aes | 3des`。
 引擎 ID 的字符串格式手册未规定（题面写“引擎 id 分别为 1”），本答案按常见 24 位十六进制形式书写；
 若考试环境按题面字面接受 `snmp-server engineid 1`，模拟器同样接受任意 `<engine-string>`。
 
@@ -337,7 +343,7 @@ snmp-server engineid 000000000000000000000001
 snmp-server view SKILLS_R 1 include
 snmp-server view SKILLS_W 1 include
 snmp-server group GROUP2023 authpriv read SKILLS_R write SKILLS_W
-snmp-server user USER2023 GROUP2023 authPriv auth sha Pass-1234
+snmp-server user USER2023 GROUP2023 authPriv aes Pass-1234 auth sha Pass-1234
 snmp-server enable traps
 snmp-server host 20.10.11.99 v3 authpriv USER2023
 snmp-server trap-source 20.0.0.253
@@ -347,7 +353,7 @@ exit
 end
 ```
 
-## T17 OSPFv3
+## 2-12 OSPFv3
 
 SW 侧启动 OSPFv3 进程 1，Router ID 用 Loopback1 地址；在需要跑 IPv6 的接口上使能 OSPFv3 area 0。
 IPv6 地址按 IP 规划表配置在 VLAN25/40/50/60 上；SW 与 AC 的 VLAN30 只做 OSPFv3 使能（该互联未在
@@ -376,7 +382,7 @@ exit
 end
 ```
 
-## T18 IPv6 RA + DHCPv6 服务器
+## 2-13 IPv6 RA + DHCPv6 服务器
 
 VLAN50 开启路由公告，生存期 2 小时 = 7200s；前缀公告与 DHCPv6 服务器绑定同一 /96 前缀；
 DNS 使用 IPv6 DNS，排除网关地址。
@@ -400,7 +406,7 @@ exit
 end
 ```
 
-## T20 OSPF area 0 MD5 认证 + 默认路由
+## 2-15 OSPF area 0 MD5 认证 + 默认路由
 
 SW 与 FW/AC/BC 之间 OSPF area 0 开启基于链路的 MD5 认证（密钥自定义，此处 `Skills-2023`）；
 SW 手工配置指向 AC VLAN30 的默认路由。
@@ -459,7 +465,7 @@ ip route 0.0.0.0 0.0.0.0 20.1.0.6
 end
 ```
 
-## T22 11 口速率违背 + MTU
+## 2-17 11 口速率违背 + MTU
 
 11 口收包速率超过 30000 时关闭接口，恢复时间 5 分钟 = 300s；同时 MTU 设 1600。
 
@@ -472,7 +478,7 @@ exit
 end
 ```
 
-## T47 端口镜像到 8 口
+## 2-42 端口镜像到 8 口
 
 SW 上把 AC 连接方向（SW 1/0/5、1/0/6，AC—SW 链路）的流量双向镜像到 8 口。
 
@@ -483,7 +489,7 @@ monitor session 1 destination interface ethernet 1/0/8
 end
 ```
 
-## T50（SW 侧）DHCP 中继
+## 2-45（SW 侧）DHCP 中继
 
 题面主体是 AC 的 DHCPv4/DHCPv6 服务器配置（AC 属范围外设备）；其中“SW 上中继地址为 AC loopback1 地址”
 对应 SW 侧 DHCP 中继：全局 `service dhcp` + `ip forward-protocol udp bootps`，VLAN50 下指定 AC loopback1
@@ -519,7 +525,7 @@ show running-config
 
 | 题号 | 设备/原因 |
 |---|---|
-| T01 / T03 / T04 / T05 | FW / AC / BC / WAF 的接口地址，属其它设备，CS6200 命令不适用 |
-| T15 | 题面要求销售部门流量往返都经 FW 再到 BC，属于 FW/BC 的策略路由与安全策略；手册 4.1.2 只描述 route-map 可用于策略路由，未收录接口策略路由命令，SW 侧无手册依据，标 `[待核对]` |
-| T21 / T23~T46 / T49 / T51~T55 | FW / BC / WAF / AC 各自的 DHCP、NAT、IPS、WLAN 等配置，属范围外设备 |
-| T50 | 只纳入 SW 侧 DHCP 中继（见上一节）；AC 的 DHCPv4/DHCPv6 服务器属范围外设备 |
+| 1-1 / 1-3 / 1-4 / 1-5 | FW / AC / BC / WAF 的接口地址，属其它设备，CS6200 命令不适用 |
+| 2-10 | 题面要求销售部门流量往返都经 FW 再到 BC，属于 FW/BC 的策略路由与安全策略；手册 4.1.2 只描述 route-map 可用于策略路由，未收录接口策略路由命令，SW 侧无手册依据，标 `[待核对]` |
+| 2-16 / 2-18~2-41 / 2-44 / 2-46~2-50 | FW / BC / WAF / AC 各自的 DHCP、NAT、IPS、WLAN 等配置，属范围外设备 |
+| 2-45 | 只纳入 SW 侧 DHCP 中继（见上一节）；AC 的 DHCPv4/DHCPv6 服务器属范围外设备 |

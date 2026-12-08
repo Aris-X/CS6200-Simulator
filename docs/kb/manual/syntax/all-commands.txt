@@ -1,4 +1,4 @@
-# CS6200 手册命令索引（2168 条唯一命令行）
+# CS6200 手册命令索引（2170 条唯一命令行）
 # 自动抽取，仅供检索；命令与参数以手册原文为准。
 
 # 1.1.1
@@ -39,6 +39,8 @@ clear line vty <0-31>
 ssh-server authentication-retries
 no ssh-server authentication-retries
 ssh-server host-key create rsa modulus
+terminal monitor
+terminal no monitor
 ssh-server enable
 ip address 100.100.100.200 255.255.255.0
 # 1.2.3
